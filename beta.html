@@ -542,6 +542,28 @@ body{margin:0}img{max-width:100%}/* ===== Наполнение из админк
 .so-allh{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px -4px}.so-allh b{font-size:20px;font-weight:800}.so-allh span{color:#8e8e93;font-size:13px;font-weight:600}
 .so-wkh{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#8e8e93;letter-spacing:.04em;text-transform:uppercase;margin:14px 4px 6px}
 .so-tags .t-wk{background:none!important;color:#aeaeb2!important;padding-left:2px!important;font-weight:500}
+.fn{background:#f2f2f7;color:#1c1c1e;min-height:100%;box-sizing:border-box;padding:6px 16px 130px}.fn-body{display:flex;flex-direction:column;gap:14px}
+.fn h1{margin:2px 0 0;font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.4px}.fn-top{display:flex;align-items:flex-end;justify-content:space-between}
+.fn-plus{width:36px;height:36px;border-radius:18px;border:0;background:#fff;color:#0066cc;box-shadow:0 1px 2px rgba(0,0,0,.06);display:grid;place-items:center;cursor:pointer}
+.fn-nav{display:flex;align-items:center;gap:4px}.fn-nav>button{width:44px;height:44px;border:0;background:none;color:#0066cc;font-size:30px;line-height:1;cursor:pointer}.fn-nav>button:disabled{opacity:.25}.fn-nav div{flex:1;text-align:center;min-width:0}.fn-nav b{display:block;font-size:17px}.fn-nav small{color:#6c6c70;font-size:13px}
+.fn-card{background:#fff;border-radius:16px;padding:16px;display:block;border:0;font:inherit;color:inherit;text-align:left;width:100%;box-sizing:border-box}
+.fn-big small{display:block;color:#6c6c70;font-size:13px}.fn-big b{display:block;font-size:38px;line-height:1.2;font-weight:800;color:#248a3d;letter-spacing:-.6px}
+.fn-bars{display:flex;align-items:flex-end;gap:6px;height:128px;margin-top:12px;padding-top:8px;border-top:1px solid #e5e5ea}.fn-bars button{flex:1 1 0;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;padding:0;cursor:pointer}
+.fn-bars i{display:block;width:100%;max-width:40px;border-radius:6px;background:#a8e0b8}.fn-bars .on i{background:#34c759}.fn-bars small{font-size:10px;color:#8e8e93;white-space:nowrap}.fn-bars .on small{color:#1c1c1e;font-weight:700}
+.fn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fn-grid div{background:#fff;border-radius:14px;padding:12px 14px;min-width:0}.fn-grid small{display:block;color:#6c6c70;font-size:12.5px}.fn-grid b{font-size:20px;font-weight:800;white-space:nowrap}
+.fn-list{background:#fff;border-radius:16px;overflow:hidden}.fn-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border:0;border-bottom:1px solid #e5e5ea;width:100%;box-sizing:border-box;background:#fff;font:inherit;font-size:16px;color:inherit;text-align:left;cursor:pointer}.fn-list .fn-row:last-child{border-bottom:0}.fn-row.tot{background:#f9f9fb}.fn-wk{border-radius:16px;border-bottom:0}
+.fn-g{color:#248a3d}.fn-r{color:#d70015}.fn-note{color:#6c6c70;font-size:12.5px;line-height:1.45;margin:0 4px}
+.fn-cb{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e5e5ea;margin:12px 0 10px}.fn-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}.fn-leg span{display:flex;align-items:center;gap:6px}.fn-dot{width:8px;height:8px;border-radius:4px;display:inline-block;flex:none}
+.fn-bud{cursor:pointer;display:flex;flex-direction:column;gap:8px}.fn-pb{height:8px;border-radius:4px;background:#e5e5ea;overflow:hidden}.fn-pb span{display:block;height:100%;background:#ff375f}
+.fn-ex{display:flex;align-items:center;gap:12px;padding:8px 4px 8px 16px;border-bottom:1px solid #e5e5ea}.fn-ex:last-child{border-bottom:0}.fn-ic{width:32px;height:32px;border-radius:8px;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}.fn-ex>span:nth-child(2){flex:1;min-width:0}.fn-ex b{font-size:15.5px}.fn-ex small{display:block;color:#6c6c70;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fn-x{width:40px;height:40px;border:0;background:none;color:#c7c7cc;font-size:22px;cursor:pointer;flex:none}
+.fn-yr{background:#1c1c1e;color:#fff;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;border:0;text-align:left;font:inherit;width:100%;cursor:pointer}.fn-yr.old{background:#fff;color:#1c1c1e}.fn-yr em{font-style:normal;font-size:12px;font-weight:700;padding:4px 10px;border-radius:10px;background:rgba(127,127,127,.2)}.fn-yr small{display:block;font-size:12px;opacity:.7}.fn-y3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fn-y3 b{font-size:15px}
+.fn-tb{position:absolute;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(var(--n,3),1fr);background:rgba(249,249,251,.97);border-top:1px solid #d1d1d6;padding:5px 8px calc(8px + env(safe-area-inset-bottom))}.fn-tb button{border:0;background:none;font:inherit;font-size:10.5px;font-weight:600;color:#8e8e93;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}.fn-tb .on{color:#0066cc}.fn-tb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fn-sh{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.32);display:flex;align-items:flex-end}.fn-sh>div{background:#f2f2f7;color:#1c1c1e;border-radius:14px 14px 0 0;width:100%;box-sizing:border-box;padding:8px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:fnUp .28s cubic-bezier(.2,.8,.2,1)}@keyframes fnUp{from{transform:translateY(100%)}}
+.fn-grab{align-self:center;width:36px;height:5px;border-radius:3px;background:#c7c7cc}.fn-shh{display:flex;justify-content:space-between;align-items:center}.fn-shh button{border:0;background:none;font:inherit;font-size:17px;color:#0066cc;min-height:44px;padding:0;cursor:pointer}.fn-shh b{font-size:16px}
+.fn-amt{text-align:center;font-size:46px;line-height:1.15;font-weight:800;letter-spacing:-.8px}.fn-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fn-cats button{min-height:42px;border-radius:12px;border:2px solid transparent;background:#fff;font:inherit;font-size:14px;font-weight:600;color:#1c1c1e;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}.fn-cats .on{border-color:#0066cc}
+.fn-in{display:flex;gap:8px}.fn-in input{flex:1;min-width:0;border:0;border-radius:10px;background:#fff;padding:11px 12px;font:inherit;font-size:15px;color:#1c1c1e}.fn-in input[type=date]{flex:0 0 132px}
+.fn-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.fn-keys button{height:46px;border:0;border-radius:10px;background:#fff;font:inherit;font-size:24px;color:#1c1c1e;cursor:pointer}.fn-keys .k2{background:none}.fn-keys button:active{background:#d1d1d6}
+.fn-toast{position:absolute;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:8;background:#1c1c1e;color:#fff;border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.2)}.fn-toast button{border:0;background:none;color:#64d2ff;font:inherit;font-weight:700;min-height:42px;padding:0 12px;cursor:pointer}
 .sr-seg{display:flex;background:#e4e4e9;border-radius:10px;padding:2px}.sr-seg button{flex:1;border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;padding:7px 0;border-radius:8px;color:#3c3c43;cursor:pointer}.sr-seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .sr-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sr-kpi div{background:#fff;border-radius:14px;padding:10px 11px;min-width:0}.sr-kpi small{display:block;color:#8e8e93;font-size:12px;font-weight:600}.sr-kpi b{font-size:18px;font-weight:800;white-space:nowrap}.sr-kpi b.g{color:#248a3d}
 .sr-mo{width:100%;border:0;background:#fff;font:inherit;color:inherit;text-align:left;display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;border-top:.5px solid #e5e5ea}.sr-mo:first-child{border-top:0}
@@ -5097,7 +5119,7 @@ const SO_STRIP=[["unpaid","Не оплачены","ждём деньги от к
   ["sent","Отправлены","в пути, ждём получения","#2f7fd8","send",l=>["shipping","np"].includes(l.status)]];
 async function openStaffOrders(){let st="",all=[];const sel=new Set(),openG=new Set();let mode="boutique",origin="",vw=(()=>{try{return localStorage.soVw||"grid"}catch(e){return "grid"}})(),attOpen=false,openS="";
   const s=push("Заказы",`<div class="so">
-    <div class="so-hd"><div><h1>Заказы</h1><p class="so-sub"></p></div><button class="so-rep press" data-sorep aria-label="Отчёт">${soIco("done",22,2.2)}<span>Отчёт</span></button></div>
+    <div class="so-hd"><div><h1>Заказы</h1><p class="so-sub"></p></div><button class="so-rep press" data-sorep aria-label="Финансы">${soIco("done",22,2.2)}<span>Финансы</span></button></div>
     <button class="so-wsum press" data-sorepw></button>
     <div class="so-acts"><button class="so-new press" data-sonew><span>＋</span>Новый заказ</button><button class="so-drv press" data-sodrv><svg viewBox="-14 -14 28 28" width="26" height="26">${r2Badge("truck",13)}</svg>Водителю</button></div>
     <div class="so-tiles"></div><div class="so-strips"></div><div class="so-att" hidden></div><div class="so-ch"></div><div class="so-vw" hidden></div><div class="so-list"><p class="ace">Завантажуємо…</p></div><div style="height:170px"></div></div>
@@ -5158,7 +5180,7 @@ async function openStaffOrders(){let st="",all=[];const sel=new Set(),openG=new 
     const c=e.target.closest("[data-sopk]");if(c){c.checked?sel.add(c.dataset.sopk):sel.delete(c.dataset.sopk);c.closest(".so-row").classList.toggle("on",c.checked);hap("light");upBar()}if(e.target.matches("[data-soorig]"))origin=e.target.value});
   s.addEventListener("click",async e=>{const t=e.target;
     const sp=t.closest("[data-sostrip]");if(sp){const k=sp.dataset.sostrip;openS=openS===k?"":k;hap("light");draw();if(openS){const el=s.querySelector(".tbs.open");el&&el.scrollIntoView({block:"start",behavior:"smooth"})}return}
-    if(t.closest("[data-sorep]")){soReport(all);return}
+    if(t.closest("[data-sorep]")){soFin(all);return}
     if(t.closest("[data-sorepw]")){const x=soIsoW(new Date());soWeek(all,x.y,x.w);return}
     const f=t.closest("[data-sost]");if(f){st=st===f.dataset.sost?"":f.dataset.sost;draw();return}
     const m=t.closest("[data-somode]");if(m){mode=m.dataset.somode;upBar();return}
@@ -5177,6 +5199,90 @@ async function openStaffOrders(){let st="",all=[];const sel=new Set(),openG=new 
   load()}
 
 /* Отчёт: год → месяц → неделя → таблица. Заказ — в неделю приёма, заработок — в неделю оплаты */
+/* Финансы (в стиле Apple): Неделя · 4 недели · Полгода · Год, листание ‹ ›, столбики, расходы кнопками, бюджет на подарки, годы.
+   Заработок — по дате оплаты (как в «Отчёте»), заказы и оборот — по дате приёма. 4 недели — отчётный период: 13 в году (П13 — до конца года).
+   1 января год закрывается сам: прошлый год остаётся в «Годах» с итогами, новый начинается с нуля. Расходы видит и меняет только владелец. */
+const FN_CATS=[["driver","Водитель","#0A84FF"],["gift","Подарки","#FF375F"],["pack","Пакеты","#BF5AF2"],["card","Открытки","#FF9F0A"],["sweet","Сладкое","#30B0C7"],["other","Другое","#8E8E93"]];
+function soFin(all){
+  const L0=all.filter(l=>!l.test&&l.status!=="cancelled"),now=new Date();
+  const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,day=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const wks=y=>soIsoW(new Date(y,11,28)).w,pOf=w=>Math.min(13,Math.ceil(w/4)),addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+  const catOf=k=>FN_CATS.find(c=>c[0]===k)||FN_CATS[5],e2=n=>{const r=Math.round(n*100)/100;return r%1?r.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})+" €":eur(r)};
+  let seg="week",at=day(now),tab="ov",F=null,sheet=null,undoIt=null,undoT=0;
+  const first=(()=>{let m=day(now);L0.forEach(l=>{const a=soAt(l);if(a<m)m=day(a)});return m})();
+  const range=()=>{const w=soIsoW(at);
+    if(seg==="week"){const a=soWkMon(w.y,w.w);return{a,b:addD(a,7),title:"Неделя "+w.w,sub:soWkRange(w.y,w.w)+" "+w.y,y:w.y}}
+    if(seg==="p4"){const P=pOf(w.w),a=soWkMon(w.y,(P-1)*4+1),b=P<13?soWkMon(w.y,P*4+1):soWkMon(w.y+1,1),last=addD(b,-1);return{a,b,P,title:"Период "+P+" из 13",sub:`${a.getDate()} ${SO_MON[a.getMonth()]} – ${last.getDate()} ${SO_MON[last.getMonth()]} · недели ${(P-1)*4+1}–${P<13?P*4:wks(w.y)}`,y:w.y}}
+    if(seg==="half"){const y=at.getFullYear(),h=at.getMonth()<6?0:1;return{a:new Date(y,h*6,1),b:new Date(y,h*6+6,1),h,title:(h?"2-е":"1-е")+" полугодие",sub:(h?"июль – декабрь ":"январь – июнь ")+y,y}}
+    const y=at.getFullYear();return{a:new Date(y,0,1),b:new Date(y+1,0,1),title:"Год "+y,sub:y===now.getFullYear()?"идёт · закроется 1 января":"закрыт",y}};
+  const inR=(d,R)=>d&&d>=R.a&&d<R.b;
+  const exps=()=>{const out=[];if(F&&F.years)Object.entries(F.years).forEach(([y,v])=>(v.list||[]).forEach(e=>out.push({...e,y:+y})));return out};
+  const agg=R=>{const acc=L0.filter(l=>inR(soAt(l),R)),paid=L0.filter(l=>inR(soPaidAt(l),R)),A=ymd(R.a),Bs=ymd(R.b),ex=exps().filter(e=>e.d>=A&&e.d<Bs);
+    const p=paid.reduce((s,l)=>s+soMoney(l).p,0),cost=paid.reduce((s,l)=>{const m=soMoney(l);return s+(m.c?m.c:0)},0);
+    return{n:acc.length,t:acc.reduce((s,l)=>s+(l.total||0),0),ship:acc.reduce((s,l)=>s+(l.shipFee||0),0),p,pn:paid.filter(l=>soMoney(l).c).length,cost,sp:ex.reduce((s,e)=>s+e.a,0),ex}};
+  const bars=R=>{const w=soIsoW(R.a);let L=[];
+    if(seg==="week"||seg==="p4"){const P=pOf(w.w),to=P<13?P*4:wks(w.y);for(let k=(P-1)*4+1;k<=to;k++){const a=soWkMon(w.y,k);L.push({l:"Н"+k,R:{a,b:addD(a,7)},on:seg==="week"&&k===w.w,go:{seg:"week",at:a}})}}
+    else if(seg==="half")for(let m=R.h*6;m<R.h*6+6;m++){const a=new Date(R.y,m,1);L.push({l:SO_MON[m],R:{a,b:new Date(R.y,m+1,1)},go:{seg:"p4",at:addD(a,14)}})}
+    else for(let P=1;P<=13;P++){const a=soWkMon(R.y,(P-1)*4+1),b=P<13?soWkMon(R.y,P*4+1):soWkMon(R.y+1,1);L.push({l:"П"+P,R:{a,b},go:{seg:"p4",at:addD(a,3)}})}
+    L.forEach(x=>x.v=agg(x.R).p);const mx=Math.max(1,...L.map(x=>x.v));
+    return`<div class="fn-bars">${L.map((x,i)=>`<button type="button" class="${x.on?"on":""}" data-fngo="${i}" aria-label="${esc(x.l)}: ${eur(x.v)}"><small>${x.v?(x.v>=1000?(Math.round(x.v/100)/10)+"k":Math.round(x.v)):"—"}</small><i style="height:${Math.max(4,Math.round(x.v/mx*84))}px;${x.v?"":"background:#e5e5ea"}"></i><small>${x.l}</small></button>`).join("")}</div>`+(bars.L=L,"")};
+  const s=push("",`<div class="fn"><div class="fn-body"></div></div>`,{foot:`<div class="fn-tb"></div><div class="fn-layer"></div>`});s.classList.add("so-scr");
+  const B=s.querySelector(".fn-body"),TB=s.querySelector(".fn-tb"),LY=s.querySelector(".fn-layer"),can=()=>F&&!F.denied;
+  const plus=`<button type="button" class="fn-plus" data-fnadd aria-label="Добавить расход"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
+  const nav=R=>{const canPrev=R.a>first,canNext=R.b<=day(now);return`<div class="sr-seg">${[["week","Неделя"],["p4","4 недели"],["half","Полгода"],["year","Год"]].map(([k,v])=>`<button class="${k===seg?"on":""}" data-fnseg="${k}">${v}</button>`).join("")}</div>
+    <div class="fn-nav"><button type="button" data-fnprev aria-label="Назад" ${canPrev?"":"disabled"}>‹</button><div><b>${R.title}</b><small>${R.sub}</small></div><button type="button" data-fnnext aria-label="Вперёд" ${canNext?"":"disabled"}>›</button></div>`};
+  const draw=()=>{const R=range(),X=agg(R);
+    if(tab==="ov"){const net=X.p-(can()?X.sp:0);
+      B.innerHTML=`<div class="fn-top"><h1>Финансы</h1>${can()?plus:""}</div>${nav(R)}
+        <div class="fn-card"><div class="fn-big"><small>Заработок</small><b class="num">+${eur(X.p)}</b><small>${X.n?`${X.n} ${plural(X.n,["заказ","заказа","заказов"])} · `:""}нажмите столбик — откроется ${seg==="week"?"другая неделя":seg==="p4"?"неделя":"период"}</small></div>${bars(R)}</div>
+        <div class="fn-grid"><div><small>Оборот</small><b class="num">${eur(X.t)}</b></div><div><small>Заказов</small><b class="num">${X.n}</b></div><div><small>С одного заказа</small><b class="num">${X.pn?eur(X.p/X.pn):"—"}</b></div><div><small>Наценка</small><b class="num">${X.cost?Math.round(X.p/X.cost*1000)/10+"%":"—"}</b></div></div>
+        <div class="fn-list"><div class="fn-row"><span>Заработок</span><b class="num fn-g">+${eur(X.p)}</b></div>${can()?`<button type="button" class="fn-row" data-fntab="ex"><span>Расходы</span><b class="num fn-r">${X.sp?"−"+e2(X.sp):"0 €"} ›</b></button>`:""}<div class="fn-row tot"><b>Чистыми</b><b class="num" style="font-size:20px">${net<0?"−":""}${eur(Math.abs(net))}</b></div></div>
+        <button type="button" class="fn-row fn-wk" data-fnweek ${seg==="week"?"":"hidden"}><span>Заказы этой недели</span><b>›</b></button>
+        <p class="fn-note">Заработок — по дате оплаты, заказы и оборот — по дате приёма. Доставка, которую доплатил клиент, — водителю, в заработок не входит: ${eur(X.ship)}.${F&&F.denied?"":" Расходы видите только вы."}</p>`}
+    else if(tab==="ex"){const by=FN_CATS.map(c=>({c,s:X.ex.filter(e=>e.cat===c[0]).reduce((a,e)=>a+e.a,0)})).filter(x=>x.s>0),yd=(F.years||{})[R.y]||{},gb=yd.giftBudget||0,gs=(yd.list||[]).filter(e=>e.cat==="gift").reduce((a,e)=>a+e.a,0);
+      B.innerHTML=`<div class="fn-top"><h1>Расходы</h1>${plus}</div>${nav(R)}
+        <div class="fn-card"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="color:#6c6c70">Всего</span><b class="num fn-r" style="font-size:28px">${X.sp?"−"+e2(X.sp):"0 €"}</b></div>
+          ${by.length?`<div class="fn-cb">${by.map(x=>`<span style="width:${x.s/X.sp*100}%;background:${x.c[2]}"></span>`).join("")}</div><div class="fn-leg">${by.map(x=>`<span><i class="fn-dot" style="background:${x.c[2]}"></i>${x.c[1]} <b class="num">${e2(x.s)}</b></span>`).join("")}</div>`:`<p class="fn-note" style="margin:8px 0 0">За этот период расходов нет — нажмите «+»</p>`}</div>
+        <button type="button" class="fn-card fn-bud" data-fnbud><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Бюджет на подарки · ${R.y}</b><span class="num" style="color:#6c6c70">${gb?e2(gs)+" из "+eur(gb):"задать ›"}</span></div>${gb?`<div class="fn-pb"><span style="width:${Math.min(100,gs/gb*100)}%"></span></div><small style="color:${gs>gb?"#d70015":"#6c6c70"}">${gs>gb?"Перерасход "+e2(gs-gb):"Осталось "+e2(gb-gs)+" до конца года"}</small>`:`<small style="color:#6c6c70">Сколько готовы потратить на подарки клиентам за год</small>`}</button>
+        <div class="fn-list">${X.ex.slice().sort((a,b)=>b.d.localeCompare(a.d)||String(b.at).localeCompare(String(a.at))).map(e=>{const c=catOf(e.cat),d=new Date(e.d+"T12:00:00");return`<div class="fn-ex"><span class="fn-ic" style="background:${c[2]}">${c[1][0]}</span><span><b>${c[1]}</b><small>${d.getDate()} ${SO_MON[d.getMonth()]}${e.note?" · "+esc(e.note):""}</small></span><b class="num">−${e2(e.a)}</b><button type="button" class="fn-x" data-fndel="${esc(e.id)}" data-y="${e.y}" aria-label="Удалить расход">×</button></div>`}).join("")||`<p class="fn-note" style="padding:16px;text-align:center;margin:0">Пусто</p>`}</div>`}
+    else{const ys=[...new Set([...L0.map(l=>soAt(l).getFullYear()),...Object.keys((F&&F.years)||{}).map(Number),now.getFullYear()])].sort((a,b)=>b-a);
+      B.innerHTML=`<div class="fn-top"><h1>Годы</h1></div>${ys.map(y=>{const Y=agg({a:new Date(y,0,1),b:new Date(y+1,0,1)}),net=Y.p-(can()?Y.sp:0),live=y===now.getFullYear(),f0=live?L0.filter(l=>soAt(l).getFullYear()===y).reduce((m,l)=>{const a=soAt(l);return!m||a<m?a:m},null):null;
+        return`<button type="button" class="fn-yr${live?"":" old"}" data-fnyear="${y}"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:28px">${y}</b><em>${live?"идёт"+(f0&&f0.getFullYear()===y&&f0.getMonth()>0?" · с "+f0.getDate()+" "+SO_MON[f0.getMonth()]:""):"закрыт"}</em></div>
+          <div><small>Чистыми</small><b class="num" style="font-size:34px;display:block">${net<0?"−":""}${eur(Math.abs(net))}</b></div>
+          <div class="fn-y3"><span><small>Заработок</small><b class="num">${eur(Y.p)}</b></span><span><small>Расходы</small><b class="num">${can()?"−"+eur(Y.sp):"—"}</b></span><span><small>Оборот</small><b class="num">${eur(Y.t)}</b></span></div></button>`}).join("")}
+        <div class="fn-card"><b>1 января — новый год</b><p class="fn-note" style="margin:6px 0 0">Год закрывается сам: итоги остаются здесь, финансы начинаются с нуля — недели, периоды и бюджет на подарки.</p></div>`}
+    TB.style.setProperty("--n",can()?3:2);
+    TB.innerHTML=[["ov","Обзор",'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'],...(can()?[["ex","Расходы",'<path d="M3 7h18v12H3zM3 11h18M7 15h4"/>']]:[]),["yr","Годы",'<path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4"/>']].map(([k,v,ic])=>`<button type="button" class="${k===tab?"on":""}" data-fntab="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${v}</button>`).join("")};
+  const drawSheet=()=>{if(!sheet){LY.innerHTML="";return}const S=sheet,isB=S.mode==="budget",n=parseFloat(String(S.amt).replace(",","."))||0;
+    LY.innerHTML=`<div class="fn-sh" data-fnshbg><div role="dialog" aria-label="${isB?"Бюджет на подарки":"Новый расход"}"><span class="fn-grab"></span>
+      <div class="fn-shh"><button type="button" data-fnclose>Отмена</button><b>${isB?"Бюджет на подарки "+S.y:"Новый расход"}</b><button type="button" data-fnsave style="font-weight:700;color:${n>0||isB?"#0066cc":"#c7c7cc"}">${isB?"Готово":"Добавить"}</button></div>
+      <div class="fn-amt num" style="color:${S.amt?"#1c1c1e":"#c7c7cc"}">${esc(S.amt||"0")} €</div>
+      ${isB?"":`<div class="fn-cats">${FN_CATS.map(c=>`<button type="button" class="${c[0]===S.cat?"on":""}" data-fncat="${c[0]}"><i class="fn-dot" style="background:${c[2]}"></i>${c[1]}</button>`).join("")}</div>
+      <div class="fn-in"><input id="fnNote" placeholder="Комментарий (кому, что)" value="${esc(S.note||"")}" maxlength="120"><input id="fnDate" type="date" value="${S.d}" max="${ymd(now)}" aria-label="Дата"></div>`}
+      <div class="fn-keys">${["1","2","3","4","5","6","7","8","9",",","0","del"].map(k=>`<button type="button" class="${k==="del"||k===","?"k2":""}" data-fnkey="${k}" aria-label="${k==="del"?"Стереть":k}">${k==="del"?"⌫":k}</button>`).join("")}</div></div></div>`};
+  const toastUndo=t=>{LY.insertAdjacentHTML("beforeend",`<div class="fn-toast"><span>${t}</span><button type="button" data-fnundo>Вернуть</button></div>`);clearTimeout(undoT);undoT=setTimeout(()=>{const x=LY.querySelector(".fn-toast");if(x)x.remove();undoIt=null},5000)};
+  const reload=async()=>{try{F=await soCall("fin")}catch(e){F={denied:true}}draw()};
+  const keep=()=>{if(!sheet)return;const nt=LY.querySelector("#fnNote"),dt=LY.querySelector("#fnDate");if(nt)sheet.note=nt.value;if(dt&&dt.value)sheet.d=dt.value};
+  s.addEventListener("click",async e=>{const t=e.target;let x;
+    if(x=t.closest("[data-fnseg]")){seg=x.dataset.fnseg;hap();draw();return}
+    if(t.closest("[data-fnprev]")){at=addD(range().a,-1);hap();draw();return}
+    if(t.closest("[data-fnnext]")){at=range().b;hap();draw();return}
+    if(x=t.closest("[data-fngo]")){const g=(bars.L||[])[+x.dataset.fngo];if(g){seg=g.go.seg;at=g.go.at;hap();draw()}return}
+    if(x=t.closest("[data-fntab]")){tab=x.dataset.fntab;hap();draw();s.querySelector(".scroll").scrollTop=0;return}
+    if(t.closest("[data-fnweek]")){const w=soIsoW(at);soWeek(all,w.y,w.w);return}
+    if(x=t.closest("[data-fnyear]")){seg="year";at=new Date(+x.dataset.fnyear,5,15);tab="ov";hap();draw();return}
+    if(t.closest("[data-fnadd]")){sheet={mode:"exp",amt:"",cat:"driver",note:"",d:ymd(now)};hap("light");drawSheet();return}
+    if(t.closest("[data-fnbud]")){const R=range(),gb=((F.years||{})[R.y]||{}).giftBudget||0;sheet={mode:"budget",amt:gb?String(gb):"",y:R.y};hap("light");drawSheet();return}
+    if(t.closest("[data-fnclose]")||(t.matches&&t.matches("[data-fnshbg]"))){sheet=null;drawSheet();return}
+    if(x=t.closest("[data-fncat]")){keep();sheet.cat=x.dataset.fncat;hap();drawSheet();return}
+    if(x=t.closest("[data-fnkey]")){keep();const k=x.dataset.fnkey;let v=sheet.amt;if(k==="del")v=v.slice(0,-1);else if(k===","){if(sheet.mode!=="budget"&&!v.includes(","))v=(v||"0")+","}else if(v.length<8&&!(/,\d\d$/.test(v)))v=v==="0"?k:v+k;sheet.amt=v;hap();drawSheet();return}
+    if(t.closest("[data-fnsave]")){keep();const S=sheet,n=parseFloat(String(S.amt).replace(",","."))||0;
+      try{if(S.mode==="budget"){await soCall("finSet",{y:S.y,giftBudget:Math.round(n)});toast("Бюджет сохранён")}else{if(!(n>0))return;await soCall("finAdd",{cat:S.cat,a:n,d:S.d,note:S.note});toast("Расход добавлен");at=new Date(S.d+"T12:00:00");tab="ex"}hap("light");sheet=null;drawSheet();await reload()}catch(err){toast(err.message||"Не сохранилось")}return}
+    if(x=t.closest("[data-fndel]")){try{const r=await soCall("finDel",{id:x.dataset.fndel,y:+x.dataset.y});undoIt=r.item||null;hap("light");await reload();if(undoIt)toastUndo("Расход удалён")}catch(err){toast(err.message||"Не удалилось")}return}
+    if(t.closest("[data-fnundo]")){const it=undoIt;undoIt=null;LY.querySelector(".fn-toast")?.remove();if(it){try{await soCall("finAdd",it);await reload()}catch(err){toast(err.message||"Не вернулось")}}return}
+  });
+  draw();reload();
+}
 function soReport(all){const L0=all.filter(l=>!l.test&&l.status!=="cancelled");const years=[...new Set(L0.map(l=>soAt(l).getFullYear()))].sort((a,b)=>b-a);let yr=years[0]||new Date().getFullYear();const openM=new Set([new Date().getFullYear()*100+new Date().getMonth()]);
   const s=push("Отчёт",`<div class="so sr"><div class="so-hd"><div><h1>Отчёт</h1><p class="so-sub"></p></div></div><div class="sr-body"></div><div style="height:60px"></div></div>`);s.classList.add("so-scr");{const f=s.querySelector("footer.cft");if(f)f.remove()}
   const B=s.querySelector(".sr-body");
