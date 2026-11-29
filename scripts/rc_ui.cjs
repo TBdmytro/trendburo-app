@@ -29,4 +29,15 @@ res.other=await p.evaluate(()=>[document.querySelector('[data-rc].on').dataset.r
 await p.screenshot({path:out+"/2_delivery_other.png",fullPage:true});
 await p.evaluate(()=>document.querySelector('[data-rp="2"]').click());await p.waitForTimeout(300);
 res.eu=await p.evaluate(()=>[document.querySelector('[data-ds].on')?.dataset.ds,...["#dN","#dC","#dA"].map(s=>(document.querySelector(s)||{}).value)]);
+// карточка заказа без адреса: прошлые получатели + автоподстановка при выборе Європа
+await p.evaluate(()=>closeSheet&&closeSheet());await p.waitForTimeout(400);
+await p.evaluate(()=>{const o=(id,dt,dest,dv,x)=>({_id:id,number:id,cust:"customer.o1",status:"delivered",createdAt:dt,dest,delivery:dv,items:[{brand:"Dior",title:"Bag",price:1000}],...(x||{})});
+  const all=[o("lead.1","2026-10-01","ua",{name:"Ольга Петренко",phone:"+380671112233",city:"Київ",npType:"branch",npPoint:"40"}),
+    o("lead.2","2026-11-01","eu",{name:"Olga Petrenko",phone:"+491701234567",country:"Deutschland",city:"Düsseldorf",npType:"branch",npPoint:"3",carrier:"np"}),
+    o("lead.3","2026-11-28","ua",null,{status:"work",noAddress:true})];
+  soOrder(all[2],()=>{},all)});await p.waitForTimeout(700);
+res.card_ua=await p.evaluate(()=>[...document.querySelectorAll('.so-dv [data-dk]')].map(x=>x.dataset.dk+"="+x.value).filter(x=>!/=$/.test(x)));
+await p.evaluate(()=>document.querySelector('[data-odst="eu"]').click());await p.waitForTimeout(300);
+res.card_eu=await p.evaluate(()=>[...document.querySelectorAll('.so-dv [data-dk],.so-dv [data-dn]')].map(x=>(x.dataset.dk||x.dataset.dn)+"="+x.value).filter(x=>!/=$/.test(x)).concat([document.querySelector(".so-car .on")?.innerText||"-"]));
+await p.evaluate(()=>document.querySelector(".so-dv").scrollIntoView());await p.waitForTimeout(200);await p.screenshot({path:out+"/3_card_eu.png"});
 console.log(JSON.stringify({res,errs},null,1));await br.close()})();

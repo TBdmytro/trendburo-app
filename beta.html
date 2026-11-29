@@ -5370,7 +5370,7 @@ async function soNew(reload,fresh){let cl=[],step=0,link=false,hl=-1;
   const rcFlag={ua:"🇺🇦",eu:"🇪🇺",dxb:"🇦🇪"};
   const rcBlk=()=>{const L=rcL();if(!L.length)return "";const cur=rcK(S.dv);
     return `<div class="fl">Уже отправляли — нажмите, данные подставятся</div><div class="sn-rcl">${L.map((r,i)=>`<button class="sn-rcp${cur&&rcK(r)===cur?" on":""}" data-rp="${i}"><b>${esc(r.name||r.phone||"Получатель")}<em>${r.self?"сам клиент":"другой человек"}</em></b><small>${esc((rcFlag[r.dest]?rcFlag[r.dest]+" ":"")+[r.city,r.dest==="ua"?(r.npType==="courier"?"курʼєр"+(r.address?" · "+r.address:""):r.npPoint&&(r.npType==="locker"?"поштомат ":"НП № ")+r.npPoint):r.address,r.phone].filter(Boolean).join(" · "))}${r.n>1?" · "+r.n+" "+plural(r.n,["раз","раза","раз"]):""}</small></button>`).join("")}</div>`};
-  const useRc=r=>{S.dv={name:r.name||"",phone:r.phone||"",city:r.city||"",npType:r.npType||"branch",npPoint:r.npPoint||"",address:r.address||""};if(r.dest)S.dest=r.dest;S.rc=r.self?"self":"other";S.noAddr=false};
+  const useRc=r=>{S.dv={name:r.name||"",phone:r.phone||"",city:r.city||"",npType:r.npType||"branch",npPoint:r.npPoint||"",address:r.address||"",...Object.fromEntries(["country","postcode","carrier","carrierName"].filter(k=>r[k]).map(k=>[k,r[k]]))};if(r.dest)S.dest=r.dest;S.rc=r.self?"self":"other";S.noAddr=false};
   const fillSelf=()=>{const c=S.pick,r=rcL().find(x=>x.self);if(r){useRc(r);return}if(c&&c.dv)S.dv={...S.dv,...Object.fromEntries(Object.entries(c.dv).filter(([,v])=>v))};else if(!S.dv.name&&S.name)S.dv.name=S.name;if(!S.dv.phone&&S.phone)S.dv.phone=S.phone};
   const go=n=>{keep();if(n>=2&&!S.items.length)n=1;if(n===2&&S.rc==="self"&&!S.dv.city&&!S.dv.name)fillSelf();step=n;draw();B.scrollTop=0;d.querySelector(".sh-b").scrollTop=0};
   const create=async btn=>{keep();const miss=S.items.findIndex(i=>i.sizes&&i.sizes.length>1&&!i.size);if(miss>=0){toast("Выберите размер: "+(S.items[miss].title||S.items[miss].brand));return}
@@ -5449,6 +5449,16 @@ function soOrder(l,reload,all=[]){if(!l)return;let dst=l.dest||"ua";const ua=dst
       try{await soCall("save",{id:l._id,weekAt:x.dataset.sowkto});if(x.dataset.sowkto)l.weekAt=x.dataset.sowkto+"T12:00:00.000Z";else delete l.weekAt;open=false;wkDraw();toast("Заказ перенесён в неделю Н"+soIsoW(soAt(l)).w);reload&&reload()}catch(err){toast(err.message)}});
     wkDraw()}
   const D={name:dv.name||"",phone:dv.phone||"",city:dv.city||"",country:dv.country||"",npType:dv.npType||"branch",npPoint:dv.npPoint||"",postcode:dv.postcode||"",address:dv.address||"",comment:dv.comment||"",carrier:dv.carrier||"",carrierName:dv.carrierName||"",track:l.track||"",shipFee:l.shipFee||""};
+  /* прошлые получатели этого клиента (сам клиент и другие люди) — из его заказов; пустую доставку заполняем последними данными */
+  const RCF=["name","phone","city","country","npType","npPoint","postcode","address","carrier","carrierName"],rcKey=r=>String(r.phone||"").replace(/\D/g,"").slice(-9)||String(r.name||"").toLowerCase().trim();
+  const rcAll=(()=>{const M={};soCliAll(l,all).filter(x=>x._id!==l._id&&!x.handover&&x.delivery&&(x.delivery.name||x.delivery.phone)&&(x.delivery.city||x.delivery.npPoint||x.delivery.address)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).forEach(x=>{const k=rcKey(x.delivery)+"|"+(x.dest||"ua");if(M[k])M[k].n++;else M[k]={...x.delivery,dest:x.dest||"ua",n:1}});return Object.values(M).slice(0,8)})();
+  let dvTouched=false,dvAuto="";const dvEmpty=()=>!(D.name||D.phone||D.city||D.npPoint||D.address);
+  const fillD=(r,full)=>{RCF.forEach(k=>{if(full||k==="name"||k==="phone")D[k]=r[k]||(k==="npType"?"branch":"")});if(!D.npType)D.npType="branch"};
+  const autoD=()=>{if(dvTouched||l.handover||!rcAll.length)return;if(dvAuto){RCF.forEach(k=>D[k]=k==="npType"?"branch":"");dvAuto=""}if(!dvEmpty())return;const r=rcAll.find(x=>x.dest===dst);if(r){fillD(r,true);dvAuto="full"}else{fillD(rcAll[0],false);dvAuto="name"}};
+  const CARL={np:"Nova Post",dhl:"DHL",ups:"UPS",fedex:"FedEx",dpd:"DPD",inpost:"InPost",gls:"GLS"};
+  const rcHTML=()=>{if(l.handover||!rcAll.length)return "";const cur=rcKey(D)+"|"+dst;
+    return `<div class="fl">Уже отправляли этому клиенту — нажмите, данные подставятся</div><div class="sn-rcl">${rcAll.map((r,i)=>`<button class="sn-rcp${rcKey(r)+"|"+r.dest===cur?" on":""}" data-orp="${i}"><b>${esc(r.name||r.phone||"Получатель")}<em>${soFlag(r.dest)} ${r.dest==="ua"?"Україна":r.dest==="eu"?"Європа":"Дубай"}</em></b><small>${esc([r.dest!=="ua"&&(CARL[r.carrier]||r.carrierName),r.country,r.city,r.npType==="courier"?[r.postcode,r.address].filter(Boolean).join(" "):r.npPoint&&(r.npType==="locker"?(r.dest==="ua"?"поштомат ":"почтомат "):(r.dest==="ua"?"НП № ":"отделение "))+r.npPoint,r.phone].filter(Boolean).join(" · "))}${r.n>1?" · "+r.n+" "+plural(r.n,["раз","раза","раз"]):""}</small></button>`).join("")}</div>
+      ${dvAuto?`<small class="so-hint">${dvAuto==="full"?"Подставлено из прошлого заказа":"Имя и телефон — из прошлого заказа, адрес для этой страны впишите"} — проверьте и нажмите «Сохранить».</small>`:""}`};
   const CARR=[["np","Nova Post"],["dhl","DHL"],["ups","UPS"],["fedex","FedEx"],["dpd","DPD"],["inpost","InPost"],["gls","GLS"],["other","+ Другой"]];
   const dIn=(k,ph,at="")=>`<input type="text" data-dk="${k}" value="${esc(D[k]??"")}" placeholder="${ph}" ${at}>`;
   const tySeg=u=>`<div class="sn-seg so-ty">${[["branch",u?"Відділення":"Отделение"],["locker",u?"Поштомат":"Почтомат"],["courier",u?"Курʼєр":"Курьер"]].map(([k,v])=>`<button class="${D.npType===k?"on":""}" data-dty="${k}">${v}</button>`).join("")}</div>`;
@@ -5465,9 +5475,9 @@ function soOrder(l,reload,all=[]){if(!l)return;let dst=l.dest||"ua";const ua=dst
       <div class="fl">Отправка</div>${dIn("track","Трек-номер")}
       ${dIn("comment","Комментарий для перевозчика")}<small class="so-hint">Трек клиент увидит в заказе со ссылкой на отслеживание перевозчика.</small>`;
     h+=`<div class="fl">Клиент доплатил за доставку, €</div>${dIn("shipFee","0",'inputmode="decimal"')}<small class="so-hint">Входит в сумму заказа — клиент увидит строку «Доставка». Это деньги водителю: в заработок не входит.</small>`;
-    B.querySelector(".so-dv").innerHTML=h};
-  B.addEventListener("input",e=>{const t=e.target;if(t.dataset.dk){D[t.dataset.dk]=t.value;if(t.dataset.dk==="shipFee"){const m=B.querySelector(".sn-money");if(m&&typeof mny==="function")m.outerHTML=mny()}}else if(t.dataset.dn){const f=B.querySelector('[data-dn="f"]'),g=B.querySelector('[data-dn="l"]');D.name=[f&&f.value.trim(),g&&g.value.trim()].filter(Boolean).join(" ")}});
-  drawDv();
+    B.querySelector(".so-dv").innerHTML=rcHTML()+h};
+  B.addEventListener("input",e=>{const t=e.target;if((t.dataset.dk&&t.dataset.dk!=="shipFee")||t.dataset.dn)dvTouched=true;if(t.dataset.dk){D[t.dataset.dk]=t.value;if(t.dataset.dk==="shipFee"){const m=B.querySelector(".sn-money");if(m&&typeof mny==="function")m.outerHTML=mny()}}else if(t.dataset.dn){const f=B.querySelector('[data-dn="f"]'),g=B.querySelector('[data-dn="l"]');D.name=[f&&f.value.trim(),g&&g.value.trim()].filter(Boolean).join(" ")}});
+  autoD();drawDv();
   const iTxt=i=>[i.title&&i.title!==i.brand?i.title:"",i.size?"р. "+i.size:"",i.color||"",snNum(i.price)?eur(snNum(i.price)):""].filter(Boolean).join(" · ");
   const iRow=(i,attr)=>`<button class="so-sp" ${attr}><span class="so-spi">${i.photo?`<img src="${esc(i.photo)}" alt="">`:""}</span><span class="so-spt"><b>${esc(i.brand||"Вещь")}</b><small>${esc(iTxt(i))}</small></span></button>`;
   const splitHTML=()=>{if(items.length<2||adding)return "";
@@ -5517,7 +5527,8 @@ function soOrder(l,reload,all=[]){if(!l)return;let dst=l.dest||"ua";const ua=dst
     if(x=t.closest("[data-dty]")){D.npType=x.dataset.dty;drawDv();return}
     if(x=t.closest("[data-car]")){D.carrier=D.carrier===x.dataset.car?"":x.dataset.car;drawDv();return}
     if(t.closest("[data-socl]")){soClient(l,all,reload);return}
-    if(x=t.closest("[data-odst]")){dst=x.dataset.odst;d.querySelectorAll("[data-odst]").forEach(y=>y.classList.toggle("on",y===x));drawDv();return}
+    if(x=t.closest("[data-odst]")){dst=x.dataset.odst;d.querySelectorAll("[data-odst]").forEach(y=>y.classList.toggle("on",y===x));autoD();drawDv();return}
+    if(x=t.closest("[data-orp]")){const r=rcAll[+x.dataset.orp];if(r){fillD(r,true);dst=r.dest;d.querySelectorAll("[data-odst]").forEach(y=>y.classList.toggle("on",y.dataset.odst===dst));dvTouched=true;dvAuto="";hap("light");drawDv()}return}
     if(t.closest("[data-addo]")){adding=true;drawI();return}if(t.closest("[data-addx]")){adding=false;drawI();return}
     if(adding){const it=snPickClick(t,C,B.querySelector(".sn-add"),l.dest||"ua",drawI);if(it){items.push(it);snCost(it,drawI);toast("Добавлено — не забудьте «Сохранить»");adding=false;drawI();return}if(t.closest("[data-md],[data-br],[data-ct],[data-pid],[data-madd],[data-snmd],[data-pidback],[data-pidc],[data-psz],[data-pidadd],[data-sng],[data-snsc]"))return}
     if(x=t.closest("[data-sz]")){items[+x.dataset.sz].size=x.dataset.v;drawI();return}
