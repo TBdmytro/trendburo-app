@@ -39,6 +39,7 @@ async function saveCatalog(store, k, body, stamp) { if (!stamp && Date.now() - S
 async function savedFor(store, k, stamp) { try { const m = await store.get("settings.catmeta" + k); if (!m || m.stamp !== stamp) return null; const sv = await savedCatalog(store, k); return sv && sv.stamp === stamp ? sv : null; } catch { return null; } }
 // прогрев лёгкого каталога после выкладки (без него первый покупатель ждал бы сборку 27 000 товаров)
 export async function warmCatalog(v = 2) { _resetCatalogMemo(); const b = await catalogBody(v); /* всегда свежая сборка: иначе прогрев мог пересохранить старый каталог */ SAVED_AT[v] = 0; await saveCatalog(getStore(), v, b, MEMO[v]?.stamp); return b.length; }
+export const catalogBodyFor = c => catalogBody(c); // для диагностики (только с ключом)
 async function catalogBody(compact) {
   const k = compact === 2 ? 2 : compact ? 1 : 0; let m = MEMO[k];
   const st = await stampNow(getStore()); m = MEMO[k];
