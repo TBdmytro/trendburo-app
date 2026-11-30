@@ -156,6 +156,10 @@ export default async function handler(req, res) {
         : body.op === "driver" ? await S.opDriverList(store, d.days) : body.op === "clients" ? await S.opClientsLite(store) : body.op === "order" ? await S.opManualOrder(store, d, by) : body.op === "client" ? await S.opClientCreate(store, d, by)
         : ["wlQueue", "wlGiftSet", "wlList", "wlOrder"].includes(body.op) ? await (async () => { const W = await import("../lib/wishlist.js"); return body.op === "wlQueue" ? W.wlQueue(store) : body.op === "wlGiftSet" ? W.wlGiftSet(store, d, by) : body.op === "wlList" ? W.wlStaffList(store, d.code) : W.wlItemOrder(store, d); })()
         : ["pult", "reqNew", "reqSave", "reqParse"].includes(body.op) ? await (async () => { const P = await import("../lib/pult.js"); return body.op === "pult" ? P.opPult(store) : body.op === "reqNew" ? P.opReqNew(store, d, by) : body.op === "reqSave" ? P.opReqSave(store, d, by) : P.opReqParse(d); })()
+        : body.op === "scan" ? await (async () => { // новый заказ по скриншоту (Gemini); скриншоты не сохраняются
+            const { readOrderScreens } = await import("../lib/orderscan.js"); const { getFx } = await import("../lib/fx.js"); const { ScreenError } = await import("../lib/screens.js");
+            try { return { code: 200, body: await readOrderScreens(d.imgs, { fx: await getFx(store) }) }; }
+            catch (e) { if (e instanceof ScreenError) return { code: e.status === 429 ? 429 : 422, body: { error: e.message } }; throw e; } })()
         : ["fin", "finAdd", "finDel", "finSet"].includes(body.op) ? await (async () => { // финансы: только владелец (подключён к уведомлениям админки)
             const { adminChats } = await import("../lib/access.js"); if (!(await adminChats(store)).includes(String(user.id))) return { code: 403, body: { error: "Финансы видит только владелец" } };
             const F = await import("../lib/finance.js"); return body.op === "fin" ? F.opFin(store) : body.op === "finAdd" ? F.opFinAdd(store, d, by) : body.op === "finDel" ? F.opFinDel(store, d) : F.opFinSet(store, d); })()
