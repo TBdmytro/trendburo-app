@@ -9,5 +9,8 @@ test("Rimowa: +10% и ровная сумма по размеру чемодан
   assert.equal(p("Essential Check-In M", 880), 1010);    // 968 + 40
   assert.equal(p("Classic Check-In L", 1550), 1755);     // 1705 + 50
   assert.equal(p("Original Trunk Plus", 1950), 2195);    // 2145 + 50
+  assert.equal(p("Original Trunk S", 1650), 1855);     // 1815 + 40 — средний
+  assert.equal(p("Original Pilot", 1300), 1460);        // 1430 + 30 — маленький
+  assert.equal(p("Original Trunk XL", 2070), 2330);     // 2277 + 50 = 2327 → 2330
   assert.equal(p("Travel Pouch", 120), 135);             // не чемодан — общее правило
 });
