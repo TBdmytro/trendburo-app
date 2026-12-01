@@ -327,6 +327,7 @@ export default async function handler(req, res) {
     if (q.get("do") === "sweep") r = await C.sweepGone(st, id, "", { apply: ap });
     else if (q.get("do") === "migrate") r = await C.migrateManual(st, { prefix: "product.manual." + String(q.get("px") || "").replace(/[^a-z0-9]/g, "") + "-", sourceId: id, apply: ap, dropOrphans: q.get("orphans") === "1" });
     else if (q.get("do") === "dups") r = await C.supplierDups(st, id, { apply: ap });
+    else if (q.get("do") === "forget") r = await C.forgetSupplierDeleted(st, id, { apply: ap });
     else if (q.get("do") === "auto") { const s = await st.get("source." + id); if (!s?.custom) { res.statusCode = 404; return res.end("{}"); } const pub = q.get("pub") !== "0", set = { autoUpdate: true, autoPublish: pub, schedule: "daily", custom: { ...s.custom, euReview: false } }; if (ap) await st.patchMany([s._id], set); r = { apply: ap, set: { autoUpdate: true, autoPublish: pub, schedule: "daily", euReview: false } }; }
     else if (q.get("do") === "load") { const { startLoad, kickCatalog } = await import("../lib/catalogrun.js"); const { publicUrl } = await import("./bot.js"); if (!ap) r = { apply: false }; else { const L = await startLoad(st, id, { resume: q.get("resume") === "1" }); await kickCatalog(publicUrl(req), id, L.runId, 1); r = { started: L.runId }; } }
     else r = { error: "do=sweep|migrate|auto|load" };
