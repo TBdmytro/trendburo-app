@@ -67,7 +67,7 @@ export default async function handler(req, res) {
       const store = getStore(), d = await store.get("selection." + id);
       if (!d) return send(res, 404, { error: "Добірку не знайдено" });
       if (d.exp && d.exp < Date.now()) return send(res, 410, { error: "Термін дії добірки минув", expired: true });
-      const picks = [...new Set((Array.isArray(body.picks) ? body.picks : []).map(String))].filter(x => (d.ids || []).includes(x)).slice(0, 40);
+      const picks = [...new Set((Array.isArray(body.picks) ? body.picks : []).map(String))].filter(x => (d.ids || []).includes(x)).slice(0, 300);
       if (!picks.length) return send(res, 400, { error: "Оберіть хоча б одну річ" });
       const who = userFrom(body), cl = who ? await store.get(customerId(who.id)).catch(() => null) : null;
       const esc = t => String(t || "").replace(/[<&>]/g, m => ({ "<": "&lt;", "&": "&amp;", ">": "&gt;" }[m]));
@@ -172,13 +172,20 @@ export default async function handler(req, res) {
         if (d.notify !== false && r.body.lead?.tgId) { try { const { notifyNewOrder } = await import("./lead.js"); r.body.sent = await notifyNewOrder(r.body.lead, BOT ? `https://t.me/${BOT}?startapp` : ""); } catch {} } }
       return send(res, r.code, r.body);
     }
+    if (body.a === "selDraft") { // черновик добірки сотрудника: хранится на сервере, пока сотрудник сам не очистит (не теряется при смене телефона / очистке Telegram)
+      if (!c.staff) return send(res, 403, { error: "Только для сотрудников Trend Büro" });
+      const did = "seldraft." + String(user.id).replace(/[^0-9a-z_-]/gi, "").slice(0, 40), cur = await store.get(did);
+      if (Array.isArray(body.ids)) { const ids = [...new Set(body.ids.map(String).filter(x => /^[\w.:-]{3,80}$/.test(x)))].slice(0, 1000);
+        await store.put({ _id: did, _type: "seldraft", ids, at: new Date().toISOString() }); return send(res, 200, { ids, saved: true }); }
+      return send(res, 200, { ids: cur?.ids || [], exists: !!cur });
+    }
     if (body.a === "sel") { // сотрудник (роль из админки) сохраняет подборку для клиента → ссылка
       if (!c.staff) return send(res, 403, { error: "Только для сотрудников Trend Büro" });
-      const ids = [...new Set((Array.isArray(body.ids) ? body.ids : []).map(String).filter(x => /^[\w.:-]{3,80}$/.test(x)))].slice(0, 40);
+      const ids = [...new Set((Array.isArray(body.ids) ? body.ids : []).map(String).filter(x => /^[\w.:-]{3,80}$/.test(x)))].slice(0, 300);
       if (!ids.length) return send(res, 400, { error: "Подборка пустая" });
       const { randomBytes } = await import("node:crypto"); const id = randomBytes(8).toString("hex").replace(/[^a-z0-9]/g, "").slice(0, 10).padEnd(10, "0");
       const str = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n), now = Date.now();
-      const items = (Array.isArray(body.items) ? body.items : []).filter(i => i && ids.includes(String(i.id))).slice(0, 40).map(i => ({ id: String(i.id), g: ["w", "m", "u", "k"].includes(i.g) ? i.g : "", b: str(i.b, 40), n: str(i.n, 120), p: str(i.p, 24), img: /^https:\/\//.test(String(i.img || "")) ? String(i.img).slice(0, 600) : "" }));
+      const items = (Array.isArray(body.items) ? body.items : []).filter(i => i && ids.includes(String(i.id))).slice(0, 300).map(i => ({ id: String(i.id), g: ["w", "m", "u", "k"].includes(i.g) ? i.g : "", b: str(i.b, 40), n: str(i.n, 120), p: str(i.p, 24), img: /^https:\/\//.test(String(i.img || "")) ? String(i.img).slice(0, 600) : "" }));
       // добірка живёт 24 часа; просроченные удаляем при создании новой — в базе не копятся
       try { const old = (await store.list("selection", {}, { limit: 500 })).filter(x => (x.exp || (Date.parse(x.at) + 864e5)) < now).map(x => x._id); if (old.length) await store.delMany(old); } catch {}
       await store.put({ _id: "selection." + id, _type: "selection", ids, items, title: str(body.title, 60), note: str(body.note, 300), by: String(user.id), byName: c.profile?.name || user.name || "Trend Büro", byU: /^[A-Za-z0-9_]{4,32}$/.test(String(user.username || "")) ? user.username : "", at: new Date(now).toISOString(), exp: now + 864e5 });

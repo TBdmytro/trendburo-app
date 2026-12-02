@@ -6279,9 +6279,15 @@ const LIVE=!/[?&]demo=1/.test(location.search);
    роль даёт админка (Клиенты → «Сделать сотрудником»). В карточке товара — «+», внизу — «Подборка · N» → ссылка в чат клиента. */
 const isStaff=()=>{try{return !!(ME&&ME.staff)}catch(e){return false}};
 const SEL=new Set((()=>{try{return JSON.parse(localStorage.getItem("tb_sel")||"[]")}catch(e){return[]}})());
-function selSave(){try{localStorage.setItem("tb_sel",JSON.stringify([...SEL]))}catch(e){}selBar()}
+function selSave(){try{localStorage.setItem("tb_sel",JSON.stringify([...SEL]));localStorage.setItem("tb_sel_dirty","1")}catch(e){}selBar();selPush()}
+/* добірка сотрудника хранится и на сервере: не пропадает при смене телефона, очистке Telegram и после отправки клиенту — удаляется только кнопкой «Очистити» */
+let selT=0,selPulled=false;function selPush(){clearTimeout(selT);selT=setTimeout(async()=>{if(!isStaff())return;const r=await meCall({a:"selDraft",ids:[...SEL]});if(r&&r.saved)try{localStorage.removeItem("tb_sel_dirty")}catch(e){}},800)}
+async function selPull(){if(selPulled||!staffOn())return;selPulled=true;let dirty=false;try{dirty=!!localStorage.getItem("tb_sel_dirty")}catch(e){}
+  const r=await meCall({a:"selDraft"});if(!r||!Array.isArray(r.ids)){selPulled=false;return}
+  if(dirty||!r.exists){if(SEL.size||r.exists)selPush();return} /* есть несохранённые правки с этого телефона — они главнее */
+  SEL.clear();r.ids.forEach(id=>SEL.add(id));try{localStorage.setItem("tb_sel",JSON.stringify([...SEL]))}catch(e){}selBar();document.querySelectorAll("[data-selq]").forEach(q=>q.setAttribute("aria-pressed",SEL.has(q.dataset.selq)))}
 function selToggle(id){SEL.has(id)?SEL.delete(id):SEL.add(id);selSave();try{TGW&&TGW.HapticFeedback&&TGW.HapticFeedback.selectionChanged()}catch(e){}toast(SEL.has(id)?"Додано в добірку · "+SEL.size:"Прибрано з добірки")}
-function selBar(){let b=document.getElementById("selbar");if(!staffOn()){if(b)b.remove();return}
+function selBar(){let b=document.getElementById("selbar");if(!staffOn()){if(b)b.remove();return}if(!selPulled)selPull();
   if(!b){b=document.createElement("button");b.id="selbar";b.className="selbar press";b.onclick=()=>{if(SEL.size)return selSheet();openSheet("Режим добірки",`<p class="muted" style="margin:0 2px 4px;font-size:14px">Тисніть «+» на картках у каталозі — речі збираються в добірку. Потім натисніть на цю панель і надішліть посилання клієнту.</p>`,`<button class="btn soft" data-selmoff style="flex:1">Вимкнути режим</button>`);const x=sheetEl.querySelector("[data-selmoff]");if(x)x.onclick=()=>{closeSheet();selModeSet(0)}};document.body.append(b)}
   /* компактно справа: пустая — кружок с зелёной точкой «режим включён»; с вещами — «Добірка · N» */
   b.classList.toggle("mini",!SEL.size);b.setAttribute("aria-label",SEL.size?"Добірка для клієнта: "+SEL.size:"Режим добірки увімкнено");
@@ -6295,13 +6301,13 @@ function selSheet(){const items=[...SEL].map(findItem).filter(Boolean);
     <p class="muted" style="font-size:12.5px;margin:10px 2px 0">Посилання діє 24 години, потім добірка видаляється сама. Клієнт позначає, що сподобалось, — вам приходить повідомлення в Telegram.</p>`,
     `<button class="btn soft" data-selclr>Очистити</button><button class="btn" data-selgo style="flex:1">Надіслати клієнту</button>`);
   const sh=sheetEl;sh.querySelectorAll("[data-selrm]").forEach(x=>x.onclick=()=>{SEL.delete(x.dataset.selrm);selSave();document.querySelectorAll(`[data-selq="${CSS.escape(x.dataset.selrm)}"]`).forEach(q=>q.setAttribute("aria-pressed",false));SEL.size?selSheet():closeSheet()});
-  sh.querySelector("[data-selclr]").onclick=()=>{SEL.clear();selSave();document.querySelectorAll("[data-selq]").forEach(q=>q.setAttribute("aria-pressed",false));closeSheet()};
+  sh.querySelector("[data-selclr]").onclick=e=>{const bt=e.currentTarget;if(!bt.dataset.sure){bt.dataset.sure="1";bt.textContent="Точно очистити?";setTimeout(()=>{if(bt.isConnected){delete bt.dataset.sure;bt.textContent="Очистити"}},3000);return}SEL.clear();selSave();document.querySelectorAll("[data-selq]").forEach(q=>q.setAttribute("aria-pressed",false));closeSheet();toast("Добірку очищено")};
   sh.querySelector("[data-selgo]").onclick=async e=>{const bt=e.currentTarget;bt.disabled=true;bt.textContent="Готуємо посилання…";const note=sh.querySelector("#selNote").value.trim(),title=sh.querySelector("#selTitle").value.trim()||selDefTitle(items);
     const snap=items.map(p=>{const im=p.imgs&&p.imgs[0];return{id:p.id,g:p.g,b:p.brand,n:p.name,p:isPor(p)?"Ціна за запитом":eur(priceFor(p,"ua")),img:im?(im.src||im.thumb||""):""}});
     const r=await meCall({a:"sel",ids:[...SEL],items:snap,title,note});if(!r||!r.link){bt.disabled=false;bt.textContent="Надіслати клієнту";return toast(r&&r.error||"Не вийшло")}
     const n=SEL.size,txt=title+" — "+n+" "+plural(n,["позиція","позиції","позицій"])+(note?"\n"+note:"")+"\nПосилання діє 24 години";
     const share="https://t.me/share/url?url="+encodeURIComponent(r.link)+"&text="+encodeURIComponent(txt),web=r.link||r.web; /* по слову владельца: всегда ссылка t.me/…?startapp=sel_… — открывается в приложении, вещь → полная карточка */
-    SEL.clear();selSave();document.querySelectorAll("[data-selq]").forEach(q=>q.setAttribute("aria-pressed",false));
+    /* добірка остаётся после отправки — её можно дополнить и отправить ещё раз; убрать — кнопкой «Очистити» */
     /* куда отправить: Telegram (откроется в приложении) или Instagram / WhatsApp / Viber (ссылка на сайт, вход не нужен) */
     openSheet("Добірка готова",`<p class="muted" style="margin:0 2px 12px;font-size:14px">Посилання діє 24 години. Людині не потрібно реєструватися — вона відкриє добірку й позначить, що сподобалось.</p>
       <div class="selsh"><button class="btn" data-shtg>Надіслати в Telegram</button><button class="btn soft" data-shcp>Скопіювати посилання</button></div>
