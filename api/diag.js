@@ -358,6 +358,8 @@ export default async function handler(req, res) {
   if (req.method === "GET" && /[?&]probe=count\b/.test(String(req.url || ""))) return probeCount(res, (String(req.url).match(/[?&]host=([a-z0-9.-]+)/) || [])[1] || "");
   if (req.method === "GET" && /[?&]probe=shops\b/.test(String(req.url || ""))) return probeShops(res, (String(req.url).match(/[?&]part=(\d)/) || [])[1] | 0);
   // снимок наличия с сайта бренда: админ берёт одноразовый токен, вкладка бренда присылает снимок (POST text/plain), сверка — на сервере
+  if (req.method === "GET" && /[?&]probe=sels\b/.test(String(req.url || ""))) return (async () => { const st = getStore(), L = await st.list("selection", {}, { limit: 500 }), D = await st.list("seldraft", {}, { limit: 100 });
+    res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify({ sent: L.map(x => ({ id: x._id, at: x.at, n: (x.ids || []).length, title: x.title, by: x.byName })).sort((a, b) => String(b.at).localeCompare(String(a.at))), drafts: D.map(x => ({ id: x._id, n: (x.ids || []).length, at: x.at })) })); })();
   if (req.method === "GET" && /[?&]probe=snaptok\b/.test(String(req.url || ""))) return (async () => { const { randomBytes } = await import("node:crypto"), tok = randomBytes(12).toString("hex");
     await getStore().put({ _id: "settings.snapTok", _type: "settings", tok, exp: Date.now() + 3 * 3600e3 }); res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify({ tok })); })();
   if (req.method === "POST" && /[?&]probe=snapput\b/.test(String(req.url || ""))) return (async () => { const q = new URL(String(req.url), "http://x").searchParams, st = getStore(), t = await st.get("settings.snapTok");
