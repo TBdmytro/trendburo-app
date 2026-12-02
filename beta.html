@@ -3743,7 +3743,7 @@ function renderCatHome(){try{cvInit();cvRender()}catch(e){console.error(e)}try{r
   const oxTile=OPTIX_ON?`<button class="ctile ox press" data-act="optixapp" aria-label="Окуляри OPTIX — відкрити"><span class="t"><small>Окуляри</small><span class="wordmark">OPTIX</span><span class="br">Cartier · Gucci · Miu Miu · Saint Laurent</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`:"";
   let nTiles=0;
   $("#catGrid").innerHTML=Object.entries(CATS).filter(([k])=>k!=="eyewear").map(([k,v])=>{const l=pool.filter(p=>p.cat===k);if(!l.length)return"";nTiles++;const after=nTiles===4?oxTile:"";const lead=l.slice().sort((a,b)=>b.isNew-a.isNew)[0];
-    if(k==="jewelry")return `<button class="ctile jw press" data-act="tab" data-tab="jewel" aria-label="ÉCRIN — прикраси, відкрити"><span class="t"><small>Прикраси</small><span class="wordmark">ÉCRIN</span><span class="br">${esc([...new Set(l.map(p=>p.brand))].slice(0,4).join(" · "))} · ${l.length} ${plural(l.length,["виріб","вироби","виробів"])}</span></span><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`+after;
+    /* «Прикраси» — обычная категория, как остальные (отдельный раздел ÉCRIN убран по просьбе владельца) */
     const cc=CATC[k]||CATC.other;return `<button class="ctile v2 press" data-act="catopen" data-cat="${k}" style="--tb:${cc[0]};--ti:${cc[1]}"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true">${CAT_ICON[k]||CAT_ICON.other}</svg><span><b>${v}</b><br><span class="num">${l.length} ${plural(l.length,["річ","речі","речей"])}</span></span></button>`+after}).join("")+(nTiles<4?oxTile:"");
   const bset=[...new Set(pool.map(p=>p.bk))];
   const mine=[...follows].filter(bk=>bset.includes(bk));
@@ -3797,7 +3797,7 @@ function cvRender(anim){const root=$("#cv3");if(!root)return;
   <div class="cvseg" id="cvSeg" data-g="${CV.g}" role="group" aria-label="Для кого"><button data-g="w" aria-pressed="${CV.g==="w"}">Для неї</button><button data-g="m" aria-pressed="${CV.g==="m"}">Для нього</button></div>
   <div id="cvBody">
   ${H.length?`<div class="cvh"><b>Модні дома</b></div><div class="cvg">${H.slice(0,6).map(bk=>cvTile(bk,CV.sel)).join("")}</div><button class="cvall press" data-cvallb="h">Усі бренди<i></i></button>`:""}
-  ${J.length?`<div class="cvh"><b>Прикраси</b></div><div class="cvg">${J.slice(0,6).map(bk=>cvTile(bk,CV.sel)).join("")}</div><button class="cvall press" data-act="tab" data-tab="jewel">Усі прикраси<i></i></button>`:""}
+  ${J.length?`<div class="cvh"><b>Прикраси</b></div><div class="cvg">${J.slice(0,6).map(bk=>cvTile(bk,CV.sel)).join("")}</div><button class="cvall press" data-act="catopen" data-cat="jewelry">Усі прикраси<i></i></button>`:""}
   ${S.length?`<div class="cvh"><b>Sport</b></div><div class="cvg">${S.slice(0,4).map(bk=>cvTile(bk,CV.sel)).join("")}</div><button class="cvall sp press" data-cvallb="s">Усі бренди Sport<i></i></button>`:""}
   <div class="cvh"><b>Категорії</b></div><div class="cvl">${Object.entries(CATS).filter(([k])=>k!=="eyewear"&&pool.some(p=>p.cat===k)).map(([k,v])=>`<button class="press" data-cvcat="${k}">${v}<i></i></button>`).join("")}</div>
   <div class="cvfin">${fresh.length?`<button class="cvnv press" data-cvfresh><b>Новинки</b><small>Свіжі<br>надходження</small><span class="a">Дивитися ›</span><span class="st">${fresh.map(p=>`<span ${cvPic(p)}></span>`).join("")}</span></button>`:""}
