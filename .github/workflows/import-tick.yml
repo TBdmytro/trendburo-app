@@ -1,14 +1,21 @@
-# Продолжает фоновые задачи импорта каждые 10 минут (бесплатный Vercel Cron — только раз в сутки).
-# Нужны секреты репозитория: APP_URL (https://ваш-домен) и CRON_SECRET (тот же, что в Vercel).
+# Догоняет ночные загрузки каталогов поставщиков: цепочка шагов на Vercel обрывается,
+# этот job каждую минуту просит продолжить, пока все загрузки не закончатся (до ~5 ч).
 name: import-tick
 on:
-  schedule: [{ cron: "*/10 * * * *" }]
+  schedule: [{ cron: "25 3 * * *" }, { cron: "40 9 * * *" }]
   workflow_dispatch: {}
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 330
     steps:
-      - name: Tick
+      - name: Resume catalog loads
         run: |
-          curl -fsS -m 90 -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.APP_URL }}/api/cron" | head -c 2000
+          idle=0
+          for i in $(seq 1 300); do
+            r=$(curl -sS -m 60 "https://trendburo-app.vercel.app/api/cron?resume=1" || echo '{"running":-1}')
+            echo "$(date -u +%H:%M) $r" | head -c 600; echo
+            if echo "$r" | grep -q '"running":0'; then idle=$((idle+1)); else idle=0; fi
+            [ $idle -ge 3 ] && break
+            sleep 60
+          done

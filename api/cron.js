@@ -14,6 +14,17 @@ import { ensurePrices } from "../lib/reprice.js";
 import { fixBrands, askNoSizes } from "../lib/catalogload.js";
 
 export default async function handler(req, res) {
+  // продолжение оборвавшихся загрузок каталога (без секрета: только продолжает уже идущие загрузки, не чаще раза в STALE_MS)
+  if (new URL(req.url, "http://x").searchParams.get("resume")) {
+    const store = getStore(), out = [];
+    for (const s of await store.list("sourceSettings", {}, { limit: 500, fields: "sourceId, load" }).catch(() => [])) {
+      if (s.load?.status !== "running") continue;
+      const stale = Date.now() - Date.parse(s.load.updatedAt || 0) > STALE_MS;
+      if (stale) { const L = await startLoad(store, s.sourceId, { resume: true }).catch(() => null); if (L) await kickCatalog(publicUrl(req), s.sourceId, L.runId, 1); }
+      out.push({ id: s.sourceId, saved: s.load.saved || 0, found: s.load.found || 0, resumed: stale });
+    }
+    res.setHeader("Content-Type", "application/json"); res.statusCode = 200; return res.end(JSON.stringify({ running: out.length, loads: out }));
+  }
   const auth = req.headers.authorization || "";
   if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) { res.statusCode = 401; return res.end("unauthorized"); }
   const store = getStore();
