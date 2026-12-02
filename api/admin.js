@@ -678,6 +678,19 @@ export default async function handler(req, res) {
         await store.patchEach([{ id, set: { images: urls.map(u => ({ url: u, sourceUrl: u, rights: "copied" })) } }]); PCACHE = null;
         return send(res, 200, { images: urls.length });
       }
+      case "brandGallery": {
+        // галерея товара заново с сайта бренда (Bottega Veneta, Saint Laurent, Rimowa): фото чужого товара / не та обложка. Только фото этого артикула, в порядке бренда.
+        // force: ручную обложку/порядок тоже сбрасываем (они указывали на чужие фото)
+        const OK = /^https:\/\/(bottega-veneta\.dam\.kering\.com|saint-laurent\.dam\.kering\.com|www\.rimowa\.com)\/[\w\-./%]+\.(jpg|jpeg|png|webp)(\?[\w=&.%-]*)?$/i;
+        const items = (Array.isArray(body.items) ? body.items : []).slice(0, 100).filter(x => x && /^product\.manual\.[a-z0-9]+-[a-z0-9_]+$/.test(String(x.id)) && Array.isArray(x.urls));
+        const docs = await store.getMany(items.map(x => x.id)), ch = [], now = new Date().toISOString();
+        for (const x of items) { const p = docs.find(d => d && d._id === x.id); if (!p) continue; const urls = [...new Set(x.urls.map(String).filter(u => OK.test(u)))].slice(0, 12); if (!urls.length) continue;
+          const keep = !body.force && (p.overrides?.cover || (p.overrides?.imageOrder || []).length); if (keep) continue;
+          const ov = { ...(p.overrides || {}) }; delete ov.cover; delete ov.imageOrder; delete ov.imgOff;
+          ch.push({ id: p._id, set: { images: urls.map(u => ({ url: u, sourceUrl: u, rights: "copied" })), overrides: ov, coverFrom: null, coverTile: null, history: [...(p.history || []).slice(-29), { at: now, by: me.name || "Claude", action: "gallery", note: String(body.note || "фото с сайта бренда").slice(0, 80) }] } }); }
+        for (let i = 0; i < ch.length; i += 100) await store.patchEach(ch.slice(i, i + 100)); if (ch.length) PCACHE = null;
+        return send(res, 200, { updated: ch.length });
+      }
       case "webCover": {
         // Loro Piana: обложка — как на плитке раздела бренда. Та же картинка из галереи (общий код GUID, большая) — первой; нет в галерее — плитку первой.
         // Вашу обложку / порядок из админки не трогаем
