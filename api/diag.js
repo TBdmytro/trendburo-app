@@ -357,6 +357,29 @@ export default async function handler(req, res) {
   if (req.method === "GET" && /[?&]probe=ysl\b/.test(String(req.url || ""))) return probeYsl(res);
   if (req.method === "GET" && /[?&]probe=count\b/.test(String(req.url || ""))) return probeCount(res, (String(req.url).match(/[?&]host=([a-z0-9.-]+)/) || [])[1] || "");
   if (req.method === "GET" && /[?&]probe=shops\b/.test(String(req.url || ""))) return probeShops(res, (String(req.url).match(/[?&]part=(\d)/) || [])[1] | 0);
+  // снимок наличия с сайта бренда: админ берёт одноразовый токен, вкладка бренда присылает снимок (POST text/plain), сверка — на сервере
+  if (req.method === "GET" && /[?&]probe=snaptok\b/.test(String(req.url || ""))) return (async () => { const { randomBytes } = await import("node:crypto"), tok = randomBytes(12).toString("hex");
+    await getStore().put({ _id: "settings.snapTok", _type: "settings", tok, exp: Date.now() + 3 * 3600e3 }); res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify({ tok })); })();
+  if (req.method === "POST" && /[?&]probe=snapput\b/.test(String(req.url || ""))) return (async () => { const q = new URL(String(req.url), "http://x").searchParams, st = getStore(), t = await st.get("settings.snapTok");
+    if (!t || t.exp < Date.now() || q.get("t") !== t.tok) { res.statusCode = 403; return res.end("{}"); }
+    let body = req.body; if (body && typeof body === "object" && !Buffer.isBuffer(body)) body = JSON.stringify(body); body = String(body || "");
+    if (body.length > 4_000_000) { res.statusCode = 413; return res.end("{}"); }
+    const name = String(q.get("name") || "x").replace(/[^a-z0-9-]/g, "").slice(0, 30); let data; try { data = JSON.parse(body); } catch { res.statusCode = 400; return res.end("{}"); }
+    await st.put({ _id: "bsnap." + name, _type: "bsnap", at: new Date().toISOString(), data }); res.end(JSON.stringify({ ok: true })); })();
+  if (req.method === "GET" && /[?&]probe=lvcmp\b/.test(String(req.url || ""))) return (async () => { const q = new URL(String(req.url), "http://x").searchParams, st = getStore(), sn = await st.get("bsnap." + (q.get("name") || "lv"));
+    if (!sn) { res.statusCode = 404; return res.end("{}"); }
+    const num = s => { const m = String(s || "").replace(/\./g, "").replace(",", ".").match(/[\d.]+/); return m ? Math.round(Number(m[0])) : null; };
+    const lv = new Map(); for (const [k, arr] of Object.entries(sn.data || {})) for (const it of arr || []) { const sec = k.split("|")[0]; lv.set(String(it.sku).toUpperCase(), { n: it.n, p: num(it.p), sec, g: it.g }); for (const [id, n, p] of it.v || []) if (id && !lv.has(String(id).toUpperCase())) lv.set(String(id).toUpperCase(), { n, p: num(p) ?? num(it.p), sec, g: it.g, var: 1 }); }
+    const P = (await st.list("product", {}, { limit: 60000, fields: "_id, brand, title, modelSku, status, category, subcategory, offers[0...1]{boutique, url}" })).filter(p => /louis vuitton/i.test(p.brand || ""));
+    const skuOf = p => String(p.modelSku || (String(p.offers?.[0]?.url || "").match(/\/([A-Z0-9]{6})(?:[?#]|$)/) || [])[1] || "").toUpperCase();
+    const out = { snapAt: sn.at, lvItems: lv.size, ours: P.length, found: {}, missing: {}, price: [], missingList: [], ourSkus: 0 }, seen = new Set();
+    for (const p of P) { const sku = skuOf(p); if (sku) { out.ourSkus++; seen.add(sku); } const hit = sku && lv.get(sku), key = p.status + "|" + p.category;
+      if (hit) { out.found[key] = (out.found[key] || 0) + 1; const b = p.offers?.[0]?.boutique; if (hit.p && b && Math.abs(hit.p - b) >= 1) out.price.push([p._id, sku, b, hit.p, p.title]); }
+      else { out.missing[key] = (out.missing[key] || 0) + 1; if (p.status === "published") out.missingList.push([p._id, sku, p.category, p.subcategory, p.title]); } }
+    const fresh = {}; for (const [sku, v] of lv) if (!v.var && !seen.has(sku)) fresh[v.sec] = (fresh[v.sec] || 0) + 1; out.newOnLv = fresh;
+    out.priceUp = out.price.filter(x => x[3] > x[2]).length; out.priceDown = out.price.filter(x => x[3] < x[2]).length;
+    if (!q.get("full")) { out.price = out.price.slice(0, 40); out.missingList = out.missingList.slice(0, 60); }
+    res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(out, null, 1)); })();
   if (req.method !== "POST") { res.statusCode = 405; return res.end(); }
   let j = null;
   try {
