@@ -751,6 +751,12 @@ export default async function handler(req, res) {
         FIXAT = Date.now(); const fixed = await fixBrands(store) + await askNoSizes(store).catch(e => { console.log("ASKNOSZ err", e.message); return 0; }); if (fixed) PCACHE = null;
         return send(res, 200, { fixed });
       }
+      case "imgDiff": {
+        // сравнить пары фото (дубли товаров с одинаковым снимком): [[a, b], …] → разница 0…255 (меньше 6 — тот же кадр)
+        const { imgDiff } = await import("../lib/imgdedupe.js"), pairs = (Array.isArray(body.pairs) ? body.pairs : []).slice(0, 60), out = [];
+        for (let i = 0; i < pairs.length; i += 6) out.push(...await Promise.all(pairs.slice(i, i + 6).map(([a, b]) => imgDiff(String(a || ""), String(b || "")).catch(() => null))));
+        return send(res, 200, { d: out });
+      }
       case "imgDedupe": {
         // у уже загруженных товаров с сайтов брендов: убрать повторы одного фото в разных размерах (частями, с места остановки)
         const { dedupeAll } = await import("../lib/catalogload.js");
