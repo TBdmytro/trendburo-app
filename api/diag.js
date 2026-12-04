@@ -360,6 +360,13 @@ export default async function handler(req, res) {
   // снимок наличия с сайта бренда: админ берёт одноразовый токен, вкладка бренда присылает снимок (POST text/plain), сверка — на сервере
   if (req.method === "GET" && /[?&]probe=sels\b/.test(String(req.url || ""))) return (async () => { const st = getStore(), L = await st.list("selection", {}, { limit: 500 }), D = await st.list("seldraft", {}, { limit: 100 });
     res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify({ sent: L.map(x => ({ id: x._id, at: x.at, n: (x.ids || []).length, title: x.title, by: x.byName })).sort((a, b) => String(b.at).localeCompare(String(a.at))), drafts: D.map(x => ({ id: x._id, n: (x.ids || []).length, at: x.at })) })); })();
+  // список «не нашли на страницах раздела» для проверки по страницам товаров на вкладке LV (CORS только для de.louisvuitton.com, по одноразовому токену)
+  if (req.method === "GET" && /[?&]probe=lvtodo\b/.test(String(req.url || ""))) return (async () => { const q = new URL(String(req.url), "http://x").searchParams, st = getStore(), t = await st.get("settings.snapTok");
+    res.setHeader("Access-Control-Allow-Origin", "https://de.louisvuitton.com"); res.setHeader("Content-Type", "application/json");
+    if (!t || t.exp < Date.now() || q.get("t") !== t.tok) { res.statusCode = 403; return res.end("[]"); }
+    const sn = await st.get("bsnap.lv"), seen = new Set(); for (const arr of Object.values(sn?.data || {})) for (const it of arr || []) { seen.add(String(it.sku).toUpperCase()); for (const v of it.v || []) if (v[0]) seen.add(String(v[0]).toUpperCase()); }
+    const P = (await st.list("product", {}, { limit: 60000, fields: "_id, brand, modelSku, status, offers[0...1]{url}" })).filter(p => /louis vuitton/i.test(p.brand || "") && p.status === "published");
+    res.end(JSON.stringify(P.map(p => [p._id, String(p.modelSku || "").toUpperCase(), p.offers?.[0]?.url || ""]).filter(x => x[2].includes("louisvuitton.com") && !seen.has(x[1])))); })();
   if (req.method === "GET" && /[?&]probe=snaptok\b/.test(String(req.url || ""))) return (async () => { const { randomBytes } = await import("node:crypto"), tok = randomBytes(12).toString("hex");
     await getStore().put({ _id: "settings.snapTok", _type: "settings", tok, exp: Date.now() + 3 * 3600e3 }); res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify({ tok })); })();
   if (req.method === "POST" && /[?&]probe=snapput\b/.test(String(req.url || ""))) return (async () => { const q = new URL(String(req.url), "http://x").searchParams, st = getStore(), t = await st.get("settings.snapTok");
