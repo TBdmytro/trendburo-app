@@ -368,7 +368,7 @@ export default async function handler(req, res) {
     const P = (await st.list("product", {}, { limit: 60000, fields: "_id, brand, modelSku, status, offers[0...1]{url}" })).filter(p => /louis vuitton/i.test(p.brand || "") && p.status === "published");
     res.end(JSON.stringify(P.map(p => [p._id, String(p.modelSku || "").toUpperCase(), p.offers?.[0]?.url || ""]).filter(x => x[2].includes("louisvuitton.com") && !seen.has(x[1])))); })();
   if (req.method === "GET" && /[?&]probe=snaptok\b/.test(String(req.url || ""))) return (async () => { const { randomBytes } = await import("node:crypto"), tok = randomBytes(12).toString("hex");
-    await getStore().put({ _id: "settings.snapTok", _type: "settings", tok, exp: Date.now() + 3 * 3600e3 }); res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify({ tok })); })();
+    await getStore().put({ _id: "settings.snapTok", _type: "settings", tok, exp: Date.now() + Math.min(12, Math.max(1, Number(new URL(String(req.url), "http://x").searchParams.get("h")) || 3)) * 3600e3 }); res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify({ tok })); })();
   if (req.method === "POST" && /[?&]probe=snapput\b/.test(String(req.url || ""))) return (async () => { const q = new URL(String(req.url), "http://x").searchParams, st = getStore(), t = await st.get("settings.snapTok");
     if (!t || t.exp < Date.now() || q.get("t") !== t.tok) { res.statusCode = 403; return res.end("{}"); }
     let body = req.body; if (body && typeof body === "object" && !Buffer.isBuffer(body)) body = JSON.stringify(body); body = String(body || "");
