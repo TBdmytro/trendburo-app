@@ -987,6 +987,13 @@ export default async function handler(req, res) {
         PCACHE = null;
         return send(res, 200, { changed });
       }
+      case "bulkTitle": {
+        // названия по нашему формату (правка администратора, как в карточке товара): [{id, title}] — до 400 за раз
+        const items = (Array.isArray(body.items) ? body.items : []).filter(x => x && String(x.id || "").startsWith("product.") && String(x.title || "").trim()).slice(0, 400);
+        let changed = 0;
+        for (const x of items) { try { await saveOverrides(store, String(x.id), { title: String(x.title).replace(/\s+/g, " ").trim().slice(0, 160) }, me.name, pricingCfg); changed++; } catch {} }
+        PCACHE = null; return send(res, 200, { changed });
+      }
       case "bulkCategory": {
         // смена категории у выбранных товаров (правка администратора, как в карточке товара)
         const ids = (Array.isArray(body.ids) ? body.ids : []).map(String).filter(i => i.startsWith("product.")).slice(0, 2000);
