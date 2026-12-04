@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   // всё, кроме кода кнопки («bm») и замеров витрины (POST), — только администратору (вход в админку) или по служебному ключу:
   // раньше любой мог открыть ссылку с apply=1 и поменять товары
-  if (req.method === "GET" && !(req.query && req.query.probe === "bm")) {
+  if (req.method === "GET" && !(req.query && (req.query.probe === "bm" || req.query.probe === "lvtodo"))) { // lvtodo — по своему одноразовому токену (ниже)
     let adm = null; try { const { readSession } = await import("../lib/auth.js"); adm = readSession(req); } catch {}
     const k = String((req.query && req.query.k) || (String(req.url || "").match(/[?&]k=([^&#]+)/) || [])[1] || ""), key = process.env.DIAG_KEY || "";
     let okKey = false; if (key && k.length === key.length) { const { timingSafeEqual } = await import("node:crypto"); okKey = timingSafeEqual(Buffer.from(k), Buffer.from(key)); }
