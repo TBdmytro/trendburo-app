@@ -42,7 +42,7 @@ const CRYSTAL=/Iskender|Intervalle|Adage|Casaque|Harnais|Tressages/i;
 const sub=t=>{if(CRYSTAL.test(t)&&/tumbler|glass|flute|mug|carafe|jug/i.test(t))return"glass";for(const [k,,r] of SUB)if(r.test(t))return k;return"decor"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=n=>n.toLocaleString("uk-UA").replace(/\s/g," ")+" €";
-const IMG=p=>`https://assets.hermes.com/is/image/hermesproduct/${p}?wid=480&hei=600&fit=fit,1&bgc=243,243,243`;
+const IMG=p=>`https://assets.hermes.com/is/image/hermesproduct/${p}?wid=480&hei=600&fit=fit,1&$product_default_bg$`;
 let ALL=[],F="all",N=40;
 const tile=x=>`<button class="pc"><div class="art"><img src="${esc(IMG(x.i))}" alt="" loading="lazy" decoding="async"><span class="fav"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span></div><div class="m"><span class="b">Hermès</span><span class="n">${esc(x.t)}</span><span class="pr"><span class="p">${x.p>20000?"Ціна за запитом":eur(x.p)}</span>${x.st?'<span class="ct">уточнити наявність</span>':""}</span></div></button>`;
 function draw(){const L=ALL.filter(x=>F==="all"||x.k===F);document.getElementById("g").innerHTML=L.slice(0,N).map(tile).join("");const m=document.getElementById("more");m.hidden=L.length<=N;document.getElementById("cnt").textContent=L.length+" речей"}
