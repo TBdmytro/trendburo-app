@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Hermès · Для дому — предпросмотр</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=Prata&display=swap">
+<style>
+:root{--bg:#fff;--soft:#f2f3f4;--line:#e4e5e8;--fg:#1f2125;--g2:#50545b;--muted:#8a8d93;--ink:#26282c;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 Onest,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.note{margin:12px 16px 0;padding:12px 14px;border-radius:16px;background:var(--soft);font-size:13px;color:var(--g2);line-height:1.45}.note b{color:var(--fg)}
+.hd{padding:18px 18px 4px}.hd .k{font:500 11px Onest,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9a8d78}
+.hd h1{font:400 30px/1.1 Prata,serif;margin:8px 0 4px;letter-spacing:-.01em}.hd p{margin:0;font-size:13px;color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 18px;position:sticky;top:0;background:#fff;z-index:3;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;background:var(--soft);border-radius:99px;padding:8px 14px;font:500 13.5px Onest,sans-serif;color:var(--fg);cursor:pointer}.chip.on{background:var(--ink);color:#fff}.chip i{font-style:normal;opacity:.55;margin-left:5px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:4px 18px 40px}
+@media(min-width:700px){.grid2{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pc{border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;gap:10px;min-width:0;font:inherit;color:inherit}
+.pc .art{position:relative;aspect-ratio:4/5;border-radius:14px;background:#f3f3f3;overflow:hidden;max-width:100%}
+.pc .art::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(20,22,25,.04);pointer-events:none}
+.pc .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.pc .fav{position:absolute;z-index:2;right:6px;top:10px;width:40px;height:40px;display:grid;place-items:center}
+.pc .fav svg{width:18px;height:18px;stroke:var(--fg);fill:none;stroke-width:1.5}
+.pc .newb{position:absolute;z-index:2;left:12px;top:12px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--fg)}
+.pc .m{display:flex;flex-direction:column;gap:2px;padding-inline:2px;min-width:0}
+.pc .b{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700}
+.pc .n{font-size:13.5px;color:var(--g2);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .pr{display:flex;align-items:baseline;gap:6px;margin-top:4px}.pc .p{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}.pc .ct{font-size:11.5px;color:var(--muted)}
+.more{display:block;margin:0 18px 40px;width:calc(100% - 36px);padding:13px;border:0;border-radius:14px;background:var(--soft);font:500 14px Onest,sans-serif;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="note"><b>Предпросмотр, на сайте этого ещё нет.</b> Так будут выглядеть вещи Hermès в новой категории «Для дому». Названия — на английском, цена — наша (бутик +12%).</div>
+<div class="hd"><div class="k">Hermès · Для дому</div><h1>Посуд і декор</h1><p id="cnt"></p></div>
+<div class="chips" id="ch"></div>
+<div class="grid2" id="g"></div>
+<button class="more" id="more" hidden>Показати ще</button>
+<script>
+const SUB=[["cup","Чашки та горнята",/\bcups?\b|\bmugs?\b|beaker|tumbler(?!.*glass)/i],["pot","Чайники та кавники",/teapot|coffee ?pot|sugar|creamer|milk jug|pitcher|\bjugs?\b/i],["plate","Тарілки",/plates?\b|dish(es)?\b|saucer/i],["bowl","Піали та салатники",/bowls?\b|ramekin/i],["tray","Блюда та таці",/tray|platter|cake stand|tart dish/i],["glass","Келихи та склянки",/glass|flute|carafe|decanter/i],["cut","Столові прибори",/spoon|fork|knife|knives|cutlery|chopstick|ladle/i],["decor","Вази, скриньки, текстиль",/vase|box|placemat|napkin|table ?mat|candle|ashtray/i]];
+const CRYSTAL=/Iskender|Intervalle|Adage|Casaque|Harnais|Tressages/i;
+const sub=t=>{if(CRYSTAL.test(t)&&/tumbler|glass|flute|mug|carafe|jug/i.test(t))return"glass";for(const [k,,r] of SUB)if(r.test(t))return k;return"decor"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>n.toLocaleString("uk-UA").replace(/\s/g," ")+" €";
+const IMG=p=>`https://assets.hermes.com/is/image/hermesproduct/${p}?wid=480&hei=600&fit=fit,1&bgc=243,243,243`;
+let ALL=[],F="all",N=40;
+const tile=x=>`<button class="pc"><div class="art"><img src="${esc(IMG(x.i))}" alt="" loading="lazy" decoding="async"><span class="fav"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span></div><div class="m"><span class="b">Hermès</span><span class="n">${esc(x.t)}</span><span class="pr"><span class="p">${x.p>20000?"Ціна за запитом":eur(x.p)}</span>${x.st?'<span class="ct">уточнити наявність</span>':""}</span></div></button>`;
+function draw(){const L=ALL.filter(x=>F==="all"||x.k===F);document.getElementById("g").innerHTML=L.slice(0,N).map(tile).join("");const m=document.getElementById("more");m.hidden=L.length<=N;document.getElementById("cnt").textContent=L.length+" речей"}
+document.getElementById("more").onclick=()=>{N+=40;draw()};
+fetch("/api/diag?probe=hmpreview").then(r=>r.json()).then(j=>{
+ ALL=(j.items||[]).map(x=>({...x,k:sub(x.t)}));
+ const c=k=>ALL.filter(x=>x.k===k).length,ch=document.getElementById("ch");
+ ch.innerHTML=`<button class="chip on" data-k="all">Усі<i>${ALL.length}</i></button>`+SUB.filter(([k])=>c(k)).map(([k,n])=>`<button class="chip" data-k="${k}">${n}<i>${c(k)}</i></button>`).join("");
+ ch.onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;F=b.dataset.k;N=40;ch.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));draw()};draw()});
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   // всё, кроме кода кнопки («bm») и замеров витрины (POST), — только администратору (вход в админку) или по служебному ключу:
   // раньше любой мог открыть ссылку с apply=1 и поменять товары
-  if (req.method === "GET" && !(req.query && (req.query.probe === "bm" || req.query.probe === "lvtodo"))) { // lvtodo — по своему одноразовому токену (ниже)
+  if (req.method === "GET" && !(req.query && (req.query.probe === "bm" || req.query.probe === "lvtodo" || req.query.probe === "hmpreview"))) { // lvtodo — по своему одноразовому токену (ниже)
     let adm = null; try { const { readSession } = await import("../lib/auth.js"); adm = readSession(req); } catch {}
     const k = String((req.query && req.query.k) || (String(req.url || "").match(/[?&]k=([^&#]+)/) || [])[1] || ""), key = process.env.DIAG_KEY || "";
     let okKey = false; if (key && k.length === key.length) { const { timingSafeEqual } = await import("node:crypto"); okKey = timingSafeEqual(Buffer.from(k), Buffer.from(key)); }
@@ -367,6 +367,10 @@ export default async function handler(req, res) {
     const sn = await st.get("bsnap.lv"), seen = new Set(); for (const arr of Object.values(sn?.data || {})) for (const it of arr || []) { seen.add(String(it.sku).toUpperCase()); for (const v of it.v || []) if (v[0]) seen.add(String(v[0]).toUpperCase()); }
     const P = (await st.list("product", {}, { limit: 60000, fields: "_id, brand, modelSku, status, offers[0...1]{url}" })).filter(p => /louis vuitton/i.test(p.brand || "") && p.status === "published");
     res.end(JSON.stringify(P.map(p => [p._id, String(p.modelSku || "").toUpperCase(), p.offers?.[0]?.url || ""]).filter(x => x[2].includes("louisvuitton.com") && !seen.has(x[1])))); })();
+  if (req.method === "GET" && /[?&]probe=hmpreview\b/.test(String(req.url || ""))) return (async () => { const sn = await getStore().get("bsnap.hmhome"); // публичный предпросмотр: только наше имя, наша цена, фото — без цен бутика
+    const items = (sn?.data || []).map(x => { const n = x.pair ? 2 : 1, img = (((x.im || []).find(s => String(s).startsWith("front|")) || (x.im || [])[0] || "|").split("|")[1] || "");
+      return { s: x.sku, t: (x.pair ? "Set of 2 " : "") + String(x.en || "").replace(/^Set of 2 /i, ""), p: Math.floor((x.p || 0) * n * 1.12 / 5) * 5, i: img, st: x.store ? 1 : 0, set: x.set || 0, pr: x.pair ? 1 : 0 }; }).filter(x => x.t && x.i);
+    res.setHeader("Content-Type", "application/json"); res.setHeader("Cache-Control", "public, max-age=300"); res.end(JSON.stringify({ at: sn?.at || null, items })); })();
   if (req.method === "GET" && /[?&]probe=hmreview\b/.test(String(req.url || ""))) return (async () => { const sn = await getStore().get("bsnap.hmhome"); res.setHeader("Content-Type", "application/json"); res.setHeader("Cache-Control", "no-store"); res.end(JSON.stringify({ at: sn?.at || null, items: sn?.data || [] })); })();
   if (req.method === "GET" && /[?&]probe=snaptok\b/.test(String(req.url || ""))) return (async () => { const { randomBytes } = await import("node:crypto"), tok = randomBytes(12).toString("hex");
     await getStore().put({ _id: "settings.snapTok", _type: "settings", tok, exp: Date.now() + Math.min(12, Math.max(1, Number(new URL(String(req.url), "http://x").searchParams.get("h")) || 3)) * 3600e3 }); res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify({ tok })); })();
