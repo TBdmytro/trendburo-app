@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Hermès · посуда — на утверждение</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#fff;--soft:#f2f3f4;--tile:#f3f3f3;--fg:#1f2125;--g2:#50545b;--mut:#8a8d93;--line:#e4e5e8;--ink:#25272b;--green:#237a4a;--greenb:#e5f4ec;--amber:#8f5d10;--amberb:#fbf0dc;--blue:#2f6fd6;--blueb:#e7effc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 Onest,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.hero{background:radial-gradient(120% 90% at 100% 0%,#4a4d54 0,rgba(0,0,0,0) 55%),linear-gradient(#2b2d31,#1d1f22);color:#fff;padding:28px max(18px,env(safe-area-inset-left)) 22px}
+.hero h1{margin:0 0 6px;font-size:30px;font-weight:700;letter-spacing:-.02em}.hero p{margin:0;color:rgba(255,255,255,.75);font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.stats span{background:rgba(255,255,255,.1);border-radius:99px;padding:5px 11px;font-size:13px}
+.rules{padding:16px 18px 4px;display:grid;gap:8px}.rule{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:13.5px;color:var(--g2)}.rule b{color:var(--fg)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 18px;position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid var(--line);scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font:inherit;font-size:13.5px;cursor:pointer}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip i{font-style:normal;color:var(--mut);margin-left:4px}.chip.on i{color:rgba(255,255,255,.6)}
+h2{margin:22px 18px 10px;font-size:20px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;padding:0 18px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pc{min-width:0}.ph{aspect-ratio:4/5;border-radius:14px;background:var(--tile);overflow:hidden;position:relative}.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.bd{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.bd span{font-size:11px;font-weight:700;border-radius:7px;padding:3px 7px}
+.b-set{background:var(--blueb);color:var(--blue)}.b-pair{background:var(--amberb);color:var(--amber)}.b-store{background:#fff;color:var(--g2)}.b-fr{background:var(--greenb);color:var(--green)}
+.m{padding:10px 2px 0;display:flex;flex-direction:column;gap:2px}.br{font-size:11.5px;font-weight:700;letter-spacing:.07em}.n{font-size:13.5px;color:var(--g2)}.pr{font-size:14px;font-weight:600;margin-top:4px}.bq{font-size:12px;color:var(--mut)}
+.foot{padding:30px 18px 60px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<div class="hero"><h1>Hermès · посуда</h1><p>Всё из раздела «Art de la table / Tischkultur» с hermes.com — Франция и Германия. Так вещи будут выглядеть на сайте. Ничего ещё не загружено.</p><div class="stats" id="st"></div></div>
+<div class="rules">
+ <div class="rule"><b>Цена:</b> цена бутика +12%, вниз до 5 € (как у всего Hermès). Если во Франции дешевле — берём французскую.</div>
+ <div class="rule"><b>Наборы:</b> «Set of 2 / 3 / 6» — у Hermès цена за весь набор, так и оставляем.</div>
+ <div class="rule"><b>Парой:</b> бокалы и стаканы из хрусталя Hermès продаёт только по 2 (цена на сайте — за 1). У нас — «Set of 2», цена ×2.</div>
+ <div class="rule"><b>Только в бутике:</b> нет в онлайн-магазине Hermès — у нас с «Уточнити наявність».</div>
+</div>
+<div class="chips" id="ch"></div>
+<div id="out"></div>
+<div class="foot" id="ft"></div>
+<script>
+const TYPES=[["cup","Чашки и кружки",/\bcups?\b|\bmugs?\b|beaker|tasse|becher(?!.*glas)/i],["pot","Чайники, кофейники, сахарницы",/teapot|coffee ?pot|sugar|creamer|milk jug|tea ?box|kanne|zucker|sucrier|théière/i],["plate","Тарелки",/plates?\b|teller|assiette|saucer|square/i],["bowl","Пиалы и салатники",/bowls?\b|schale|schüssel|bol\b|coupelle|ramekin/i],["tray","Блюда и подносы",/tray|platter|tablett|plat\b|cake|kuchen/i],["glass","Бокалы и стаканы",/glass|flute|tumbler|glas|flöte|verre|krug|carafe|karaffe|jug/i],["cut","Столовые приборы",/spoon|fork|knife|löffel|gabel|messer|cuill|fourch|couteau|chopstick/i],["decor","Вазы, шкатулки, текстиль",/vase|box|placemat|napkin|tischset|serviette|ashtray|aschenbecher|candle|dose/i]];
+const typeOf=t=>{for(const [k,,r] of TYPES)if(r.test(t))return k;return "other"};
+const eur=n=>n.toLocaleString("uk-UA").replace(/\s/g," ")+" €";
+const ours=(p,n)=>Math.floor(p*n*1.12/5)*5;
+let ALL=[],F="all";
+function draw(){const L=ALL.filter(x=>F==="all"||x.ty===F);const o=document.getElementById("out");
+ const groups=TYPES.concat([["other","Другое"]]).map(([k,n])=>[k,n,L.filter(x=>x.ty===k)]).filter(g=>g[2].length);
+ o.innerHTML=groups.map(([k,n,l])=>`<h2>${n} · ${l.length}</h2><div class="grid">${l.map(x=>`<div class="pc"><div class="ph"><img loading="lazy" src="https://assets.hermes.com/is/image/hermesproduct/${x.img}?wid=480&hei=600&fit=fit,1" alt=""><div class="bd">${x.set>1?`<span class="b-set">Набор из ${x.set}</span>`:""}${x.pair?`<span class="b-pair">Парой · ×2</span>`:""}${x.store?`<span class="b-store">Только в бутике</span>`:""}${x.fr?`<span class="b-fr">FR дешевле</span>`:""}</div></div><div class="m"><span class="br">HERMÈS</span><span class="n">${x.name}</span><span class="pr">${eur(x.our)}</span><span class="bq">бутик ${eur(x.p*(x.pair?2:1))}${x.pair?` (2 × ${eur(x.p)})`:""}</span></div></div>`).join("")}</div>`).join("")}
+fetch("/api/diag?probe=hmreview",{credentials:"include"}).then(r=>r.json()).then(j=>{
+ ALL=(j.items||[]).map(x=>{const name=(x.pair?"Set of 2 ":"")+(x.en||x.de||x.fr);const ty=typeOf(x.en||x.de||x.fr);return {...x,name,ty,our:ours(x.p,x.pair?2:1),img:(x.im.find(s=>s.startsWith("front|"))||x.im[0]||"|").split("|")[1]}});
+ const n=ALL.length,st=ALL.filter(x=>x.store).length,pr=ALL.filter(x=>x.pair).length,se=ALL.filter(x=>x.set>1).length;
+ document.getElementById("st").innerHTML=`<span>${n} вещей</span><span>${se} наборов</span><span>${pr} парой</span><span>${st} только в бутике</span>`;
+ const ch=document.getElementById("ch");const cnt=k=>ALL.filter(x=>x.ty===k).length;
+ ch.innerHTML=`<button class="chip on" data-k="all">Все<i>${n}</i></button>`+TYPES.concat([["other","Другое"]]).filter(([k])=>cnt(k)).map(([k,nm])=>`<button class="chip" data-k="${k}">${nm}<i>${cnt(k)}</i></button>`).join("");
+ ch.onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;F=b.dataset.k;ch.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b));draw()};
+ document.getElementById("ft").textContent="Снимок разделов hermes.com: "+(j.at||"—").slice(0,16).replace("T"," ");draw()}).catch(()=>{document.getElementById("out").innerHTML='<p style="padding:18px">Откройте после входа в админку Trend Büro.</p>'});
+</script>
+</body>
+</html>
