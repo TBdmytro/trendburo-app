@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Карточка для менеджера — макет</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap">
+<style>
+:root{--g2:#50545b;--mut:#8a8d93}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f7f7f8;color:#1f2125;font:15px/1.4 Onest,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:20px max(16px,env(safe-area-inset-left,0px)) 40px}
+h1{font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--g2);margin:0 0 20px;max-width:64ch}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,375px));gap:24px}
+@media(max-width:1220px){.row{grid-template-columns:repeat(auto-fit,minmax(300px,375px))}}
+.cap{font-weight:700;font-size:17px;margin:0 0 2px}.cap+p{margin:0 0 10px;font-size:13.5px;color:var(--g2)}
+.ph{border-radius:32px;box-shadow:0 0 0 1px #e4e5e8;overflow:hidden;height:780px;display:flex;flex-direction:column;background:#fff}
+.tgh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-bottom:1px solid #eceef0}
+.av{width:38px;height:38px;border-radius:50%;background:#26282c;color:#fff;display:grid;place-items:center;font:600 13px Onest,sans-serif;flex:none}
+.tgh b{display:block;font-size:15.5px}.tgh span{font-size:12.5px;color:var(--mut)}
+.chat{flex:1;overflow:auto;padding:12px 10px 16px;background:#dfe6ea url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='1.2' fill='%23c9d3d8'/%3E%3C/svg%3E");display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.chat::-webkit-scrollbar{display:none}
+.msg{background:#fff;border-radius:16px 16px 16px 6px;max-width:88%;overflow:hidden;box-shadow:0 1px 1px rgba(0,0,0,.06);align-self:flex-start}
+.msg.me{align-self:flex-end;background:#e2f7d4;border-radius:16px 16px 6px 16px}
+.pic{background:#f3f3f3;aspect-ratio:1/1;display:block;width:100%}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.tx{padding:9px 12px 10px;font-size:14.5px;line-height:1.42}
+.tx .k{font-weight:700}
+.tx a{color:#2f6fd6;text-decoration:none}
+.tx code{font:13px ui-monospace,Menlo,monospace;background:#f2f3f4;border-radius:4px;padding:0 4px}
+.tm{float:right;font-size:11.5px;color:var(--mut);margin:6px 0 0 8px}
+.kb{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;max-width:88%}
+.kb span{background:rgba(48,66,80,.35);color:#fff;border-radius:10px;padding:9px 6px;text-align:center;font-size:13.5px;font-weight:500}
+.alb{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#fff}
+.alb .pic{aspect-ratio:1/1}
+.prev{margin:2px 12px 10px;border-left:3px solid #2f6fd6;padding:2px 0 2px 9px}
+.prev b{display:block;font-size:13.5px;color:#2f6fd6}.prev span{display:block;font-size:13.5px}
+.prev .pic{border-radius:8px;overflow:hidden;margin-top:6px;aspect-ratio:4/3}
+.old{opacity:.55}
+.lbl{align-self:center;font-size:12px;background:rgba(0,0,0,.25);color:#fff;border-radius:99px;padding:2px 10px}
+.note{margin-top:22px;font-size:14px;color:var(--g2);max-width:72ch}
+</style>
+</head>
+<body>
+<h1>Что приходит менеджеру</h1>
+<p class="lead">Сейчас менеджер получает только текст с кодом вроде «PRODUCT.MANUAL.DE-M14202» — непонятно, что за вещь. Ниже — как будет: всегда фото, название, цвет, размер, цена и ссылка. Фото настоящие, клиент и номер — пример.</p>
+<div class="row">
+  <div><p class="cap">1 · Клиент выбрал одну вещь</p><p>Приходит в чат уведомлений Trend Büro. Фото крупно, под ним всё, что нужно для закупки.</p>
+    <div class="ph"><div class="tgh"><span class="av">TB</span><span><b>Trend Büro · заявки</b><span>бот</span></span></div>
+    <div class="chat">
+      <span class="lbl">Сейчас</span>
+      <div class="msg old"><div class="tx">🛍 Наявність TB-48213 от @olga_p<br><br>Вітаю! Хочу уточнити наявність:<br>Louis Vuitton — Keepall 50 with shoulder strap<br>Ціна: 2 475 €<br>Доставка: Україна<br>Код: PRODUCT.MANUAL.DE-M14202<span class="tm">16:20</span></div></div>
+      <span class="lbl">Будет</span>
+      <div class="msg"><span class="pic"><img id="i1" alt=""></span><div class="tx"><span class="k">🛍 Наявність · TB-48213</span><br><b>Louis Vuitton</b><br>Keepall 50 with Shoulder Strap<br>Колір: Monogram Eclipse<br>Ціна: <b>2 475 €</b> · Україна<br>Арт. <code>M14202</code> · <a>на сайті LV</a> · <a>у нас</a><br><br>Клієнт: <a>@olga_p</a> · Ольга П.<span class="tm">16:20</span></div></div>
+      <div class="kb"><span>Відкрити заявку</span><span>Написати клієнту</span></div>
+    </div></div></div>
+
+  <div><p class="cap">2 · Выбрал несколько вещей</p><p>Сначала фото всех вещей одним альбомом, потом список с ценами и суммой.</p>
+    <div class="ph"><div class="tgh"><span class="av">TB</span><span><b>Trend Büro · заявки</b><span>бот</span></span></div>
+    <div class="chat">
+      <div class="msg"><div class="alb" id="alb"></div></div>
+      <div class="msg"><div class="tx"><span class="k">❤️ Вибір з добірки «Louis Vuitton · Keepall 50 і 55»</span><br><br>1. <b>Keepall 50</b> · Borneo Green — 2 695 €<br>&nbsp;&nbsp;&nbsp;Арт. <code>M12630</code> · <a>на сайті LV</a><br>2. <b>Keepall 50</b> · Monogram Eclipse — 2 475 €<br>&nbsp;&nbsp;&nbsp;Арт. <code>M14202</code> · <a>на сайті LV</a><br>3. <b>Keepall 55</b> · Midnight Black — 2 750 €<br>&nbsp;&nbsp;&nbsp;Арт. <code>M28405</code> · <a>на сайті LV</a><br>4. <b>Keepall 50</b> · Khaki — 2 970 €<br>&nbsp;&nbsp;&nbsp;Арт. <code>M26959</code> · <a>на сайті LV</a><br><br>Разом: <b>10 890 €</b><br>Клієнт: <a>@olga_p</a><span class="tm">16:24</span></div></div>
+      <div class="kb"><span>Відкрити добірку</span><span>Написати клієнту</span></div>
+    </div></div></div>
+
+  <div><p class="cap">3 · Клиент сам пишет менеджеру</p><p>Кнопка «Написати менеджеру» в карточке: в сообщении ссылка на вещь — Telegram сам покажет фото.</p>
+    <div class="ph"><div class="tgh"><span class="av">О</span><span><b>Ольга П.</b><span>пише вам · @trendburomanager</span></span></div>
+    <div class="chat">
+      <div class="msg me" style="align-self:flex-start;border-radius:16px 16px 16px 6px;background:#fff"><div class="tx">Вітаю! Хочу уточнити наявність:<br><b>Louis Vuitton — Keepall 55, Midnight Black</b><br>Доставка: Україна<br><a>trendburo.com.ua/p/M28405</a></div>
+        <div class="prev"><b>Trend Büro</b><span>Louis Vuitton · Keepall 55 · 2 750 €</span><span class="pic"><img id="i3" alt=""></span></div><div class="tx" style="padding-top:0"><span class="tm">16:31</span></div></div>
+    </div></div></div>
+</div>
+<p class="note">Вариант 3 требует отдельной страницы для каждой вещи (с фото для превью Telegram) — сделаю вместе. Номер заявки, клиент и время — пример.</p>
+<script>
+{
+const lv=s=>"https://de.louisvuitton.com/images/is/image/lv/1/PP_VP_L/louis-vuitton-"+s+"_PM2_Front%20view.png?wid=600&hei=600";
+document.getElementById("i1").src=lv("keepall-50-mit-schulterriemen--M14202");
+document.getElementById("i3").src=lv("keepall-55--M28405");
+document.getElementById("alb").innerHTML=["keepall-50-mit-schulterriemen--M12630","keepall-50-mit-schulterriemen--M14202","keepall-55--M28405","keepall-50-mit-schulterriemen--M26959"].map(s=>`<span class="pic"><img src="${lv(s)}" alt=""></span>`).join("");
+}
+</script>
+</body>
+</html>
