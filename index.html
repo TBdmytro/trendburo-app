@@ -919,9 +919,32 @@ button{cursor:pointer}
 @keyframes rise{from{opacity:.35;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* search & chips */
-.searchf{margin:0 18px;display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:0 12px;height:40px}
-.searchf svg{width:17px;height:17px;stroke:var(--muted);fill:none;stroke-width:1.8;flex:none}
-.searchf input{border:0;background:none;outline:none;flex:1;min-width:0;font-size:15px;height:100%}
+.sbar{margin:0 18px;display:flex;align-items:center;gap:0}
+.searchf{flex:1;display:flex;align-items:center;gap:7px;background:rgba(118,118,128,.12);border-radius:11px;padding:0 10px;height:38px;min-width:0}
+.searchf svg{width:17px;height:17px;stroke:#8e8e93;fill:none;stroke-width:2;flex:none}
+.searchf .sai{display:grid;place-items:center;flex:none;transition:opacity .2s}.searchf .sai svg{width:18px;height:18px;stroke:var(--g2);stroke-width:1.6;stroke-linejoin:round}
+.searchf.typed .sai{opacity:0;pointer-events:none}
+.sbar .scn{flex:none;border:0;background:none;font:500 16px/1 inherit;font-family:inherit;color:var(--fg);padding:0;max-width:0;overflow:hidden;opacity:0;white-space:nowrap;transition:max-width .25s cubic-bezier(.22,1,.36,1),opacity .2s,padding .25s}
+.sbar.on .scn{max-width:110px;opacity:1;padding-left:12px}
+.sgroup .shd{display:flex;justify-content:space-between;align-items:baseline;padding:0 18px 6px}.sgroup .shd b{font-size:19px;letter-spacing:-.01em}.sgroup .shd button{border:0;background:none;color:var(--g2);font:inherit;font-size:14px;padding:4px 0}
+.srq{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:11px 18px;font:inherit;font-size:16px;color:var(--fg);border-bottom:1px solid var(--line)}
+.srq svg{width:17px;height:17px;stroke:var(--muted);fill:none;stroke-width:1.8;flex:none}
+.srq b{font-weight:600}
+.srv{display:flex;gap:12px;overflow-x:auto;padding:2px 18px 8px;scrollbar-width:none}.srv::-webkit-scrollbar{display:none}
+.srv button{flex:none;width:128px;border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit}
+.srv .im{display:block;aspect-ratio:4/5;border-radius:14px;background:var(--tile);overflow:hidden}.srv .im img{width:100%;height:100%;object-fit:contain;display:block}
+.srv .bb{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-top:8px}.srv .nn{display:block;font-size:13px;color:var(--g2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srv .pp{display:block;font-size:13.5px;font-weight:600;margin-top:2px}
+.srow.big{align-items:center;gap:14px;padding:10px 18px;border-top:1px solid var(--line)}
+.srow.big .th{width:84px;height:105px;border-radius:12px;background:var(--tile);overflow:hidden}
+.srq mark{background:none;color:inherit;font-weight:400}.srq span{font-weight:600}.srq.rq span{font-weight:400}
+.srow.big .th img{width:100%!important;height:100%!important;object-fit:contain}
+.srow.big .tx{gap:2px}.srow.big .tx i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fg)}
+.srow.big .tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:500;line-height:1.3}
+.srow.big .tx .pr{font-size:15px;font-weight:600;color:var(--fg);margin-top:3px}
+.searchf input{border:0;background:transparent;outline:none;flex:1;min-width:0;font-size:17px;letter-spacing:-.01em;height:100%;-webkit-appearance:none;appearance:none;color:var(--fg);padding:0;border-radius:0}
+.searchf input::placeholder{color:#8e8e93}
+.searchf input:focus,.searchf input:focus-visible{background:transparent;outline:none;border-color:transparent}
+.searchf input::-webkit-search-decoration,.searchf input::-webkit-search-cancel-button{-webkit-appearance:none}
 /* метка «Умный»: поиск понимает «кроссовки 41 до 1000» — прячется, когда начали печатать */
 .searchf .smb{flex:none;font-size:11px;font-weight:600;letter-spacing:.02em;color:#7a6a55;background:#efe8de;border-radius:99px;padding:3px 9px;transition:opacity .2s}
 .searchf.typed .smb{opacity:0;pointer-events:none}
@@ -2384,7 +2407,8 @@ window.hideSplash=function(min){var s=document.getElementById("splash");if(!s||s
     <div class="scroll">
       <div id="catHome">
         <div class="bigtitle"><h1>Каталог</h1><div class="topicons"></div></div>
-        <label class="searchf"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input type="search" id="uq" placeholder="Бренд, річ або «до 1 500 €»" autocomplete="off" aria-label="Пошук по каталогу"><span class="smb" aria-hidden="true">Розумний</span></label>
+        <div class="sbar"><label class="searchf"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><input type="search" id="uq" placeholder="Пошук" autocomplete="off" enterkeyhint="search" aria-label="Пошук по каталогу: бренд, річ або бюджет"><span class="sai" aria-hidden="true" title="Розумний пошук"><svg viewBox="0 0 24 24"><path d="M12 3.5l1.7 4.6 4.8 1.9-4.8 1.9L12 16.5l-1.7-4.6L5.5 10l4.8-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></span></label><button type="button" class="scn" data-act="scancel">Скасувати</button></div>
+        <div id="srec" hidden></div>
         <div id="sres" hidden></div>
         <div id="homeBody"><div id="cv3"></div>
           <div class="gb2"><button class="press" data-act="gopen" data-g="w">Для неї<i class="chev"></i></button><button class="press" data-act="gopen" data-g="m">Для нього<i class="chev"></i></button></div>
@@ -2614,12 +2638,12 @@ const SUBCATS={
  clothing:[["outer","Верхній одяг",/jacket|coat|trench|puffer|parka|bomber|anorak|\bvest|gilet|cape\b|windbreaker|shearling|blouson|caban|peacoat|shacket|(?<!strick)jacke|m[aä]ntel|cape|poncho|parka|weste|manteau|veste\b|cappott|giacca/],["blazer","Піджаки та костюми",/blazer|tuxedo|\bsuit\b|smoking|tailored jacket|single-breasted|double-breasted|sakko|anzug|kost[uü]m|tailleur|frack/],["hood","Худі та світшоти",/hoodie|hooded|sweatshirt|full[- ]zip|half[- ]zip|quarter[- ]zip|zip[- ]up|kapuzen/],["knit","Трикотаж",/sweater|cardigan|jumper|\bknit|turtleneck|mock neck|pointelle|pullover|pullunder|twin-?set|strick|maglia|\bpull\b|rollkragen/],["shirt","Сорочки",/(?<!sweat|polo|t-)shirt|blouse|bluse|hemd|chemise|camicia|button[- ](down|up)/],["tee","Футболки та топи",/t-shirt|\btee\b|tank|\btop\b|polo|camisole|bodysuit|short sleeve|long sleeve|corset|bustier|oberteil|poloshirt|trägertop|top\b/],["dress","Сукні",/dress|gown|kleid|\brobe\b|abito/],["skirt","Спідниці",/skirt|skort|rock\b|\bjupe|\bgonna/],["pants","Штани та джинси",/\bpants?\b|trouser|jeans?\b|denim|legging|jogger|sweatpant|wide[- ]leg|chino|cargo|capri|flare|culotte|palazzo|hose\b|pantalon/],["shorts","Шорти",/shorts?\b|bermuda/],["under","Білизна та купальники",/\bbra\b|boxer|brief|thong|swim|bikini|one-piece|underwear|bralette|lingerie|onesie|badeanzug|badehose|\bbh\b|unterw[aä]sche|\bbody\b/]],
  shoes:[["sneak","Кросівки",/sneaker|trainer|runner|\btrail\b|recovery|court|turnschuh/],["boot","Черевики та чоботи",/boot|chelsea|ranger|stiefel|bottine/],["loaf","Лофери та дербі",/loafer|derb|oxford|moccasin|brogue|\bmonk|mokassin|schn[uü]rschuh/],["pump","Туфлі",/pump|heel(?!\s*(tab|counter|detail|insert|patch|logo|star|cup|pull))|stiletto|slingback|escarpin|mary jane|d'orsay/],["ballet","Балетки",/ballet|ballerina|\bflats?\b/],["sand","Сандалії та мюлі",/sandal|slide|mule|espadrille|flip|slipper|clog|thong|sandal|pantolette/]],
  bags:[["back","Рюкзаки",/backpack|rucksack/],["travel","Дорожні",/duffle|duffel|travel|weekender|keepall|luggage|suitcase|reisetasche|koffer|trolley|trunk|horizon|p[eé]gase|sirius|golf ?bag|golftasche|wash bag/],["brief","Портфелі",/briefcase|document (bag|holder|case)|attach[eé]|laptop|work bag|aktentasche/],["beltb","Поясні",/belt bag|bum bag|waist/],["tote","Тоути та шопери",/tote|shopper|cabas|einkaufstasche/],["cross","Через плече",/crossbody|cross-body|messenger|camera|saddle|sling|umh[aä]ngetasche|\bexplore\b|\bbrique\b/],["mini","Міні та клатчі",/\bmini\b|clutch|pouch|nano|micro|wristlet|vanity|minaudi|abendtasche/],["shoulder","На плече",/shoulder|hobo|baguette|bucket|schultertasche|\bbuckle\b/],["top","З ручками",/top[- ]handle|handbag|bowling|doctor|galleria|henkeltasche/]],
- home:[["cup","Чашки та горнята",/\bcups?\b|\bmugs?\b|beaker|tumbler(?!.*glass)/],["pot","Чайники та кавники",/teapot|coffee ?pot|sugar|creamer|milk jug|pitcher|\bjugs?\b|tea set|sauce boat|tureen/],["plate","Тарілки",/plates?\b|dish(es)?\b|saucer/],["bowl","Піали та салатники",/bowls?\b|ramekin/],["tray","Блюда та таці",/tray|platter|cake stand|tart dish/],["glass","Келихи та склянки",/glass|flute|carafe|decanter|\b(iskender|intervalle|adage|casaque)\b/],["cut","Столові прибори",/spoon|fork|knife|knives|cutlery|chopstick|ladle|cake server/],["decor","Вази, скриньки, текстиль",/vase|box|placemat|napkin|table ?mat|candle|tablecloth|picnic|ashtray|set of \d+ pieces/]],
+ home:[["cup","Чашки та горнята",/\bcups?\b|\bmugs?\b|beaker|tumbler(?!.*glass)/],["pot","Чайники та кавники",/teapot|coffee ?pot|sugar|creamer|milk jug|pitcher|\bjugs?\b|tea set|sauce boat|tureen/],["plate","Тарілки",/plates?\b|dish(es)?\b|saucer/],["bowl","Піали та салатники",/bowls?\b|ramekin/],["tray","Блюда та таці",/tray|platter|cake stand|tart dish/],["glass","Келихи та склянки",/glass|flute|carafe|decanter|\b(iskender|intervalle|adage|casaque)\b/],["cut","Столові прибори",/spoon|fork|knife|knives|cutlery|chopstick|ladle|cake server/],["textile","Пледи та подушки",/blanket|throw|pillow|cushion|bolster|bed cover|plaid/],["decor","Вази, скриньки, текстиль",/vase|box|placemat|napkin|table ?mat|candle|tablecloth|picnic|ashtray|set of \d+ pieces/]],
  jewelry:[["ring","Каблучки",/\bring\b|\brings\b|\bringe?\b|\bbague|anello/],["earr","Сережки",/earring|ear clip|ohrring|ohrclip|boucles? d|orecchin/],["brac","Браслети",/bracelet|bangle|armband|armreif|cuff/],["neck","Кольє та підвіски",/necklace|pendant|anh[aä]nger|halskette|collier|sautoir|chain|kette/],["brooch","Брошки та кліпси",/brooch|brosche|\bclips?\b/]],
  accessories:[["strap","Ремені для сумок",/shoulder strap|bag strap|\bstraps?\b|schulterriemen|taschenriemen|bandouli[eè]re/],["cosm","Косметички",/\bnice\b|cosmetic|toiletry|kosmetik|trousse|beauty case/],["belt","Ремені",/\bbelt\b|g[uü]rtel|ceinture/],["scarf","Шарфи та хустки",/scarf|stole|shawl|bandana|foulard|carr[eé]|schal|\btuch\b|t[uü]cher|stola/],["glove","Рукавички",/glove|mitten|handschuh|\bgants?\b/],["hat","Головні убори",/\bhat\b|\bcap\b|beanie|beret|visor|cloche|balaclava|headband|bucket hat|\bhut\b|m[uü]tze|kappe|chapeau/],["slg","Гаманці та картхолдери",/wallet|card|coin|key|case|organi[sz]er|portemonnaie|geldb[oö]rse|kartenetui|schl[uü]ssel/],["jew","Прикраси",/earring|necklace|bracelet|\bring\b|brooch|pendant|choker|\bcuff\b|ohrring|kette|armband|brosche|anh[aä]nger|\bringe?\b/],["eye","Окуляри",/sunglass|glasses|\bsl m?\d|^classic \d|monogram sl/],["sock","Шкарпетки",/sock/]]
 };
 // порядок проверки отличается от порядка показа: «Sweater Pant» — брюки, «Short Sleeve Polo» — футболка, «Bra Tank» — бельё
-const SUBORD={clothing:["blazer","outer","under","dress","skirt","pants","shirt","tee","shorts","hood","knit"],home:["glass","cup","pot","plate","bowl","tray","cut","decor"]};
+const SUBORD={clothing:["blazer","outer","under","dress","skirt","pants","shirt","tee","shorts","hood","knit"],home:["textile","glass","cup","pot","plate","bowl","tray","cut","decor"]};
 function subOf(p){if(p._sub!==undefined)return p._sub;const t=String(p.name||"").toLowerCase(),L=SUBCATS[p.cat];let k="other";
   if(L){const ord=SUBORD[p.cat]?SUBORD[p.cat].map(x=>L.find(y=>y[0]===x)):L;for(const [key,,rx] of ord)if(rx.test(t)){k=key;break}}return p._sub=k}
 // вид вещи по названию для общего списка (все бренды сразу): у сумок — тип (тоут, мини…), а не модель
@@ -3415,7 +3439,7 @@ const PREF=new Set();document.addEventListener("pointerdown",e=>{const t=e.targe
     get().then(t=>{if(t&&t!==tag){const busy=(typeof stack!=="undefined"&&stack.length)||document.querySelector(".sheet.open,.gate,[role=dialog]");if(busy)return;location.reload()}})})})();
 /* товар: если все фото ещё не подгружены — ждём их не дольше 0,7 с (обычно они уже пришли при касании), потом открываем */
 function openProduct(id){const p=P.find(x=>x.id===id);if(p&&p.live&&p.imn&&!FULLIM.has(id)){const go=()=>{if(go.d)return;go.d=1;openProduct0(id)};fullImgs(p).then(go);setTimeout(go,700);return}openProduct0(id)}
-function openProduct0(id){if(window.CATPEND){const j=window.CATPEND;window.CATPEND=null;try{catApply(catPend(j),true);catRefreshUI()}catch(e){}}popTrack("v",id);
+function openProduct0(id){try{store.set("tb_rv",[id,...store.get("tb_rv",[]).filter(x=>x!==id)].slice(0,12))}catch(e){}if(window.CATPEND){const j=window.CATPEND;window.CATPEND=null;try{catApply(catPend(j),true);catRefreshUI()}catch(e){}}popTrack("v",id);
   const p=P.find(x=>x.id===id),r=!p&&RESALE.find(x=>x.id===id),it=p||r;if(!it)return;
   let d=prefs.dest||"ua",size="",ci=0;
   const st=p&&p.st;if(st&&st.loc==="ua")d="ua";
@@ -3859,8 +3883,8 @@ function clearFilters(){F.lockBrand="";F.ids=null;F.stock="";F.cats.clear();F.su
 /* Общий поиск */
 function hl(text,q){const n=norm(text),i=n.indexOf(q);if(!q||i<0)return esc(text);return esc(text.slice(0,i))+"<mark>"+esc(text.slice(i,i+q.length))+"</mark>"+esc(text.slice(i+q.length))}
 function runSearch(raw){const q=norm(raw.trim());const box=$("#sres"),body=$("#homeBody");
-  if(!q){box.hidden=true;body.hidden=false;return}
-  box.hidden=false;body.hidden=true;
+  if(!q){box.hidden=true;if($(".sbar")&&$(".sbar").classList.contains("on")){sRecent();body.hidden=true}else{$("#srec").hidden=true;body.hidden=false}return}
+  $("#srec").hidden=true;box.hidden=false;body.hidden=true;
   const QX=qMatcher(raw),uq=uaN(raw.trim());
   const brands=BRANDS.map(b=>b[0]).filter(bk=>uaN(bname(bk)).includes(uq)||uaN(RU[bk]||"").includes(uq)||(QX.toks.length===1&&QX.toks[0].bk.includes(bk)));
   // размер («кросівки гермес 42», «bouncing 42») — только где этот размер есть в наличии или можно уточнить; сначала «в наличии». Цена «до 500»
@@ -3877,14 +3901,32 @@ function runSearch(raw){const q=norm(raw.trim());const box=$("#sres"),body=$("#h
   const icons=ICONS.filter(ic=>norm(bname(ic.bk)+" "+ic.name).includes(q)||ic.ru.includes(q)||(RU[ic.bk]||"").includes(q)).slice(0,8);
   const resale=RESALE.filter(r=>norm(r.brand+" "+r.name).includes(q)||ICONS.some(ic=>ic.ru.includes(q)&&norm(r.name).includes(norm(ic.name.split(" ")[0])))).slice(0,4);
   let h="";
+  {const sg=sSugg(raw,pool);if(sg.length)h+=`<div class="sgroup" style="padding-top:6px">${sg.map(t=>`<button class="srq" data-act="ssug" data-q="${esc(t)}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><span>${hl(t,q)}</span></button>`).join("")}</div>`}
   if(brands.length)h+=`<div class="sgroup"><h4>Бренди</h4>${brands.map(bk=>{const n=bItems(bk).length;return `<button class="srow" data-act="brand" data-bk="${bk}"><span class="th mono">${initials(bname(bk))}</span><span class="tx"><b>${hl(bname(bk),q)}</b><span class="num">${n} ${plural(n,["товар","товари","товарів"])} у вітрині</span></span><span class="rt">›</span></button>`}).join("")}</div>`;
   if(icons.length)h+=`<div class="sgroup"><h4>Моделі під замовлення</h4>${icons.map(ic=>`<button class="srow" data-act="icon" data-id="${ic.id}"><span class="th" style="--c:${ic.c}">${shapeSVG(ic.shape,ic.c,"")}</span><span class="tx"><b>${esc(bname(ic.bk))} ${hl(ic.name,q)}</b><span>${ic.wait?"Лист очікування":"Під замовлення"} · ${CATS[ic.cat]}</span></span><span class="rt num">від ${eur(ic.from)}</span></button>`).join("")}</div>`;
   const SZT={online:"є в наявності",boutique:"є в бутику",preorder:"передзамовлення",ask:"уточнити"};
-  if(items.length)h+=`<div class="sgroup"><h4>У вітрині · ${all.length}${QX.dropped&&QX.dropped.length?" · без слова «"+esc(QX.dropped.join(", "))+"»":""}${SF.size?" · розмір "+esc(SF.size):""}${hi?" · "+(lo?eur(lo)+"–":"до ")+eur(hi):lo?" · від "+eur(lo):""}</h4>${items.map(p=>`<button class="srow" data-act="product" data-id="${p.id}"><span class="th" style="--c:${p.c}">${shapeSVG(p.shape,p.c,"")}</span><span class="tx"><b>${esc(p.brand+" "+p.name)}</b><span>${[CATS[p.cat],(p.colors||[])[0]&&p.colors[0].name,SF.size?"р. "+SF.size+" · "+(SZT[szSt(p)]||"уточнити"):""].filter(Boolean).map(esc).join(" · ")}</span></span><span class="rt num">${eur(p.price)}</span></button>`).join("")}${all.length>items.length?`<button class="btn sm block" data-act="srchall" style="margin-top:10px">Показати всі ${all.length}</button>`:""}</div>`;
+  if(items.length)h+=`<div class="sgroup"><div class="shd"><b>Речі${QX.dropped&&QX.dropped.length?" · без «"+esc(QX.dropped.join(", "))+"»":""}${SF.size?" · р. "+esc(SF.size):""}${hi?" · "+(lo?eur(lo)+"–":"до ")+eur(hi):lo?" · від "+eur(lo):""}</b>${all.length>items.length?`<button data-act="srchall">Усі ${all.length}</button>`:""}</div>${items.map(p=>`<button class="srow big" data-act="product" data-id="${p.id}"><span class="th">${sThumb(p)}</span><span class="tx"><i>${esc(p.brand)}</i><b>${esc(p.name)}</b><span>${[(p.colors||[])[0]&&p.colors[0].name,SF.size?"р. "+SF.size+" · "+(SZT[szSt(p)]||"уточнити"):""].filter(Boolean).map(esc).join(" · ")}</span><span class="pr num">${isPor(p)?"Ціна за запитом":eur(p.price)}</span></span></button>`).join("")}${all.length>items.length?`<button class="btn sm block" data-act="srchall" style="margin-top:10px">Показати всі ${all.length}</button>`:""}</div>`;
   if(resale.length)h+=`<div class="sgroup"><h4>У ресейлі</h4>${resale.map(r=>`<button class="srow" data-act="product" data-id="${r.id}"><span class="th" style="--c:${r.c}">${shapeSVG(r.shape,r.c,"")}</span><span class="tx"><b>${hl(r.brand+" "+r.name,q)}</b><span>${esc(r.cond)} · перевірено</span></span><span class="rt num">${eur(r.price)}</span></button>`).join("")}</div>`;
   if(!h)h=`<div class="empty" style="margin-top:16px"><h3>Нічого не знайшли</h3><p>Напишіть, що шукаєте, — знайдемо в бутиках Європи.</p><button class="btn sm" data-act="askany" style="margin-top:8px">Написати менеджеру</button></div>`;
   box.innerHTML=h}
 $("#uq").addEventListener("input",e=>{e.target.parentNode.classList.toggle("typed",!!e.target.value);runSearch(e.target.value)});
+/* поиск как в Apple (владелец, 07.12, вариант B): «Пошук», «Скасувати», недавние запросы и просмотренные вещи с фото; в результатах фото 84×105 */
+function sThumb(p){const im=p.imgs&&p.imgs[0],u=im?(im.thumb||im.src):String(p.shape||"").startsWith("img:")?String(p.shape).slice(4):"";return u?`<img src="${esc(szU(u,240))}" alt="" loading="lazy" decoding="async">`:shapeSVG(p.shape,p.c,"")}
+function sSugg(raw,pool){const q=String(raw||"").trim().toLowerCase();if(q.length<2||/\s\d|до\s|від\s/.test(q))return [];const C=new Map();
+  for(const p of pool.slice(0,600)){const t=String(p.name||"").toLowerCase().replace(/[(),]/g," ");const k=t.search(new RegExp("(^|\\s)"+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));if(k<0)continue;
+    const w=t.slice(k).trim().split(/\s+/);let ph=w[0];if(w[1]&&(/^\d{1,3}$/.test(w[1])||/^(pm|mm|gm|bb|nm|mini|small)$/.test(w[1])))ph+=" "+w[1];if(ph===q||ph.length<q.length)continue;C.set(ph,(C.get(ph)||0)+1)}
+  return [...C.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}
+const sRQ=()=>store.get("tb_rq",[]),sRV=()=>store.get("tb_rv",[]);
+function sRemember(){const v=($("#uq").value||"").trim();if(v.length<2)return;store.set("tb_rq",[v,...sRQ().filter(x=>x.toLowerCase()!==v.toLowerCase())].slice(0,6))}
+function sRecent(){const el=$("#srec"),rq=sRQ(),rv=sRV().map(id=>P.find(x=>x.id===id)).filter(Boolean).slice(0,10);let h="";
+  if(rq.length)h+=`<div class="sgroup"><div class="shd"><b>Недавні</b><button data-act="srqclr">Очистити</button></div>${rq.map(t=>`<button class="srq rq" data-act="ssug" data-q="${esc(t)}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>${esc(t)}</span></button>`).join("")}</div>`;
+  if(rv.length)h+=`<div class="sgroup" style="padding-top:20px"><div class="shd"><b>Ви переглядали</b></div><div class="srv">${rv.map(p=>`<button data-act="product" data-id="${p.id}"><span class="im">${sThumb(p)}</span><span class="bb">${esc(p.brand)}</span><span class="nn">${esc(p.name)}</span><span class="pp num">${isPor(p)?"Ціна за запитом":eur(p.price)}</span></button>`).join("")}</div></div>`;
+  if(!h)h=`<div class="sgroup"><p class="muted" style="padding:4px 18px;margin:0;font-size:14px">Шукайте за брендом, моделлю чи бюджетом: «Keepall 50», «сумка до 2 000 €».</p></div>`;
+  el.innerHTML=h;el.hidden=false}
+{const uq=$("#uq"),bar=uq.closest(".sbar");uq.addEventListener("focus",()=>{bar.classList.add("on");if(!uq.value.trim()){sRecent();$("#homeBody").hidden=true}});
+  uq.addEventListener("keydown",e=>{if(e.key==="Enter"){sRemember();uq.blur()}});
+  $("#sres").addEventListener("click",e=>{if(e.target.closest('[data-act="product"],[data-act="brand"],[data-act="srchall"],[data-act="icon"]'))sRemember()},true);}
+function sCancel(){const uq=$("#uq");uq.value="";uq.parentNode.classList.remove("typed");uq.blur();$(".sbar").classList.remove("on");$("#srec").hidden=true;$("#sres").hidden=true;$("#homeBody").hidden=false}
 // диагностика плавности на телефоне: в поиске ввести «#diag» — 60 с замеров (паузы кадров, события Telegram, память) уходят на сервер
 function diagRun(){if(window.__diag)return;const D=window.__diag={t0:performance.now(),gaps:[],ev:{},act:[]},tg=window.Telegram&&window.Telegram.WebApp;
   const where=()=>{const s=stack[stack.length-1];return s?("push:"+((s.querySelector(".navbar .t")||{}).textContent||"")):("tab:"+curTab())};
@@ -6089,6 +6131,9 @@ $("#app").addEventListener("click",e=>{
   else if(a==="allnew")nwOpenAll("");
   else if(a==="gifts"){clearFilters();["accessories","jewelry","bags"].forEach(c=>F.cats.add(c));showItems("Подарунки коханим")}
   else if(a==="smartall"&&SQ){clearFilters();F.ids=new Set(SQ.ids);showItems("Підбір");}
+  else if(a==="scancel")sCancel();
+  else if(a==="srqclr"){store.set("tb_rq",[]);sRecent()}
+  else if(a==="ssug"){const uq=$("#uq");uq.value=t.dataset.q;uq.parentNode.classList.add("typed");runSearch(uq.value);sRemember()}
   else if(a==="srchall"&&SRCH){clearFilters();F.ids=new Set(SRCH.ids);showItems(SRCH.t);}
   else if(a==="cathome")showCatHome();
   else if(a==="askany")orderSheet("Запит менеджеру",`Вітаю! Шукаю: ${$("#uq").value.trim()}\nКолір / розмір: \nБюджет: \nДоставка: Україна`);
