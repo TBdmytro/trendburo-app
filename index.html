@@ -6365,6 +6365,8 @@ async function selOpenFromLink(){let id="";try{const sp=(TGW&&TGW.initDataUnsafe
     <div style="height:110px"></div></div>`;
   const anon=!authBody();
   push("Добірка",html.replace('<div style="height:110px"></div></div>',(anon?`<label class="gt-f selc"><span>Як до вас звертатися</span><input id="pkWho" maxlength="60" placeholder="Імʼя або @instagram"></label>`:"")+'<div style="height:110px"></div></div>'),{foot:`<div class="foot glass"><button class="btn" data-pksend disabled style="flex:1">Оберіть, що сподобалось</button></div>`});
+  /* в добірці есть вещи, которых нет в сохранённом на телефоне каталоге (только что добавлены) — сразу тянем свежий каталог, чтобы по нажатию открывалась полная карточка */
+  if(list.some(x=>!x.live)&&P.filter(p=>p.live).length>=50&&!window.SELRELOAD)window.SELRELOAD=catReload().catch(()=>{}).finally(()=>{setTimeout(()=>{window.SELRELOAD=null},60000)});
   const sc=document.querySelector(".screen.pushed:last-of-type")||document;const upd=()=>{const b=document.querySelector("[data-pksend]");if(!b)return;b.disabled=!PK.size;b.textContent=PK.size?`Надіслати вибір менеджеру · ${PK.size}`:"Оберіть, що сподобалось"};
   /* фото вещи: каталог уже загружен — открываем карточку товара; ещё нет (телефон клиента грузит каталог) — сразу все фото вещи по ссылке */
   document.querySelectorAll("[data-selim]").forEach(el=>el.onclick=async e=>{const id=el.dataset.selim,x=list.find(y=>y.id===id)||{};if(findItem(id))return; /* как раньше: карточку открывает общий обработчик data-act="product" */e.stopPropagation();
@@ -6372,6 +6374,7 @@ async function selOpenFromLink(){let id="";try{const sp=(TGW&&TGW.initDataUnsafe
     el.classList.add("ld");toast("Відкриваємо…");/* весь каталог ещё не пришёл (или не загрузился на телефоне) — берём только вещи добірки маленьким запросом и открываем карточку */
     if(!findItem(id)&&!window.CATPEND){try{const b=authBody(),r=await fetch(CATK+"&ids="+encodeURIComponent(list.map(y=>y.id).join(","))+(b?"&a=1":""),b?{headers:{"x-tb-auth":encodeURIComponent(JSON.stringify(b))}}:{});const j=r.ok?await r.json():null;
       if(j&&Array.isArray(j.products)&&j.products.length&&!findItem(id)){if(P.filter(p=>p.live).length<50)catApply({products:j.products,collections:COLL},false)}}catch(x){}}
+    if(!findItem(id)&&window.SELRELOAD)await Promise.race([window.SELRELOAD,new Promise(r=>setTimeout(r,30000))]);
     for(let i=0;i<60&&!findItem(id);i++){if(window.CATPEND){const j=window.CATPEND;window.CATPEND=null;try{catApply(catPend(j),true);catRefreshUI()}catch(e){}break}await new Promise(r=>setTimeout(r,400))}el.classList.remove("ld");if(findItem(id))return openProduct(id);
     openSheet(esc([x.b,x.n].filter(Boolean).join(" · ")),`<div class="selph">${x.img?`<img src="${esc(x.img)}" alt="">`:""}<p class="muted" style="text-align:center">Завантажуємо фото…</p></div>`);
     try{const j=await fetch("/api/catalog?pid="+encodeURIComponent(id)).then(r=>r.ok?r.json():null);const L=(j&&j.im||[]).map(u=>typeof u==="string"?u:(u.src||u.url||"")).filter(Boolean);const box=document.querySelector(".selph");if(box&&L.length)box.innerHTML=L.map(u=>`<img src="${esc(szU(XU(u),1200))}" alt="" loading="lazy">`).join("")+`<p class="muted" style="text-align:center;font-size:13px">${esc(x.p||"")}</p>`}catch(e){}});
