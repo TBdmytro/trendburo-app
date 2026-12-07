@@ -938,7 +938,7 @@ button{cursor:pointer}
 .srv .bb{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-top:8px}.srv .nn{display:block;font-size:13px;color:var(--g2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srv .pp{display:block;font-size:13.5px;font-weight:600;margin-top:2px}
 .srow.big{align-items:center;gap:14px;padding:10px 18px;border-top:1px solid var(--line)}
 .srow.big .th{width:84px;height:105px;border-radius:12px;background:var(--tile);overflow:hidden}
-.srq mark{background:none;color:inherit;font-weight:400}.srq span{font-weight:600}
+.srq mark{background:none;color:inherit;font-weight:400}.srq span{font-weight:600}.srq.rq span{font-weight:400}
 .srow.big .th img{width:100%!important;height:100%!important;object-fit:contain}
 .srow.big .tx{gap:2px}.srow.big .tx i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fg)}
 .srow.big .tx b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:500;line-height:1.3}
@@ -3921,7 +3921,7 @@ function sSugg(raw,pool){const q=String(raw||"").trim().toLowerCase();if(q.lengt
 const sRQ=()=>store.get("tb_rq",[]),sRV=()=>store.get("tb_rv",[]);
 function sRemember(){const v=($("#uq").value||"").trim();if(v.length<2)return;store.set("tb_rq",[v,...sRQ().filter(x=>x.toLowerCase()!==v.toLowerCase())].slice(0,6))}
 function sRecent(){const el=$("#srec"),rq=sRQ(),rv=sRV().map(id=>P.find(x=>x.id===id)).filter(Boolean).slice(0,10);let h="";
-  if(rq.length)h+=`<div class="sgroup"><div class="shd"><b>Недавні</b><button data-act="srqclr">Очистити</button></div>${rq.map(t=>`<button class="srq" data-act="ssug" data-q="${esc(t)}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>${esc(t)}</span></button>`).join("")}</div>`;
+  if(rq.length)h+=`<div class="sgroup"><div class="shd"><b>Недавні</b><button data-act="srqclr">Очистити</button></div>${rq.map(t=>`<button class="srq rq" data-act="ssug" data-q="${esc(t)}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>${esc(t)}</span></button>`).join("")}</div>`;
   if(rv.length)h+=`<div class="sgroup" style="padding-top:20px"><div class="shd"><b>Ви переглядали</b></div><div class="srv">${rv.map(p=>`<button data-act="product" data-id="${p.id}"><span class="im">${sThumb(p)}</span><span class="bb">${esc(p.brand)}</span><span class="nn">${esc(p.name)}</span><span class="pp num">${isPor(p)?"Ціна за запитом":eur(p.price)}</span></button>`).join("")}</div></div>`;
   if(!h)h=`<div class="sgroup"><p class="muted" style="padding:4px 18px;margin:0;font-size:14px">Шукайте за брендом, моделлю чи бюджетом: «Keepall 50», «сумка до 2 000 €».</p></div>`;
   el.innerHTML=h;el.hidden=false}
