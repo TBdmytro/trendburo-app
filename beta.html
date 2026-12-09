@@ -601,16 +601,16 @@ body{margin:0}img{max-width:100%}/* ===== Наполнение из админк
 .sn-items .hint{font-size:13px;line-height:1.4;color:var(--g2)}
 .so-tags .t-ts{background:#efe8f8;color:#6b3fa0}
 .sn-paysum{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--soft);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px}
-.sn-it{flex-wrap:wrap}
+.sn-it{flex-wrap:wrap}.sn-it>.sn-dc,.sn-it>.sn-dtg{flex:0 0 100%;min-width:0;max-width:100%}
 .sn-dc{flex-basis:100%;display:flex;flex-direction:column;gap:7px;background:#fff;border-radius:12px;padding:9px 10px;margin-top:2px}
 .sn-dc .dh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:600;color:var(--g2)}
-.sn-dc .dh input{width:92px;height:30px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:600 14px inherit;font-family:inherit;text-align:right;background:var(--soft)}
-.sn-dc .dr{display:flex;align-items:center;gap:6px}.sn-dc .dr>small{width:62px;flex:none;font-size:11.5px;color:var(--g2);font-weight:600}
-.sn-dc .dr button{flex:1;height:30px;border:0;border-radius:8px;background:var(--soft);font:600 12.5px inherit;font-family:inherit;color:var(--fg);padding:0}
+.sn-dc .dh input{width:92px;height:30px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-weight:600;font-size:14px;font-family:inherit;text-align:right;background:var(--soft)}
+.sn-dc .dr{display:flex;align-items:center;gap:4px;min-width:0}.sn-dc .dr>small{width:62px;flex:none;font-size:11.5px;color:var(--g2);font-weight:600}
+.sn-dc .dr button{flex:1 1 0;min-width:0;height:30px;border:0;border-radius:8px;background:var(--soft);font-weight:600;font-size:12px;font-family:inherit;color:var(--fg);padding:0}
 .sn-dc .dr button.on{background:#26282c;color:#fff}.sn-dc .dr.o button.on{background:#1f9459}
-.sn-dc .dr input{width:46px;flex:none;height:30px;border:1px solid var(--line);border-radius:8px;text-align:center;font:600 12.5px inherit;font-family:inherit;padding:0;background:var(--soft)}
+.sn-dc .dr input{width:46px;flex:none;height:30px;border:1px solid var(--line);border-radius:8px;text-align:center;font-weight:600;font-size:12.5px;font-family:inherit;padding:0;background:var(--soft)}
 .sn-dc .ds{font-size:12px;color:var(--g2)}.sn-dc .ds b{color:#1f9459}
-.sn-dt{flex-basis:100%;border:0;background:none;text-align:left;padding:2px 2px 0;font:600 12.5px inherit;font-family:inherit;color:var(--g2)}
+.sn-dtg{flex-basis:100%;border:0;background:none;text-align:left;padding:2px 2px 0;font-weight:600;font-size:12.5px;font-family:inherit;color:var(--g2)}
 .so-tags .t-dc{background:#fbf0dc;color:#8f5d10}
 .sn-pc2{display:flex;flex-direction:column;gap:4px;flex:none}.sn-pc2 label{display:flex;align-items:center;gap:4px}.sn-pc2 small{font-size:10.5px;color:var(--g2);width:46px;text-align:right}.sn-pc2 .cst input{color:#6b6d72;font-weight:600}
 .r2claim{background:#eef4fd;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}.r2claim b{font-size:16px}.r2claim p{margin:0;font-size:13.5px;color:var(--g2);line-height:1.45}
@@ -937,7 +937,7 @@ button{cursor:pointer}
 .searchf svg{width:17px;height:17px;stroke:#8e8e93;fill:none;stroke-width:2;flex:none}
 .searchf .sai{display:grid;place-items:center;flex:none;transition:opacity .2s}.searchf .sai svg{width:18px;height:18px;stroke:var(--g2);stroke-width:1.6;stroke-linejoin:round}
 .searchf.typed .sai{opacity:0;pointer-events:none}
-.sbar .scn{flex:none;border:0;background:none;font:500 16px/1 inherit;font-family:inherit;color:var(--fg);padding:0;max-width:0;overflow:hidden;opacity:0;white-space:nowrap;transition:max-width .25s cubic-bezier(.22,1,.36,1),opacity .2s,padding .25s}
+.sbar .scn{flex:none;border:0;background:none;font-weight:500;font-size:16px;line-height:1;font-family:inherit;color:var(--fg);padding:0;max-width:0;overflow:hidden;opacity:0;white-space:nowrap;transition:max-width .25s cubic-bezier(.22,1,.36,1),opacity .2s,padding .25s}
 .sbar.on .scn{max-width:110px;opacity:1;padding-left:12px}
 .sgroup .shd{display:flex;justify-content:space-between;align-items:baseline;padding:0 18px 6px}.sgroup .shd b{font-size:19px;letter-spacing:-.01em}.sgroup .shd button{border:0;background:none;color:var(--g2);font:inherit;font-size:14px;padding:4px 0}
 .srq{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:11px 18px;font:inherit;font-size:16px;color:var(--fg);border-bottom:1px solid var(--line)}
@@ -5459,7 +5459,7 @@ const snNum=v=>+String(v||"").replace(/\s/g,"").replace(",",".")||0;
 /* Скидки в заказе (владелец, 09.12): цена бутика, скидка клиенту и наша скидка при покупке; цена и закупка пересчитываются сами. На Hermès скидки клиенту нет. */
 const SN_CD=[0,5,10,15,20],SN_OD=[0,10,20,30,40],snHerm=i=>/herm[eè]s/i.test(String(i.brand||""));
 function snDiscHtml(i,j){const cd=+i.cd||0,od=+i.od||0,bq=snNum(i.bq);
-  if(!i.dopen&&!cd&&!od)return `<button class="sn-dt" data-dco="${j}">％ Знижка або купили зі знижкою</button>`;
+  if(!i.dopen&&!cd&&!od)return `<button class="sn-dtg" data-dco="${j}">％ Знижка або купили зі знижкою</button>`;
   const row=(k,L,v,lab)=>`<div class="dr${k==="od"?" o":""}"><small>${lab}</small>${L.map(x=>`<button class="${x===v?"on":""}" data-dc="${j}" data-k="${k}" data-v="${x}">${x?"−"+x+"%":"0"}</button>`).join("")}<input inputmode="numeric" data-dcin="${j}" data-k="${k}" value="${v&&!L.includes(v)?v:""}" placeholder="свій" aria-label="Свій відсоток"></div>`;
   return `<div class="sn-dc"><div class="dh"><span>Ціна бутика</span><input inputmode="decimal" data-ib="${j}" value="${esc(String(i.bq||""))}" placeholder="€"></div>${snHerm(i)?`<div class="ds">Hermès — без знижки клієнту</div>`:row("cd",SN_CD,cd,"Клієнту")}${row("od",SN_OD,od,"Купили")}${bq&&(cd||od)?`<div class="ds">${cd?`клієнту −${cd}% = ${eur(snNum(i.price))}`:""}${cd&&od?" · ":""}${od?`закупка −${od}% = ${eur(snNum(i.cost))}`:""}${snNum(i.cost)?` · заробіток <b>+${eur((snNum(i.price)-snNum(i.cost))*(+i.qty||1))}</b>`:""}</div>`:bq?"":`<div class="ds">Впишіть ціну бутика — від неї рахуються знижки</div>`}</div>`}
 function snDiscSet(i,k,v){v=Math.max(0,Math.min(90,Math.round(+v||0)));if(k==="cd"&&snHerm(i)){toast("На Hermès знижок клієнту немає");return false}
