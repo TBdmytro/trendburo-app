@@ -630,6 +630,14 @@ body{margin:0}img{max-width:100%}/* ===== Наполнение из админк
 .so-dv{display:flex;flex-direction:column;gap:8px}.so-dv .fl{margin-top:4px}.so-car{margin-bottom:2px}
 .so-hint{font-size:12.5px;color:var(--g2);padding:0 4px}.so-car{flex-wrap:wrap}
 .cl{display:flex;flex-direction:column;gap:12px;background:#f2f3f4;margin:-4px -16px;padding:10px 16px 90px}
+.fm-avs{display:flex;flex:none}.fm-avs .cl-ava{width:42px;height:42px;font-size:17px;border:2px solid #fff;color:#fff}.fm-avs .cl-ava+.cl-ava{margin-left:-12px}
+.fm-sh{background:#fff;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}.fm-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#eceef0}.fm-bar i{display:block}
+.fm-lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fm-lg div{display:flex;flex-direction:column}.fm-lg b{font-size:14px}.fm-lg span{font-size:12px;color:var(--g2)}
+.fm-ch{display:flex;gap:6px;flex-wrap:wrap}.fm-pl{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;color:#fff;margin-right:4px;vertical-align:1px}
+.fm-acts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.fm-li{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:10px 2px;border-bottom:1px solid var(--line);font:inherit;color:inherit}
+.fm-li .cl-ava{width:38px;height:38px;font-size:15px}.fm-li .tx{flex:1;min-width:0}.fm-li b{display:block;font-size:15px}.fm-li small{font-size:12.5px;color:var(--g2)}
+.fm-ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}.fm-li.on .fm-ck{background:#2f8f5b;border-color:#2f8f5b}
 .cl-who{display:flex;gap:12px;align-items:center;background:#fff;border-radius:20px;padding:14px}.cl-ava{width:48px;height:48px;border-radius:50%;background:#efe8de;display:grid;place-items:center;font-family:Prata,Georgia,serif;font-size:20px;flex:none}.cl-who b{display:block;font-size:17px}.cl-who small{color:var(--g2);font-size:13px}
 .cl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cl-stats div{background:#fff;border-radius:16px;padding:10px 12px;min-width:0}.cl-stats b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cl-stats small{color:var(--g2);font-size:12px}
 .cl-sec{display:flex;justify-content:space-between;align-items:baseline;padding:6px 4px 0}.cl-sec span{font-weight:700;font-size:15px}.cl-sec small{color:var(--g2);font-size:13px}
@@ -5762,28 +5770,57 @@ const soCliKey=l=>l.cust||(l.tgId?"tg"+l.tgId:"")||(l.tg&&l.tg.username?"@"+l.tg
 const soCliAll=(l,all)=>{const k=soCliKey(l);return all.filter(x=>x.status!=="cancelled"&&soCliKey(x)===k)};
 const soCliName=l=>soName(l);
 const SO_CARR={np:"Nova Post",dhl:"DHL",ups:"UPS",fedex:"FedEx",dpd:"DPD",inpost:"InPost",gls:"GLS"};
-function soClient(l0,all,reload){const L=soCliAll(l0,all).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));const sel=new Set();
+/* Семьи клиентов (владелец, 11.12): объединить мужа и жену и т.п. — общие суммы, доля каждого, все заказы вместе */
+let CFAM=null;const FM_COL=["#2f6fd6","#b0517a","#2f8f5b","#c07a12","#6a4fc4","#1f8a96"];
+async function famLoad(force){if(CFAM&&!force)return CFAM;try{CFAM=(await soCall("fam",{})).list||[]}catch(e){CFAM=CFAM||[]}return CFAM}
+const famOf=k=>(CFAM||[]).find(f=>(f.keys||[]).includes(k));
+const famNm=l=>String((l.delivery&&l.delivery.name)||soCliName(l)||"").replace(/^@/,"").trim(),famCap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+function famPick(l0,all,reload,F){const k0=soCliKey(l0),base=F?F.keys:[k0],sel=new Set();let q="";
+  const C={};all.filter(x=>x.status!=="cancelled"&&!x.test).forEach(x=>{const k=soCliKey(x);if(base.includes(k))return;const c=C[k]||(C[k]={k,l:x,n:0,sum:0,at:""});c.n++;c.sum+=x.total||0;if(String(x.createdAt)>c.at)c.at=String(x.createdAt)});
+  const list=Object.values(C).sort((a,b)=>b.at.localeCompare(a.at)),sur=famCap(famNm(l0).split(/\s+/).slice(-1)[0]||"");
+  const d=openSheet(F?"Додати до сім'ї":"Об'єднати з клієнтом",`<div class="so-f"><input type="search" class="fm-q" placeholder="Нік, ім'я або телефон" autocomplete="off"><div class="fm-list"></div><div class="fl">Назва сім'ї</div><input type="text" class="fm-nm" value="${esc(F?F.name:"Сім'я "+sur)}" maxlength="60"></div>`,`<button class="btn" data-fmgo style="flex:1" disabled>Оберіть людину</button>`);
+  const LS=d.querySelector(".fm-list"),GO=d.querySelector("[data-fmgo]");
+  const sub=c=>{const x=c.l,tg=x.tg&&x.tg.username?"@"+x.tg.username:"",ph=(x.delivery||{}).phone||"";return [tg,ph,c.n+" "+plural(c.n,["замовлення","замовлення","замовлень"]),eur(c.sum)].filter(Boolean).join(" · ")};
+  const draw=()=>{const Q=q.toLowerCase(),V=list.filter(c=>!Q||(famNm(c.l)+" "+sub(c)).toLowerCase().includes(Q)).slice(0,60);
+    LS.innerHTML=V.length?V.map(c=>`<button class="fm-li${sel.has(c.k)?" on":""}" data-fmk="${esc(c.k)}"><span class="cl-ava">${esc((famNm(c.l)[0]||"?").toUpperCase())}</span><span class="tx"><b>${esc(famCap(famNm(c.l)))}</b><small>${esc(sub(c))}</small></span><span class="fm-ck">${sel.has(c.k)?"✓":""}</span></button>`).join(""):`<p class="ace">Нікого не знайдено</p>`;
+    const n=base.length+sel.size;GO.disabled=!sel.size;GO.textContent=sel.size?`Об'єднати · ${n} ${plural(n,["людина","людини","людей"])}`:"Оберіть людину"};
+  draw();d.querySelector(".fm-q").addEventListener("input",e=>{q=e.target.value.trim();draw()});
+  d.addEventListener("click",async e=>{const t=e.target;let x;if(x=t.closest("[data-fmk]")){const k=x.dataset.fmk;sel.has(k)?sel.delete(k):sel.add(k);draw();return}
+    if(t.closest("[data-fmgo]")&&sel.size){GO.disabled=true;try{await soCall("famSave",{id:F&&F.id,name:d.querySelector(".fm-nm").value,keys:[...base,...sel]});await famLoad(true);toast("Готово — сім'я об'єднана");closeSheet(true);soClient(l0,all,reload)}catch(y){toast(y.message);GO.disabled=false}}})}
+function soClient(l0,all,reload){if(!CFAM){famLoad().then(()=>soClient(l0,all,reload));return}
+  const K0=soCliKey(l0),F=famOf(K0),KS=F?F.keys:[K0];let who="";
+  const LA=all.filter(x=>x.status!=="cancelled"&&KS.includes(soCliKey(x))).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+  const MB=KS.map((k,i)=>{const o=LA.filter(x=>soCliKey(x)===k);return{k,l:o[0]||l0,n:o.length,sum:o.reduce((a,x)=>a+(x.total||0),0),c:FM_COL[i%FM_COL.length]}}).filter(m=>m.n||m.k===K0);
+  const mOf=x=>MB.find(m=>m.k===soCliKey(x)),fnm=m=>famCap(famNm(m.l).split(/\s+/)[0]);
+  let L=LA;const sel=new Set();
   const nm=soCliName(l0),tg=l0.tg&&l0.tg.username?"@"+l0.tg.username:"",ph=(L.find(x=>x.delivery&&x.delivery.phone)||{}).delivery?.phone||"";
-  const sum=L.reduce((a,x)=>a+(x.total||0),0),pr=L.reduce((a,x)=>a+soMoney(x).p,0);
+  const sum=LA.reduce((a,x)=>a+(x.total||0),0),pr=LA.reduce((a,x)=>a+soMoney(x).p,0);
   const DN={ua:"🇺🇦 Україна",eu:"🇪🇺 Європа",dxb:"🇦🇪 Дубай"};
   const via=x=>{const d=x.delivery||{};if(x.handover)return "в руки";if((x.dest||"ua")==="ua")return "Нова пошта";return d.carrier==="other"?d.carrierName||"перевозчик":SO_CARR[d.carrier]||"перевозчик не выбран"};
   const where=x=>{const d=x.delivery||{},t=d.npType;return [d.country,d.city].filter(Boolean).join(", ")+(t==="courier"?(d.address?" · "+d.address:""):d.npPoint?" · "+(t==="locker"?"почтомат ":"отделение ")+d.npPoint:"")};
   const card=x=>{const k=soSt(x),its=x.items||[],q=its.reduce((a,i)=>a+(+i.qty||1),0),d=x.delivery||{};
-    return `<div class="cl-card${sel.has(x._id)?" on":""}"><div class="cl-r1"><button class="cl-ck" data-clk="${esc(x._id)}" aria-label="Выбрать">${sel.has(x._id)?"✓":""}</button><button class="cl-no" data-clo="${esc(x._id)}"><b>${esc(soNo(x))}</b><small>· ${esc(via(x))}</small></button>${soPill(k)}</div>
+    const mm=F&&mOf(x);return `<div class="cl-card${sel.has(x._id)?" on":""}"><div class="cl-r1"><button class="cl-ck" data-clk="${esc(x._id)}" aria-label="Выбрать">${sel.has(x._id)?"✓":""}</button><button class="cl-no" data-clo="${esc(x._id)}">${mm?`<span class="fm-pl" style="background:${mm.c}">${esc(fnm(mm))}</span>`:""}<b>${esc(soNo(x))}</b><small>· ${esc(via(x))}</small></button>${soPill(k)}</div>
       <button class="cl-body" data-clo="${esc(x._id)}"><span class="cl-th">${its.slice(0,3).map(i=>`<i>${i.photo?`<img src="${esc(i.photo)}" alt="" loading="lazy">`:`<b>${esc((i.brand||"?")[0])}</b>`}${+i.qty>1?`<em>×${i.qty}</em>`:""}</i>`).join("")}${its.length>3?`<i class="more">+${its.length-3}</i>`:""}</span>
       <span class="cl-meta"><span>Кому</span><b>${esc(d.name||"—")}${d.phone?" · "+esc(d.phone):""}</b><span>Куда</span><b>${esc(where(x)||"нет адреса")}</b>${x.track&&(x.dest||"ua")!=="ua"?`<span>Трек</span><b class="num">${esc(x.track)}</b>`:""}</span>
       <span class="cl-sum"><span>${esc(its.map(i=>[i.brand,i.title&&i.title!==i.brand?i.title:"",+i.qty>1?"×"+i.qty:""].filter(Boolean).join(" ")).join(", "))}${q>1?" · "+q+" шт":""}</span><b class="num">${x.total?eur(x.total):""}</b></span></button></div>`};
   const d=openSheet("Клиент",`<div class="so-f cl"></div>`,`<div class="cl-bar" hidden></div>`);const B=d.querySelector(".cl"),FB=d.querySelector(".cl-bar");
-  const draw=()=>{const by={};L.forEach(x=>{const k=x.dest||"ua";(by[k]=by[k]||[]).push(x)});
-    B.innerHTML=`<div class="cl-who"><span class="cl-ava">${esc((nm.replace(/^@/,"")[0]||"?").toUpperCase())}</span><div><b>${esc(nm)}</b><small>${esc([tg,ph].filter(Boolean).join(" · "))}</small></div></div>
-      <div class="cl-stats"><div><b class="num">${L.length}</b><small>${plural(L.length,["посылка","посылки","посылок"])}</small></div><div><b class="num">${eur(sum)}</b><small>сумма</small></div><div><b class="num" style="color:#2f8f5b">${pr?"+"+eur(pr):"—"}</b><small>заработок</small></div></div>
-      ${["ua","eu","dxb"].filter(k=>by[k]).map(k=>`<div class="cl-sec"><span>${DN[k]}</span><small>${by[k].length} ${plural(by[k].length,["посылка","посылки","посылок"])}</small></div>${by[k].map(card).join("")}`).join("")}`;
+  const draw=()=>{L=who?LA.filter(x=>soCliKey(x)===who):LA;const by={};L.forEach(x=>{const k=x.dest||"ua";(by[k]=by[k]||[]).push(x)});const tot=MB.reduce((a,m)=>a+m.sum,0)||1;
+    B.innerHTML=(F?`<div class="cl-who"><span class="fm-avs">${MB.map(m=>`<span class="cl-ava" style="background:${m.c}">${esc((fnm(m)[0]||"?").toUpperCase())}</span>`).join("")}</span><div><b>${esc(F.name)}</b><small>${MB.length} ${plural(MB.length,["людина","людини","людей"])} · ${esc(MB.map(fnm).join(", "))}</small></div></div>`
+      :`<div class="cl-who"><span class="cl-ava">${esc((nm.replace(/^@/,"")[0]||"?").toUpperCase())}</span><div><b>${esc(nm)}</b><small>${esc([tg,ph].filter(Boolean).join(" · "))}</small></div></div>`)+`
+      <div class="cl-stats"><div><b class="num">${LA.length}</b><small>${plural(L.length,["посылка","посылки","посылок"])}</small></div><div><b class="num">${eur(sum)}</b><small>сумма</small></div><div><b class="num" style="color:#2f8f5b">${pr?"+"+eur(pr):"—"}</b><small>заработок</small></div></div>
+      ${F?`<div class="fm-sh"><div class="fm-bar">${MB.map(m=>`<i style="width:${(m.sum/tot*100).toFixed(1)}%;background:${m.c}"></i>`).join("")}</div><div class="fm-lg">${MB.map(m=>`<div><b style="color:${m.c}">${esc(fnm(m))} · ${Math.round(m.sum/tot*100)}%</b><span>${m.n} ${plural(m.n,["замовлення","замовлення","замовлень"])} · ${eur(m.sum)}</span></div>`).join("")}</div></div>
+      <div class="fm-ch"><button class="so-ch2${!who?" on":""}" data-fmw="">Усі · ${LA.length}</button>${MB.map(m=>`<button class="so-ch2${who===m.k?" on":""}" data-fmw="${esc(m.k)}">${esc(fnm(m))} · ${m.n}</button>`).join("")}</div>`:""}
+      ${["ua","eu","dxb"].filter(k=>by[k]).map(k=>`<div class="cl-sec"><span>${DN[k]}</span><small>${by[k].length} ${plural(by[k].length,["посылка","посылки","посылок"])}</small></div>${by[k].map(card).join("")}`).join("")}
+      <div class="fm-acts">${F?`<button class="btn soft" data-fmadd>＋ Додати людину</button><button class="btn soft" data-fmdel>Роз'єднати</button>`:`<button class="btn soft" data-fmadd>👥 Об'єднати з клієнтом</button>`}</div>`;
     const S=L.filter(x=>sel.has(x._id)),ds=new Set(S.map(x=>x.dest||"ua"));FB.hidden=S.length<2;
     FB.innerHTML=S.length<2?"":ds.size>1?`<div><b>Выбрано ${S.length}</b><small>разные страны — объединяются посылки одной страны</small></div>`:`<div><b>Выбрано ${S.length} ${plural(S.length,["посылка","посылки","посылок"])}</b><small>${DN[[...ds][0]]} · станут одной посылкой ${esc(soNo(S[S.length-1]))}</small></div><button class="btn" data-clm>Объединить в одну</button>`};
   draw();
   d.addEventListener("click",async e=>{const t=e.target;let x;
     if(x=t.closest("[data-clk]")){const id=x.dataset.clk;sel.has(id)?sel.delete(id):sel.add(id);delete FB.dataset.ok;draw();return}
-    if(x=t.closest("[data-clo]")){soOrder(L.find(y=>y._id===x.dataset.clo),reload,all);return}
+    if(x=t.closest("[data-clo]")){soOrder(LA.find(y=>y._id===x.dataset.clo),reload,all);return}
+    if(x=t.closest("[data-fmw]")){who=x.dataset.fmw;sel.clear();draw();return}
+    if(t.closest("[data-fmadd]")){closeSheet(true);famPick(l0,all,reload,F);return}
+    if(x=t.closest("[data-fmdel]")){if(!x.dataset.ok){x.dataset.ok=1;x.textContent="Точно роз'єднати? Нажмите ещё раз";return}x.disabled=true;try{await soCall("famDel",{id:F.id});await famLoad(true);toast("Роз'єднано");closeSheet(true);soClient(l0,all,reload)}catch(y){toast(y.message);x.disabled=false}return}
     if(x=t.closest("[data-clm]")){const S=L.filter(y=>sel.has(y._id)),into=S[S.length-1];
       if(!x.dataset.ok){x.dataset.ok=1;x.textContent="Точно? Нажмите ещё раз";return}
       x.disabled=true;try{for(const y of S)if(y!==into)await soCall("join",{id:y._id,into:into._id});toast("Готово — "+S.length+" "+plural(S.length,["посылка","посылки","посылок"])+" теперь одна: "+soNo(into));closeSheet();reload()}catch(y){toast(y.message);x.disabled=false}}})}
