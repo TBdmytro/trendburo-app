@@ -952,6 +952,14 @@ export default async function handler(req, res) {
         await store.put({ _id: "selection." + id, _type: "selection", ids, ...(seq.length ? { seq } : {}), items, title: str(body.title, 60), note: str(body.note, 300), by: "admin", byName: str(body.byName, 40) || "Trend Büro", at: new Date(now).toISOString(), exp: now + days * 864e5 });
         return send(res, 200, { id, link: "https://t.me/trendburo_app_bot?startapp=sel_" + id, web: "https://trendburo.com.ua/?sel=" + id });
       }
+      case "selNote": {
+        // поменять описание / название уже отправленной подборки — ссылка та же
+        const id = String(body.id || ""); if (!/^[a-z0-9]{10}$/.test(id)) return send(res, 404, { error: "Добірку не знайдено" });
+        const d = await store.get("selection." + id); if (!d) return send(res, 404, { error: "Добірку не знайдено" });
+        const str = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
+        if ("note" in body) d.note = str(body.note, 300); if (body.title) d.title = str(body.title, 60);
+        await store.put(d); return send(res, 200, { ok: true });
+      }
       case "collDel": {
         const id = String(body.id || ""); if (!/^collection\.[A-Za-z0-9_-]{1,180}$/.test(id)) return send(res, 400, { error: "Нет коллекции" });
         await store.del(id); return send(res, 200, { ok: true });
