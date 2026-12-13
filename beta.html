@@ -5300,7 +5300,7 @@ function soFin(all){
   const agg=R=>{const acc=L0.filter(l=>inR(soAt(l),R)),paid=L0.filter(l=>inR(soPaidAt(l),R)),A=ymd(R.a),Bs=ymd(R.b),ex=exps().filter(e=>e.d>=A&&e.d<Bs);
     const p=paid.reduce((s,l)=>s+soMoney(l).p,0),cost=paid.reduce((s,l)=>{const m=soMoney(l);return s+(m.c?m.c:0)},0);
     const DI=acc.filter(soDisc),dsum=k=>acc.reduce((s,l)=>s+(l.items||[]).reduce((a,i)=>a+(+i[k]>0&&+i.bq>0?i.bq*i[k]/100*(+i.qty||1):0),0),0);
-    return{dn:DI.length,dc:dsum("cd"),dod:dsum("od"),n:acc.length,t:acc.reduce((s,l)=>s+(l.total||0),0),ship:acc.reduce((s,l)=>s+(l.shipFee||0),0),p,pn:paid.filter(l=>soMoney(l).c).length,cost,sp:ex.reduce((s,e)=>s+e.a,0),ex}};
+    return{dn:DI.length,dc:dsum("cd"),dod:dsum("od"),n:new Set(acc.map(l=>l.group||l._id)).size,u:acc.reduce((s,l)=>s+(l.items||[]).reduce((a,i)=>a+(+i.qty||1),0),0),t:acc.reduce((s,l)=>s+(l.total||0),0),ship:acc.reduce((s,l)=>s+(l.shipFee||0),0),p,pn:new Set(paid.filter(l=>soMoney(l).c).map(l=>l.group||l._id)).size,cost,sp:ex.reduce((s,e)=>s+e.a,0),ex}};
   const bars=R=>{const w=soIsoW(R.a);let L=[];
     if(seg==="week"||seg==="p4"){const P=pOf(w.w),to=P<13?P*4:wks(w.y);for(let k=(P-1)*4+1;k<=to;k++){const a=soWkMon(w.y,k);L.push({l:"Н"+k,R:{a,b:addD(a,7)},on:seg==="week"&&k===w.w,go:{seg:"week",at:a}})}}
     else if(seg==="half")for(let m=R.h*6;m<R.h*6+6;m++){const a=new Date(R.y,m,1);L.push({l:SO_MON[m],R:{a,b:new Date(R.y,m+1,1)},go:{seg:"p4",at:addD(a,14)}})}
@@ -5315,7 +5315,7 @@ function soFin(all){
   const draw=()=>{const R=range(),X=agg(R);
     if(tab==="ov"){const net=X.p-(can()?X.sp:0);
       B.innerHTML=`<div class="fn-top"><h1>Финансы</h1>${can()?plus:""}</div>${nav(R)}
-        <div class="fn-card"><div class="fn-big"><small>Заработок</small><b class="num">+${eur(X.p)}</b><small>${X.n?`${X.n} ${plural(X.n,["заказ","заказа","заказов"])} · `:""}нажмите столбик — откроется ${seg==="week"?"другая неделя":seg==="p4"?"неделя":"период"}</small></div>${bars(R)}</div>
+        <div class="fn-card"><div class="fn-big"><small>Заработок</small><b class="num">+${eur(X.p)}</b><small>${X.n?`${X.n} ${plural(X.n,["заказ","заказа","заказов"])} · ${X.u} ${plural(X.u,["вещь","вещи","вещей"])} · `:""}нажмите столбик — откроется ${seg==="week"?"другая неделя":seg==="p4"?"неделя":"период"}</small></div>${bars(R)}</div>
         <div class="fn-grid"><div><small>Оборот</small><b class="num">${eur(X.t)}</b></div><div><small>Заказов</small><b class="num">${X.n}</b></div><div><small>С одного заказа</small><b class="num">${X.pn?eur(X.p/X.pn):"—"}</b></div><div><small>Наценка</small><b class="num">${X.cost?Math.round(X.p/X.cost*1000)/10+"%":"—"}</b></div></div>
         <div class="fn-list"><div class="fn-row"><span>Заработок</span><b class="num fn-g">+${eur(X.p)}</b></div>${X.dn?`<div class="fn-row"><span>Продано зі знижкою</span><b class="num">${X.dn} з ${X.n}</b></div><div class="fn-row"><span>Знижки клієнтам</span><b class="num">−${eur(X.dc)}</b></div><div class="fn-row"><span>Наші знижки при купівлі</span><b class="num fn-g">−${eur(X.dod)}</b></div>`:""}${can()?`<button type="button" class="fn-row" data-fntab="ex"><span>Расходы</span><b class="num fn-r">${X.sp?"−"+e2(X.sp):"0 €"} ›</b></button>`:""}<div class="fn-row tot"><b>Чистыми</b><b class="num" style="font-size:20px">${net<0?"−":""}${eur(Math.abs(net))}</b></div></div>
         <button type="button" class="fn-row fn-wk" data-fnweek ${seg==="week"?"":"hidden"}><span>Заказы этой недели</span><b>›</b></button>
@@ -5493,7 +5493,7 @@ async function snFile(e,C,items,redraw){const f=e.target.files&&e.target.files[0
   if(ds.iph===undefined&&!e.target.classList.contains("mF"))return false;
   const lb=e.target.closest("label");lb&&lb.classList.add("busy");try{const url=await snUpload(f);if(ds.iph!==undefined){items[+ds.iph].photo=url;redraw()}else{C.mph=url;const sp=lb&&lb.querySelector("span");if(sp)sp.innerHTML=`<img src="${esc(url)}" alt="">Фото добавлено · заменить`}toast("Фото добавлено")}catch(x){toast("Фото не загрузилось: "+x.message)}lb&&lb.classList.remove("busy");return true}
 function snCost(it,after){if(!it||!it.id||(it.cost&&it.bq))return;soCall("costs",{ids:[it.id]}).then(r=>{const c=r.costs&&r.costs[it.id],b=r.bq&&r.bq[it.id];let ch=false;if(b&&!it.bq){it.bq=b;ch=true}if(c&&!it.cost){it.cost=c;it.costAuto=true;ch=true}if(ch)after()}).catch(()=>{})}
-const snPf=(B,items,j)=>{const i=items[j],el=B.querySelector(`[data-pf="${j}"]`);if(el&&i)el.textContent=snNum(i.cost)?"заработок +"+eur(snNum(i.price)-snNum(i.cost)):"впишите закупку"};
+const snPf=(B,items,j)=>{const i=items[j],el=B.querySelector(`[data-pf="${j}"]`);if(el&&i)el.textContent=snNum(i.cost)?"заработок +"+eur((snNum(i.price)-snNum(i.cost))*(+i.qty||1)):"впишите закупку"};
 const snPayL={paid:"оплачено",prepay:"передоплата",later:"оплатить позже"};
 /* поиск клиента на любой раскладке: «анаст» находит «Anastasiya», «kiril» — «Кирил» */
 const TLR={а:"a",б:"b",в:"v",г:"h",ґ:"g",д:"d",е:"e",є:"ie",ё:"e",ж:"zh",з:"z",и:"i",і:"i",ї:"i",й:"i",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"i",ь:"",э:"e",ю:"iu",я:"ia"};
@@ -5526,7 +5526,7 @@ async function soNew(reload,fresh){let cl=[],step=0,link=false,hl=-1;
   const clean=(k,q)=>k==="ig"?q.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/[/?#].*$/,"").replace(/^@/,"").toLowerCase():k==="tg"?q.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,""):q.trim();
   const who=()=>S.pick?(S.pick.name||(S.pick.insta?"@"+S.pick.insta:"")||"клиент"):S.kind==="ig"?"@"+clean("ig",S.q):S.kind==="tg"?"@"+clean("tg",S.q):S.q.trim()||S.name;
   const whoSub=()=>S.pick?[S.pick.insta&&"IG @"+S.pick.insta,S.pick.username&&"TG @"+S.pick.username].filter(Boolean).join(" · ")||"уже есть":"новый · "+KN[S.kind];
-  const total=()=>S.items.reduce((a,i)=>a+snNum(i.price),0),costT=()=>S.items.reduce((a,i)=>a+snNum(i.cost),0),profT=()=>costT()?total()-costT():0;
+  const total=()=>S.items.reduce((a,i)=>a+snNum(i.price)*(+i.qty||1),0),costT=()=>S.items.reduce((a,i)=>a+snNum(i.cost)*(+i.qty||1),0),units=()=>S.items.reduce((a,i)=>a+(+i.qty||1),0),profT=()=>costT()?total()-costT():0;
   const money=()=>`<div class="sn-money"><div><small>Продажа</small><b>${eur(total())}</b></div><div><small>Закупка</small><b>${costT()?eur(costT()):"—"}</b></div><div class="p"><small>Заработок</small><b>${costT()?eur(profT()):"—"}</b></div></div>`;
   const payBlk=()=>`<div class="fl">Оплата</div><div class="sn-seg">${[["paid","✓ Оплачено"],["prepay","Передоплата"],["later","Оплатит позже"]].map(([k,v])=>`<button class="${S.pay===k?"on":""}" data-py="${k}">${v}</button>`).join("")}</div>
     ${S.pay==="prepay"?`<div class="frow"><input type="text" id="snPp" value="${esc(S.prepaid)}" placeholder="Передоплата, €" inputmode="decimal"><div class="sn-rest">остаток <b>${eur(Math.max(0,total()-snNum(S.prepaid)))}</b></div></div>`:""}
@@ -5535,7 +5535,7 @@ async function soNew(reload,fresh){let cl=[],step=0,link=false,hl=-1;
   // сводка сверху: что уже собрано
   const sum=()=>step===0?"":`<div class="sn-top">
     <button class="r" data-go="0"><i>👤</i><span><b>${esc(who())}</b><small>${esc(whoSub())}</small></span><em>изм.</em></button>
-    ${step>=2||S.items.length?`<button class="r" data-go="1"><i>🛍</i><span><b>${S.items.length} ${plural(S.items.length,["вещь","вещи","вещей"])} · ${eur(total())}</b><small>💳 ${esc(snPayL[S.pay]||"")} · ${esc(S.items.map(i=>[i.brand,i.title].filter(Boolean).join(" ")).join(", ").slice(0,80))}</small></span><em>изм.</em></button>`:""}
+    ${step>=2||S.items.length?`<button class="r" data-go="1"><i>🛍</i><span><b>${units()} ${plural(units(),["вещь","вещи","вещей"])} · ${eur(total())}</b><small>💳 ${esc(snPayL[S.pay]||"")} · ${esc(S.items.map(i=>[i.brand,i.title].filter(Boolean).join(" ")).join(", ").slice(0,80))}</small></span><em>изм.</em></button>`:""}
     ${step>=3?`<button class="r" data-go="2"><i>📦</i><span><b>Доставка</b><small>${esc(dlv()||"не указана")}</small></span><em>изм.</em></button>`:""}</div>`;
   const steps=()=>`<div class="sn-st">${["Клиент","Вещи","Доставка","Итог"].map((n,i)=>`<button data-go="${i}" class="${i<=step?"on":""}" ${i>step?"disabled":""}><i></i><span>${n}</span></button>`).join("")}</div>`;
   const snCli=(c,on)=>{const nm=c.name||(c.insta?"@"+c.insta:c.username?"@"+c.username:c.phone)||"Клиент",dv=c.dv||{};
@@ -5570,7 +5570,7 @@ async function soNew(reload,fresh){let cl=[],step=0,link=false,hl=-1;
         :`<input type="text" id="dC" value="${esc(S.dv.city)}" placeholder="Країна, місто"><input type="text" id="dA" value="${esc(S.dv.address)}" placeholder="Адреса, індекс">`}`}`}`;
       FT.innerHTML=`<button class="btn soft" data-bk>Назад</button><button class="btn" data-nx>Дальше — итог</button>`;return}
     h.textContent="Итог — проверьте";
-    B.innerHTML=steps()+(S.scanned?`<div class="sn-scanok">📷 Заполнено по скрину — проверьте всё и нажмите «Создать заказ»</div>`:"")+sum()+`<div class="sn-items2">${S.items.map(i=>`<div class="sn-it"><span class="im">${i.photo?`<img src="${esc(i.photo)}" alt="">`:""}</span><div><b>${esc([i.brand,i.title].filter(Boolean).join(" · "))}</b><small>${esc([i.size,i.color,i.note].filter(Boolean).join(" · "))}</small></div><b class="num">${eur(snNum(i.price))}</b></div>`).join("")}</div>
+    B.innerHTML=steps()+(S.scanned?`<div class="sn-scanok">📷 Заполнено по скрину — проверьте всё и нажмите «Создать заказ»</div>`:"")+sum()+`<div class="sn-items2">${S.items.map(i=>`<div class="sn-it"><span class="im">${i.photo?`<img src="${esc(i.photo)}" alt="">`:""}</span><div><b>${esc([i.brand,i.title].filter(Boolean).join(" · "))}</b><small>${esc([i.size,i.color,+i.qty>1?i.qty+" шт":"",i.note].filter(Boolean).join(" · "))}</small></div><b class="num">${eur(snNum(i.price)*(+i.qty||1))}</b></div>`).join("")}</div>
       ${money()}
       ${S.items.length>1?`<label class="so-tg"><input type="checkbox" id="snSp" ${S.split?"checked":""}> Каждая вещь — отдельная посылка</label><div class="hint">Включайте, если вещи выкупаются в разных бутиках или городах и едут отдельно: у каждой свой маршрут и этап. Клиент увидит одно заказ «Посилка 1 · 2 · 3».</div>
         ${S.split?`<div class="sn-orig">${S.items.map((i,j)=>`<label><span>${esc(i.brand||i.title||"Вещь")}</span><input type="text" data-io="${j}" value="${esc(i.origin||"")}" list="soOrL2" placeholder="откуда: Мілан / Париж / сайт"></label>`).join("")}</div>`:""}`:""}
@@ -5596,22 +5596,23 @@ async function soNew(reload,fresh){let cl=[],step=0,link=false,hl=-1;
     btn.disabled=true;try{let id=S.pick&&S.pick.id;
       if(!id){const k=S.kind,q=S.q;const r=await soCall("client",{insta:k==="ig"?clean("ig",q):"",username:k==="tg"?clean("tg",q):S.tgu,phone:k==="ph"?q:S.phone,name:k==="nm"?q.trim():S.name});id=r.id;S.pick={id,name:who()}}
       const base={customer:id,dest:S.dest,handover:!!S.hand,notify:S.notify!==false,delivery:S.hand?{city:S.dv.city,address:S.dv.address,npType:"courier"}:S.noAddr?null:{...S.dv,...(S.dest==="ua"?{}:{npType:"courier"})},noAddress:S.hand?false:S.noAddr,pay:S.pay,status:S.status,origin:S.origin,note:S.note,test:!!S.test,date:new Date().toISOString().slice(0,10)};
-      const it=i=>({id:i.id,brand:i.brand,title:i.title,size:i.size,color:i.color,price:i.price,cost:i.cost,photo:i.photo,url:i.url,note:i.note});
-      let r;if(S.split&&S.items.length>1){let left=snNum(S.prepaid);base.group="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);for(const i of S.items){const pp=Math.min(left,snNum(i.price));left-=pp;r=await soCall("order",{...base,origin:i.origin||base.origin,items:[it(i)],prepaid:pp})}}
+      const it=i=>({id:i.id,brand:i.brand,title:i.title,size:i.size,color:i.color,price:i.price,cost:i.cost,qty:+i.qty>1?+i.qty:1,photo:i.photo,url:i.url,note:i.note,...(i.bq?{bq:i.bq}:{}),...(+i.cd?{cd:+i.cd}:{}),...(+i.od?{od:+i.od}:{})});
+      let r;if(S.split&&S.items.length>1){let left=snNum(S.prepaid);base.group="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);for(const i of S.items){const pp=Math.min(left,snNum(i.price)*(+i.qty||1));left-=pp;r=await soCall("order",{...base,origin:i.origin||base.origin,items:[it(i)],prepaid:pp})}}
       else r=await soCall("order",{...base,items:S.items.map(it),prepaid:S.prepaid});
       drop();hap("medium");reload();
       d.querySelector(".sh-h h3").textContent="Заказ создан ✓";
-      B.innerHTML=`<div class="sn-done"><b>${esc(who())}</b><small>${S.split&&S.items.length>1?S.items.length+" отдельных заказа":"1 заказ"} · ${S.items.length} ${plural(S.items.length,["вещь","вещи","вещей"])} · ${eur(total())}</small><small>${esc(dlv())}</small></div>
+      B.innerHTML=`<div class="sn-done"><b>${esc(who())}</b><small>${S.split&&S.items.length>1?S.items.length+" отдельных заказа":"1 заказ"} · ${units()} ${plural(units(),["вещь","вещи","вещей"])} · ${eur(total())}</small><small>${esc(dlv())}</small></div>
         ${link?`<div class="fl">Ссылка для клиента — отправьте в Instagram или Telegram, по ней он увидит свой заказ с маршрутом</div><div class="msg" id="snL">${esc(r.link||"")}</div>`:""}`;
       FT.innerHTML=`${link?`<button class="btn" data-cpl>Скопировать ссылку</button>`:""}<button class="btn soft" data-again>Ещё заказ этому клиенту</button><button class="btn soft" data-close2>Готово</button>`}catch(x){toast(x.message);btn.disabled=false}};
   d.addEventListener("click",e=>{const t=e.target;let x;
     if(x=t.closest("[data-go]")){if(!x.disabled)go(+x.dataset.go);return}
     if(x=t.closest("[data-kd]")){keep();S.forced=x.dataset.kd;dyn0();return}
-    if(x=t.closest("[data-cid]")){keep();const c=cl.find(y=>y.id===x.dataset.cid);S.pick=S.pick&&S.pick.id===c.id?null:c;if(S.pick)S.rc="self";dyn0();save();return}
+    if(x=t.closest("[data-cid]")){keep();const c=cl.find(y=>y.id===x.dataset.cid)||(S.pick&&S.pick.id===x.dataset.cid?S.pick:null);if(!c)return;S.pick=S.pick&&S.pick.id===c.id?null:c;if(S.pick)S.rc="self";dyn0();save();return}
     if(t.closest("[data-nx]")){go(step+1);return}
     if(t.closest("[data-bk]")){go(step-1);return}
     if(x=t.closest("[data-sz]")){S.items[+x.dataset.sz].size=x.dataset.v;hl=-1;items1();save();return}
     if(x=t.closest("[data-rm]")){S.items.splice(+x.dataset.rm,1);hl=-1;items1();save();return}
+    if(x=t.closest("[data-qm],[data-qp]")){const j=+(x.dataset.qm??x.dataset.qp),i=S.items[j];if(i){i.qty=Math.max(1,Math.min(99,(+i.qty||1)+(x.dataset.qp!==undefined?1:-1)));hl=-1;items1();save()}return}
     if(snDiscClick(t,S.items,()=>{hl=-1;items1();save()}))return;
     if(step===1){const it=snPickClick(t,S.C,B,S.dest,()=>{keep();draw()});if(it){S.items.push(it);hl=S.items.length-1;items1();save();snCost(it,()=>{items1();save()});toast("Добавлено в заказ: "+(it.title||it.brand));
         if(S.C.mode==="man")B.querySelectorAll(".mB,.mT,.mS,.mC,.mP,.mU,.mN").forEach(i=>i.value="");{const ph=B.querySelector(".sn-ph");if(ph){ph.classList.remove("on");ph.querySelector("span").innerHTML=SN_PH_HTML}}{const sb=d.querySelector(".sh-b");if(sb)sb.scrollTo({top:0,behavior:"smooth"})}setTimeout(()=>{hl=-1},1600)}
@@ -5760,7 +5761,7 @@ function soOrder(l,reload,all=[]){if(!l)return;let dst=l.dest||"ua";const ua=dst
     const sv=t.closest("[data-sosave]");if(!sv)return;
     if(adding&&C.mode==="man"){const r=B.querySelector(".sn-add"),mv=c=>{const y=r.querySelector(c);return y?y.value.trim():""};if(mv(".mB")||mv(".mT")){const ph=C.mph||"";C.mph="";items.push({brand:mv(".mB"),title:mv(".mT"),size:mv(".mS"),color:mv(".mC"),price:mv(".mP"),photo:ph,url:/^https:\/\//.test(mv(".mU"))?mv(".mU"):"",note:mv(".mN")});adding=false;drawI()}}
     sv.disabled=true;const v=id=>{const y=d.querySelector(id);return y?y.value.trim():undefined};
-    const body={id:l._id,items:items.map(i=>({id:i.id,brand:i.brand,title:i.title,size:i.size,color:i.color,price:i.price,cost:i.cost,qty:i.qty,photo:i.photo,icon:i.icon,url:i.url,note:i.note})),origin:v("#soOr"),buyMode:bm,note:v("#soNo"),notify:d.querySelector("#soNt").checked,delivery:{name:D.name.trim(),phone:D.phone.trim(),city:D.city.trim(),npType:D.npType,npPoint:D.npType==="courier"?"":D.npPoint.trim(),address:D.address.trim(),comment:D.comment.trim(),...(dst==="ua"?{}:{country:D.country.trim(),postcode:D.postcode.trim(),carrier:D.carrier,carrierName:D.carrierName.trim()})},...(dst==="ua"?{}:{track:D.track.trim()}),shipFee:D.shipFee,...(dst!==(l.dest||"ua")?{dest:dst}:{}),...(stage!==soSt(l)?{status:stage}:{}),...(pay&&(pay!==pay0||(pay==="prepay"&&v("#soPp")!==String(l.prepaid||"")))?{pay,prepaid:v("#soPp")}:{}),handover:d.querySelector("#soHd").checked,test:d.querySelector("#soTs").checked};
+    const body={id:l._id,items:items.map(i=>({id:i.id,brand:i.brand,title:i.title,size:i.size,color:i.color,price:i.price,cost:i.cost,qty:i.qty,photo:i.photo,icon:i.icon,url:i.url,note:i.note,...(i.bq?{bq:i.bq}:{}),...(+i.cd?{cd:+i.cd}:{}),...(+i.od?{od:+i.od}:{})})),origin:v("#soOr"),buyMode:bm,note:v("#soNo"),notify:d.querySelector("#soNt").checked,delivery:{name:D.name.trim(),phone:D.phone.trim(),city:D.city.trim(),npType:D.npType,npPoint:D.npType==="courier"?"":D.npPoint.trim(),address:D.address.trim(),comment:D.comment.trim(),...(dst==="ua"?{}:{country:D.country.trim(),postcode:D.postcode.trim(),carrier:D.carrier,carrierName:D.carrierName.trim()})},...(dst==="ua"?{}:{track:D.track.trim()}),shipFee:D.shipFee,...(dst!==(l.dest||"ua")?{dest:dst}:{}),...(stage!==soSt(l)?{status:stage}:{}),...(pay&&(pay!==pay0||(pay==="prepay"&&v("#soPp")!==String(l.prepaid||"")))?{pay,prepaid:v("#soPp")}:{}),handover:d.querySelector("#soHd").checked,test:d.querySelector("#soTs").checked};
     try{const r=await soCall("save",body),got=r&&r.lead&&r.lead.items?r.lead.items.length:body.items.length;
       if(got<body.items.length){toast("Сохранилось вещей: "+got+" из "+body.items.length+" — у вещи нужен бренд или модель");sv.disabled=false;return}
       const n=body.items.reduce((a,i)=>a+(+i.qty||1),0);toast("Сохранено · в заказе "+n+" "+(n===1?"вещь":n<5?"вещи":"вещей"));closeSheet();reload()}catch(y){toast(y.message);sv.disabled=false}})}
