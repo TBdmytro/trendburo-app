@@ -29,6 +29,12 @@ export default async function handler(req, res) {
   if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) { res.statusCode = 401; return res.end("unauthorized"); }
   const store = getStore();
   const qp = new URL(req.url, "http://x").searchParams;
+  // сторож: каждые 10 минут проверяет сайт, базу и ботов; пишет админам только о поломке и о починке
+  if (qp.get("watch")) {
+    const { runWatch } = await import("../lib/watch.js"), { toAdmins } = await import("../lib/access.js"), { tg } = await import("./bot.js");
+    const r = await runWatch(store, { base: publicUrl(req), tg, toAdmins });
+    res.setHeader("Content-Type", "application/json"); res.statusCode = 200; return res.end(JSON.stringify(r));
+  }
   // шаг загрузки каталога поставщика (запущен кнопкой в админке или предыдущим шагом)
   if (qp.get("catalog")) {
     const src = qp.get("catalog"), run = qp.get("run") || "", n = Number(qp.get("n")) || 1;

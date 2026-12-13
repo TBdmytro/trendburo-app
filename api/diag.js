@@ -10,6 +10,8 @@ export default async function handler(req, res) {
     let okKey = false; if (key && k.length === key.length) { const { timingSafeEqual } = await import("node:crypto"); okKey = timingSafeEqual(Buffer.from(k), Buffer.from(key)); }
     if (!adm && !okKey) { res.statusCode = 404; res.setHeader("Content-Type", "application/json; charset=utf-8"); return res.end('{"error":"not found"}'); }
   }
+  // сторож: последнее состояние проверок (только чтение)
+  if (req.method === "GET" && /[?&]probe=watch\b/.test(String(req.url || ""))) return (async () => { const { getWatch } = await import("../lib/watch.js"); res.setHeader("Content-Type", "application/json; charset=utf-8"); res.statusCode = 200; res.end(JSON.stringify(await getWatch(getStore()))); })();
   // поручения, одобрения и агенты на пульте сотрудника — пишет Claude после работы
   if (req.method === "GET" && /[?&]probe=pultset\b/.test(String(req.url || ""))) return (async () => { const { setPult } = await import("../lib/pult.js"); let d = {}; try { d = JSON.parse(decodeURIComponent((String(req.url).match(/[?&]d=([^&]+)/) || [])[1] || "{}")); } catch { res.statusCode = 400; return res.end('{"error":"bad json"}'); }
     const r = await setPult(getStore(), d); res.setHeader("Content-Type", "application/json; charset=utf-8"); res.statusCode = 200; res.end(JSON.stringify({ ok: true, tasks: (r.tasks || []).length, agents: (r.agents || []).length, approvals: (r.approvals || []).length })); })();

@@ -8,6 +8,10 @@
     {
       "path": "/api/cron",
       "schedule": "15 3 * * *"
+    },
+    {
+      "path": "/api/cron?watch=1",
+      "schedule": "*/10 * * * *"
     }
   ],
   "headers": [
