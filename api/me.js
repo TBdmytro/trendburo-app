@@ -33,7 +33,7 @@ export default async function handler(req, res) {
       if (selId) { if (!/^[a-z0-9]{10}$/.test(selId)) return send(res, 404, { error: "Добірку не знайдено" }); const d = await getStore().get("selection." + selId);
         if (!d) return send(res, 404, { error: "Добірку не знайдено" });
         if (d.exp && d.exp < Date.now()) return send(res, 410, { error: "Термін дії добірки минув", expired: true, by: d.byName || "Trend Büro" });
-        return send(res, 200, { ids: d.ids || [], items: d.items || [], title: d.title || "", note: d.note || "", by: d.byName || "Trend Büro", byU: d.byU || "", at: d.at, exp: d.exp || null }); }
+        return send(res, 200, { ids: d.ids || [], ...(d.seq ? { seq: d.seq } : {}), items: d.items || [], title: d.title || "", note: d.note || "", by: d.byName || "Trend Büro", byU: d.byU || "", at: d.at, exp: d.exp || null }); }
       // ссылка на один заказ: только этот заказ, получатель — имя и первая буква фамилии
       const view = new URL(req.url, "http://x").searchParams.get("order"), cinv = new URL(req.url, "http://x").searchParams.get("client");
       // ссылки для клиентов без приложения живут, пока заказ в пути, и ещё 3 дня после «Отримано»

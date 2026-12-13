@@ -947,7 +947,9 @@ export default async function handler(req, res) {
         if (!ids.length) return send(res, 400, { error: "Подборка пустая" });
         const id = randomBytes(8).toString("hex").slice(0, 10), now = Date.now(), days = Math.min(30, Math.max(1, Number(body.days) || 7)), str = (v, n) => String(v || "").replace(/\s+/g, " ").trim().slice(0, n);
         const items = (Array.isArray(body.items) ? body.items : []).filter(i => i && ids.includes(String(i.id))).slice(0, 300).map(i => ({ id: String(i.id), g: ["w", "m", "u", "k"].includes(i.g) ? i.g : "", b: str(i.b, 40), n: str(i.n, 120), p: str(i.p, 24), img: /^https:\/\//.test(String(i.img || "")) ? String(i.img).slice(0, 600) : "" }));
-        await store.put({ _id: "selection." + id, _type: "selection", ids, items, title: str(body.title, 60), note: str(body.note, 300), by: "admin", byName: str(body.byName, 40) || "Trend Büro", at: new Date(now).toISOString(), exp: now + days * 864e5 });
+        // seq — порядок показа с повторами (комплекты: слева верх, справа низ; одни штаны под несколько верхов повторяются)
+        const seq = (Array.isArray(body.seq) ? body.seq : []).map(String).filter(x => ids.includes(x)).slice(0, 400);
+        await store.put({ _id: "selection." + id, _type: "selection", ids, ...(seq.length ? { seq } : {}), items, title: str(body.title, 60), note: str(body.note, 300), by: "admin", byName: str(body.byName, 40) || "Trend Büro", at: new Date(now).toISOString(), exp: now + days * 864e5 });
         return send(res, 200, { id, link: "https://t.me/trendburo_app_bot?startapp=sel_" + id, web: "https://trendburo.com.ua/?sel=" + id });
       }
       case "collDel": {
