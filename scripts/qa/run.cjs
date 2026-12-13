@@ -1,0 +1,106 @@
+/* Прогон «как сотрудник» (QA-агент, 13.12.2026): открывает index.html и beta.html на ширине iPhone (390),
+   сервер подменён (meCall), проходит сценарии заказа и финансов, снимает экран на каждом шаге.
+   Запуск: NODE_PATH=$(npm root -g) node scripts/qa/run.cjs [index.html|beta.html] → qa-out/<файл>/report.json + PNG.
+   Каждая проверка: ok/fail + что видно. Ошибки страницы (pageerror) — всегда fail. */
+const { chromium } = require("playwright");
+const fs = require("fs"), path = require("path");
+const ROOT = path.resolve(__dirname, "../.."), FILES = process.argv.slice(2).length ? process.argv.slice(2) : ["index.html", "beta.html"];
+
+const MOCK = () => {
+  window.SENT = [];
+  window.meCall = async x => { const op = x.op, d = x.d || {}; SENT.push([op, JSON.parse(JSON.stringify(d))]);
+    if (op === "clients") return { clients: [{ id: "c1", name: "Ольга Петренко", insta: "olga.p", phone: "+380671112233", n: 2, sum: 3000, last: "2026-12-01", dv: { name: "Ольга Петренко", city: "Київ", npPoint: "12", phone: "+380671112233" }, rc: [{ name: "Ольга Петренко", phone: "+380671112233", city: "Київ", npType: "branch", npPoint: "12", dest: "ua", self: true, n: 2 }] }] };
+    if (op === "client") return { id: "cNew" };
+    if (op === "order") return { id: "o1", link: "https://t.me/x?startapp=o_test" };
+    if (op === "save") return { lead: { items: d.items } };
+    if (op === "costs") return { costs: {}, bq: {} };
+    if (op === "fin") return { years: {} };
+    return {}; };
+};
+
+async function main() {
+  const b = await chromium.launch(), all = {};
+  for (const F of FILES) {
+    const out = path.join(ROOT, "qa-out", F.replace(".html", "")); fs.mkdirSync(out, { recursive: true });
+    const R = { file: F, at: new Date().toISOString(), checks: [], errors: [], shots: [] };
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    p.on("pageerror", e => R.errors.push(e.message.slice(0, 300)));
+    await p.route("**/*", r => r.request().url().startsWith("file:") ? r.continue() : r.abort());
+    const ok = (name, cond, info = "") => R.checks.push({ name, ok: !!cond, info: String(info).slice(0, 300) });
+    const shot = async n => { const f = path.join(out, n + ".png"); await p.screenshot({ path: f }); R.shots.push(n + ".png"); };
+    const vis = sel => p.evaluate(s => { const e = document.querySelector(s); if (!e) return "нет"; e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.width && r.height ? (top && (e === top || e.contains(top)) ? "ok" : "закрыта: " + (top ? top.className || top.tagName : "?")) : "нулевой размер"; }, sel);
+    const txt = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, " ").trim() : ""; }, sel);
+    const fresh = async () => { await p.goto("file://" + path.join(ROOT, F)); await p.waitForTimeout(2500); await p.evaluate(() => { const a = [...document.querySelectorAll("a,button")].find(b => /Дивитися без входу/.test(b.textContent)); a && a.click(); }); await p.waitForTimeout(1000); await p.evaluate(MOCK); await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); };
+    const step = async (name, fn) => { try { await fn(); } catch (e) { ok(name, false, "сценарий упал: " + e.message.split("\n")[0]); } };
+
+    // 1. Новый заказ: новый клиент → вещь вручную ×4 → доставка → итог → создать
+    await step("новый заказ", async () => {
+      await fresh(); await p.evaluate(() => soNew(() => {}, true)); await p.waitForTimeout(500); await shot("1-клиент");
+      ok("«Дальше» выключена без клиента", await p.evaluate(() => document.querySelector("[data-nx]").disabled));
+      await p.fill("#snQ", "@new.client"); await p.waitForTimeout(200);
+      ok("«Дальше» включилась после ника", !(await p.evaluate(() => document.querySelector("[data-nx]").disabled)));
+      await p.click("[data-nx]"); await p.waitForTimeout(300); await p.click("[data-md=man]"); await p.waitForTimeout(200);
+      await p.fill(".mB", "Alo Yoga"); await p.fill(".mT", "Airlift legging"); await p.fill(".mS", "S"); await p.fill(".mP", "120");
+      ok("кнопка «Добавить вещь» видна и не закрыта", (await vis("[data-madd]")) === "ok", await vis("[data-madd]"));
+      await p.click("[data-madd]"); await p.waitForTimeout(300);
+      for (let i = 0; i < 3; i++) { await p.click('[data-qp="0"]'); await p.waitForTimeout(80); }
+      ok("количество «+» работает", /4 шт/.test(await txt(".sn-q b")), await txt(".sn-q b"));
+      ok("сумма учитывает количество", /480/.test(await txt(".sn-money")), await txt(".sn-money"));
+      await p.fill('[data-ic="0"]', "80"); await p.waitForTimeout(150);
+      ok("заработок с количеством", /160/.test(await txt(".sn-money")), await txt(".sn-money")); await shot("2-вещи");
+      ok("«Оплачено / Передоплата / Позже» видны до итога", (await vis("[data-py=paid]")) === "ok", await vis("[data-py=paid]"));
+      await p.click("[data-nx]"); await p.waitForTimeout(300);
+      await p.fill("#dN", "Нова Клієнтка"); await p.fill("#dP", "0671234567"); await p.fill("#dC", "Львів"); await p.fill("#dB", "5"); await shot("3-доставка");
+      await p.click("[data-nx]"); await p.waitForTimeout(300); await shot("4-итог");
+      ok("итог: 4 вещи", /4 вещи/.test(await txt(".sn-top")), await txt(".sn-top"));
+      ok("кнопка «Создать заказ» видна", (await vis("[data-mk]")) === "ok", await vis("[data-mk]"));
+      await p.click("[data-mk]"); await p.waitForTimeout(500); await shot("5-создан");
+      const S = await p.evaluate(() => SENT.filter(s => s[0] === "order").map(s => s[1]));
+      ok("заказ ушёл на сервер", S.length === 1, JSON.stringify(S).slice(0, 200));
+      ok("на сервер ушло qty=4", S[0] && S[0].items[0].qty === 4, S[0] && JSON.stringify(S[0].items[0]));
+      ok("адрес ушёл", S[0] && S[0].delivery && S[0].delivery.city === "Львів");
+    });
+
+    // 2. Существующий клиент: поиск → выбор → адрес подставился сам
+    await step("старый клиент", async () => {
+      await fresh(); await p.evaluate(() => soNew(() => {}, true)); await p.waitForTimeout(500);
+      await p.fill("#snQ", "ольга"); await p.waitForTimeout(300);
+      ok("клиент находится по имени", (await p.evaluate(() => document.querySelectorAll(".sn-cc").length)) > 0);
+      await p.click(".sn-cc"); await p.waitForTimeout(200); await p.click("[data-nx]"); await p.waitForTimeout(300);
+      await p.click("[data-md=man]"); await p.fill(".mB", "Dior"); await p.fill(".mT", "Book Tote"); await p.fill(".mP", "3960"); await p.click("[data-madd]"); await p.waitForTimeout(200);
+      await p.click("[data-nx]"); await p.waitForTimeout(300); await shot("6-доставка-старый");
+      ok("адрес старого клиента подставился", (await p.evaluate(() => (document.querySelector("#dC") || {}).value)) === "Київ");
+    });
+
+    // 3. Карточка заказа: +2 шт → сохранить
+    await step("карточка заказа", async () => {
+      await fresh();
+      await p.evaluate(() => { const l = { _id: "l1", _type: "lead", status: "work", createdAt: "2026-12-10", total: 120, cust: "c1", dest: "ua", items: [{ brand: "Alo Yoga", title: "Legging", qty: 1, price: 120, cost: 80 }], delivery: { name: "Оля", phone: "+380671112233", city: "Київ", npType: "branch", npPoint: "3" }, name: "Оля" }; soOrder(l, () => {}, [l]); });
+      await p.waitForTimeout(700); await shot("7-карточка");
+      await p.click('[data-qp="0"]'); await p.click('[data-qp="0"]'); await p.waitForTimeout(200);
+      ok("карточка: «+» работает", /3 шт/.test(await txt(".sn-q b")));
+      ok("кнопка «Сохранить» видна", (await vis("[data-sosave]")) === "ok", await vis("[data-sosave]"));
+      await p.evaluate(() => document.querySelector("[data-sosave]").click()); await p.waitForTimeout(500);
+      const S = await p.evaluate(() => SENT.filter(s => s[0] === "save").map(s => s[1].items));
+      ok("сохранилось qty=3", S[0] && S[0][0].qty === 3, JSON.stringify(S).slice(0, 200));
+    });
+
+    // 4. Финансы: заказы и вещи
+    await step("финансы", async () => {
+      await fresh();
+      await p.evaluate(() => { const d = new Date().toISOString(), mk = (id, items, g) => ({ _id: id, status: "paid", createdAt: d, paidAt: d, payStatus: "paid", total: items.reduce((a, i) => a + i.price * (i.qty || 1), 0), cost: items.reduce((a, i) => a + i.cost * (i.qty || 1), 0), items, ...(g ? { group: g } : {}), history: [{ status: "paid", at: d }] });
+        soFin([mk("a", [{ brand: "Alo", price: 120, cost: 80, qty: 4 }]), mk("b", [{ brand: "Nike", price: 200, cost: 150, qty: 10 }]), mk("c", [{ brand: "LV", price: 1200, cost: 1090 }], "g1"), mk("d", [{ brand: "Prada", price: 900, cost: 800 }], "g1")]); });
+      await p.waitForTimeout(800); await shot("8-финансы");
+      ok("финансы: 3 заказа · 16 вещей", /3 заказа · 16 вещей/.test(await txt(".fn-big")), await txt(".fn-big"));
+    });
+
+    R.ok = !R.errors.length && R.checks.every(c => c.ok);
+    fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(R, null, 1));
+    all[F] = { ok: R.ok, fail: R.checks.filter(c => !c.ok), errors: R.errors, checks: R.checks.length };
+    await p.close();
+  }
+  await b.close();
+  console.log(JSON.stringify(all, null, 1));
+  process.exit(Object.values(all).every(x => x.ok) ? 0 : 1);
+}
+main().catch(e => { console.error(e); process.exit(2); });
