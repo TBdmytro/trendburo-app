@@ -121,6 +121,18 @@ async function main() {
       ok("финансы: 3 заказа · 16 вещей", /3 заказа · 16 вещей/.test(await txt(".fn-big")), await txt(".fn-big"));
     });
 
+    // 4б. Финансы → Деньги (beta): долг после передоплаты — сумма и подпись верные (14.12: писало «остаток после передоплаты 1 000 €» = сумма передоплаты)
+    await step("финансы: должны", async () => {
+      await fresh(); if (!(await p.evaluate(() => typeof soFin === "function" && /data-fntab="money"|\["money"/.test(soFin.toString())))) return;
+      await p.evaluate(() => { const d = new Date(Date.now() - 5 * 864e5).toISOString();
+        soFin([{ _id: "m1", status: "bought", createdAt: d, payLater: true, prepaid: 1000, total: 3960, name: "Марія", items: [{ brand: "Dior", price: 3960, cost: 3300 }], history: [{ status: "bought", at: d }] }]);
+        document.querySelector('[data-fntab="money"]').click(); });
+      await p.waitForTimeout(400); await shot("8б-деньги");
+      ok("должны: 2 960 € после передоплаты 1 000 €", /2\s?960/.test(await txt(".fn-big")), await txt(".fn-big"));
+      const r = await txt("[data-fnrem]");
+      ok("должны: подпись «передоплата 1 000 €», не «остаток … 1 000»", /передоплата 1\s?000/.test(r) && !/остаток[^·]*1\s?000/.test(r), r);
+    });
+
     R.ok = !R.errors.length && R.checks.every(c => c.ok);
     fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(R, null, 1));
     all[F] = { ok: R.ok, fail: R.checks.filter(c => !c.ok), errors: R.errors, checks: R.checks.length };
