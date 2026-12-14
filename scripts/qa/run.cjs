@@ -30,7 +30,7 @@ async function main() {
     const shot = async n => { const f = path.join(out, n + ".png"); await p.screenshot({ path: f }); R.shots.push(n + ".png"); };
     const vis = sel => p.evaluate(s => { const e = document.querySelector(s); if (!e) return "нет"; e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.width && r.height ? (top && (e === top || e.contains(top)) ? "ok" : "закрыта: " + (top ? top.className || top.tagName : "?")) : "нулевой размер"; }, sel);
     const txt = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, " ").trim() : ""; }, sel);
-    const fresh = async () => { await p.goto("file://" + path.join(ROOT, F)); await p.waitForTimeout(2500); await p.evaluate(() => { const a = [...document.querySelectorAll("a,button")].find(b => /Дивитися без входу/.test(b.textContent)); a && a.click(); }); await p.waitForTimeout(1000); await p.evaluate(MOCK); await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); };
+    const fresh = async () => { await p.goto("file://" + path.join(ROOT, F)); await p.waitForTimeout(2500); await p.evaluate(() => { const a = [...document.querySelectorAll("a,button")].find(b => /Дивитися без входу/.test(b.textContent)); a && a.click(); }); await p.waitForTimeout(1000); await p.evaluate(() => { const s = document.getElementById("skel"); s && s.remove(); }); await p.evaluate(MOCK); await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); };
     const step = async (name, fn) => { try { await fn(); } catch (e) { ok(name, false, "сценарий упал: " + e.message.split("\n")[0]); } };
 
     // 1. Новый заказ: новый клиент → вещь вручную ×4 → доставка → итог → создать
@@ -83,6 +83,20 @@ async function main() {
       await p.evaluate(() => document.querySelector("[data-sosave]").click()); await p.waitForTimeout(500);
       const S = await p.evaluate(() => SENT.filter(s => s[0] === "save").map(s => s[1].items));
       ok("сохранилось qty=3", S[0] && S[0][0].qty === 3, JSON.stringify(S).slice(0, 200));
+    });
+
+    // 3б. Карточка: несохранённое количество не теряется при «Едет отдельно» (14.12); без правок — отделяется
+    await step("отделить посылку", async () => {
+      const open = () => p.evaluate(() => { const l = { _id: "l1", _type: "lead", status: "work", createdAt: "2026-12-10", total: 1320, cust: "c1", dest: "ua", items: [{ brand: "Alo Yoga", title: "Legging", size: "S", qty: 1, price: 120, cost: 80 }, { brand: "Prada", title: "Re-Nylon bag", qty: 1, price: 1200, cost: 1000 }], delivery: { name: "Оля", phone: "+380671112233", city: "Київ", npType: "branch", npPoint: "3" }, name: "Оля" }; soOrder(l, () => {}, [l]); });
+      await fresh(); await open(); await p.waitForTimeout(600);
+      await p.click('[data-qp="0"]'); await p.waitForTimeout(150);
+      await p.evaluate(() => document.querySelector('[data-spl="1"]').click()); await p.waitForTimeout(200);
+      const y = await p.$("[data-sply]"); if (y) { await p.evaluate(() => document.querySelector("[data-sply]").click()); await p.waitForTimeout(300); }
+      ok("правка количества не теряется при отделении", (await p.evaluate(() => SENT.filter(s => s[0] === "split").length)) === 0);
+      await fresh(); await open(); await p.waitForTimeout(600);
+      await p.evaluate(() => document.querySelector('[data-spl="1"]').click()); await p.waitForTimeout(200);
+      await p.evaluate(() => document.querySelector("[data-sply]").click()); await p.waitForTimeout(300);
+      ok("без правок посылка отделяется", (await p.evaluate(() => SENT.filter(s => s[0] === "split").length)) === 1);
     });
 
     // 4. Финансы: заказы и вещи
