@@ -382,6 +382,9 @@ export default async function handler(req, res) {
     if (!t || t.exp < Date.now() || q.get("t") !== t.tok) { res.statusCode = 403; return res.end("/* no */"); }
     const name = String(q.get("name") || "").replace(/[^a-z0-9-]/g, "").slice(0, 30), v = String(q.get("v") || "TBSNAP").replace(/[^A-Za-z]/g, "").slice(0, 20) || "TBSNAP", d = await st.get("bsnap." + name);
     res.end("window." + v + "=" + JSON.stringify(d ? d.data : null) + ";"); })();
+  // обложки бренда: откуда взята обложка и какой вид фото бренда (A — первый на сайте), сколько фото
+  if (req.method === "GET" && /[?&]probe=covaudit\b/.test(String(req.url || ""))) return (async () => { const b = String(new URL(String(req.url), "http://x").searchParams.get("brand") || ""); const L = await getStore().list("product", { brand: b }, { limit: 5000, fields: "_id, status, category, coverFrom, coverTile, images, title" });
+    res.setHeader("Content-Type", "application/json; charset=utf-8"); res.end(JSON.stringify(L.map(p => { const v = (String(p.coverTile || "").match(/_([A-Z0-9]{1,3})\.jpg/i) || [])[1] || ""; return [p._id, p.status, p.category, p.coverFrom || "", v, (p.images || []).length, String(p.title || "").slice(0, 60)]; }))); })();
   // снимок целиком (админ / ключ)
   if (req.method === "GET" && /[?&]probe=bsnapget\b/.test(String(req.url || ""))) return (async () => { const name = String(new URL(String(req.url), "http://x").searchParams.get("name") || "").replace(/[^a-z0-9-]/g, "").slice(0, 30), d = await getStore().get("bsnap." + name); res.setHeader("Content-Type", "application/json; charset=utf-8"); res.end(JSON.stringify(d ? { at: d.at, data: d.data } : null)); })();
   if (req.method === "POST" && /[?&]probe=snapput\b/.test(String(req.url || ""))) return (async () => { const q = new URL(String(req.url), "http://x").searchParams, st = getStore(), t = await st.get("settings.snapTok");
