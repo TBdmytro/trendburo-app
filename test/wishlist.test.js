@@ -8,7 +8,7 @@ test("вишлист: клиент создаёт список, друг дар�
   await st.put({ _id: "product.a", _type: "product", status: "published", title: "Keepall 45", brand: "Louis Vuitton", images: [{ url: "https://cdn.sanity.io/a.jpg" }], pricing: { ua: 3780 } });
   await st.put({ _id: "product.h", _type: "product", status: "draft", title: "Hidden", brand: "X", pricing: { ua: 10 } });
   const c = "customer.1";
-  const s = await W.wlSave(st, c, "Анна Коваль", { title: "Мій день народження", occasion: "birthday", date: "2026-12-12", term: "date" });
+  const s = await W.wlSave(st, c, "Анна Коваль", { title: "Мій день народження", occasion: "birthday", date: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), term: "date" });
   assert.equal(s.code, 200); const code = s.body.list.code; assert.match(code, /^[a-z2-9]{8}$/);
   assert.equal((await W.wlItem(st, c, { code, pid: "product.h" })).code, 404, "скрытый товар не добавляется");
   const it = (await W.wlItem(st, c, { code, pid: "product.a", size: "", note: "дуже хочу" })).body.list.items[0];

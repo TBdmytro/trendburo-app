@@ -161,8 +161,11 @@ export default async function handler(req, res) {
             const { readOrderScreens } = await import("../lib/orderscan.js"); const { getFx } = await import("../lib/fx.js"); const { ScreenError } = await import("../lib/screens.js");
             try { return { code: 200, body: await readOrderScreens(d.imgs, { fx: await getFx(store) }) }; }
             catch (e) { if (e instanceof ScreenError) return { code: e.status === 429 ? 429 : 422, body: { error: e.message } }; throw e; } })()
-        : ["fin", "finAdd", "finDel", "finSet"].includes(body.op) ? await (async () => { // финансы: только владелец (подключён к уведомлениям админки)
-            const { adminChats } = await import("../lib/access.js"); if (!(await adminChats(store)).includes(String(user.id))) return { code: 403, body: { error: "Финансы видит только владелец" } };
+        : ["finAcc", "finGrant"].includes(body.op) ? await (async () => { // кто видит финансы — решает только владелец
+            const { adminChats } = await import("../lib/access.js"), own = await adminChats(store); if (!own.includes(String(user.id))) return { code: 403, body: { error: "Доступ к финансам выдаёт только владелец" } };
+            const A = await import("../lib/finaccess.js"); return body.op === "finAcc" ? A.opFinAcc(store, own) : A.opFinGrant(store, d, by, own); })()
+        : ["fin", "finAdd", "finDel", "finSet"].includes(body.op) ? await (async () => { // финансы: владелец и сотрудники, которых он отметил
+            const { finWho } = await import("../lib/finaccess.js"); if (!(await finWho(store, user.id, c)).fin) return { code: 403, body: { error: "Финансы закрыты — доступ выдаёт владелец" } };
             const F = await import("../lib/finance.js"); return body.op === "fin" ? F.opFin(store) : body.op === "finAdd" ? F.opFinAdd(store, d, by) : body.op === "finDel" ? F.opFinDel(store, d) : F.opFinSet(store, d); })()
         : { code: 400, body: { error: "Неизвестное действие" } };
       // новый заказ — ссылка для клиента: по личной ссылке он войдёт и увидит свой заказ с маршрутом
@@ -206,14 +209,14 @@ export default async function handler(req, res) {
     if (body.a === "optix") { const st = await optixRequest(store, c); return send(res, 200, { optix: st }); } // заявка на доступ к OPTIX
     const acc = await accessSettings(store), access = accessOf(c, acc);
     // бета-версия сайта (/beta.html) — для команды: сотрудники и те, кто подключён к уведомлениям админки (владелец)
-    let beta = !!c.staff; if (!beta) { try { const { adminChats } = await import("../lib/access.js"); beta = (await adminChats(store)).includes(String(user.id)); } catch {} }
+    let beta = !!c.staff, fin = false, finOwner = false; { try { const { finWho } = await import("../lib/finaccess.js"); const w = await finWho(store, user.id, c); fin = w.fin; finOwner = w.owner; if (w.owner) beta = true; } catch {} }
     // OPTIX: общий переключатель в админке («OPTIX открыт для всех»). Выключен — закрыт у всех (и у сотрудников), кроме тех, кому вы открыли вручную
     let oxAll = false; try { const { getSite } = await import("../lib/cms.js"); oxAll = !!(await getSite(store)).optix?.open; } catch {}
     const ox = oxAll ? "ok" : optixOf(c);
     if (access === "pending") await notifyRequest(store, c).catch(() => {});
-    if (access !== "ok") return send(res, 200, { user: pub, profile: c.profile, orders: [], since: c.registeredAt || c.createdAt || null, closed: acc.closed, access, optix: ox, staff: !!c.staff, beta });
+    if (access !== "ok") return send(res, 200, { user: pub, profile: c.profile, orders: [], since: c.registeredAt || c.createdAt || null, closed: acc.closed, access, optix: ox, staff: !!c.staff, beta, ...(fin ? { fin, finOwner } : {}) });
     const orders = await ordersFor(store, user.id, body.client);
-    return send(res, 200, { closed: acc.closed, access, optix: ox, staff: !!c.staff, beta, user: pub, profile: c.profile, orders, since: c.registeredAt || c.createdAt || null, loyalty: c.loyalty || null, ...(linked ? { claim: true } : {}) });
+    return send(res, 200, { closed: acc.closed, access, optix: ox, staff: !!c.staff, beta, ...(fin ? { fin, finOwner } : {}), user: pub, profile: c.profile, orders, since: c.registeredAt || c.createdAt || null, loyalty: c.loyalty || null, ...(linked ? { claim: true } : {}) });
   } catch (e) {
     console.error("me:", e.message);
     return send(res, 500, { error: "Не вдалося завантажити кабінет" });

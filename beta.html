@@ -11,6 +11,8 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=3">
+<script>/* финансы отдельной иконкой: /beta.html?go=fin — своя иконка и имя «TB Финансы» при установке на рабочий стол / экран «Домой» */
+(function(){if(!/[?&](go=fin|tgWebAppStartParam=fin)(&|$)/.test(location.search))return;var q=function(s){return document.querySelector(s)};q('link[rel="manifest"]').href="/fin.webmanifest";q('link[rel="apple-touch-icon"]').href="/icons/fin-apple.png";document.title="TB Финансы";addEventListener("DOMContentLoaded",function(){document.title="TB Финансы"});var m=document.createElement("meta");m.name="apple-mobile-web-app-title";m.content="TB Финансы";document.head.appendChild(m)})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Trend Büro">
@@ -5207,6 +5209,7 @@ async function openStaffOrders(){let st="",all=[];const sel=new Set(),openG=new 
     <div class="so-bar" hidden><div class="so-bt"><b></b><span></span><button class="so-bx press" data-soclr aria-label="Отменить выбор">✕</button></div><div class="so-opt"></div><div class="so-ba"><button class="btn soft" data-soclr>Отменить</button><button class="btn" data-sogo>Следующий этап →</button></div></div>`);
   {const f=s.querySelector("footer.cft");if(f)f.remove()} // рабочий экран — без блока «Ми на звʼязку» внизу
   s.classList.add("so-scr");
+  if(!(ME&&ME.fin)){s.querySelector("[data-sorep]").style.display="none";s.querySelector(".so-wsum").style.display="none"} // финансы — только владельцу и отмеченным сотрудникам
   const L=s.querySelector(".so-list"),bar=s.querySelector(".so-bar");
   const draw=()=>{const cnt=k=>all.filter(l=>soSt(l)===k).length,ua=l=>(l.dest||"ua")==="ua",act=all.filter(l=>!["delivered","cancelled"].includes(l.status)),real=act.filter(l=>!l.test);
     const sum=real.reduce((a,l)=>a+(l.total||0),0),prof=real.reduce((a,l)=>a+soMoney(l).p,0);
@@ -5284,7 +5287,12 @@ async function openStaffOrders(){let st="",all=[];const sel=new Set(),openG=new 
    Заработок — по дате оплаты (как в «Отчёте»), заказы и оборот — по дате приёма. 4 недели — отчётный период: 13 в году (П13 — до конца года).
    1 января год закрывается сам: прошлый год остаётся в «Годах» с итогами, новый начинается с нуля. Расходы видит и меняет только владелец. */
 const FN_CATS=[["driver","Водитель","#0A84FF"],["gift","Подарки","#FF375F"],["pack","Пакеты","#BF5AF2"],["card","Открытки","#FF9F0A"],["sweet","Сладкое","#30B0C7"],["other","Другое","#8E8E93"]];
-function soFin(all){
+/* кто видит финансы: только владелец отмечает сотрудников (сервер проверяет каждый запрос) */
+async function finAccess(){const d=openSheet("Кто видит финансы",`<div class="fn-acc"><p class="ace">Завантажуємо…</p></div>`),box=d.querySelector(".fn-acc");
+  const draw=L=>{box.innerHTML=`<p class="hint">Финансы открываются только тем, кого вы отметили. Сняли роль сотрудника — доступ пропадает сам.</p>${L.map(x=>`<label class="fn-row"><span><b>${esc(x.name||"Сотрудник")}</b>${x.username?` <small>@${esc(x.username)}</small>`:""}${x.owner?" <small>· владелец</small>":""}</span><input type="checkbox" data-fnu="${esc(x.id)}" ${x.fin?"checked":""} ${x.owner?"disabled":""} aria-label="Видит финансы"></label>`).join("")||`<p class="ace">Сотрудников пока нет</p>`}`};
+  try{draw((await soCall("finAcc")).staff||[])}catch(e){box.innerHTML=`<p class="ace">${esc(e.message||"Не удалось")}</p>`;return}
+  box.addEventListener("change",async e=>{const i=e.target.closest("[data-fnu]");if(!i)return;i.disabled=true;try{await soCall("finGrant",{id:i.dataset.fnu,on:i.checked});hap("light");toast(i.checked?"Доступ к финансам открыт":"Доступ к финансам закрыт")}catch(err){i.checked=!i.checked;toast(err.message||"Не сохранилось")}i.disabled=false})}
+function soFin(all){if(!(ME&&ME.fin)){toast("Финансы закрыты — доступ выдаёт владелец");return}
   const L0=all.filter(l=>!l.test&&l.status!=="cancelled"),now=new Date();
   const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,day=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
   const wks=y=>soIsoW(new Date(y,11,28)).w,pOf=w=>Math.min(13,Math.ceil(w/4)),addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
@@ -5319,8 +5327,8 @@ function soFin(all){
         <div class="fn-card"><div class="fn-big"><small>Заработок</small><b class="num">+${eur(X.p)}</b><small>${X.n?`${X.n} ${plural(X.n,["заказ","заказа","заказов"])} · ${X.u} ${plural(X.u,["вещь","вещи","вещей"])} · `:""}нажмите столбик — откроется ${seg==="week"?"другая неделя":seg==="p4"?"неделя":"период"}</small></div>${bars(R)}</div>
         <div class="fn-grid"><div><small>Оборот</small><b class="num">${eur(X.t)}</b></div><div><small>Заказов</small><b class="num">${X.n}</b></div><div><small>С одного заказа</small><b class="num">${X.pn?eur(X.p/X.pn):"—"}</b></div><div><small>Наценка</small><b class="num">${X.cost?Math.round(X.p/X.cost*1000)/10+"%":"—"}</b></div></div>
         <div class="fn-list"><div class="fn-row"><span>Заработок</span><b class="num fn-g">+${eur(X.p)}</b></div>${X.dn?`<div class="fn-row"><span>Продано зі знижкою</span><b class="num">${X.dn} з ${X.n}</b></div><div class="fn-row"><span>Знижки клієнтам</span><b class="num">−${eur(X.dc)}</b></div><div class="fn-row"><span>Наші знижки при купівлі</span><b class="num fn-g">−${eur(X.dod)}</b></div>`:""}${can()?`<button type="button" class="fn-row" data-fntab="ex"><span>Расходы</span><b class="num fn-r">${X.sp?"−"+e2(X.sp):"0 €"} ›</b></button>`:""}<div class="fn-row tot"><b>Чистыми</b><b class="num" style="font-size:20px">${net<0?"−":""}${eur(Math.abs(net))}</b></div></div>
-        <button type="button" class="fn-row fn-wk" data-fnweek ${seg==="week"?"":"hidden"}><span>Заказы этой недели</span><b>›</b></button>
-        <p class="fn-note">Заработок — по дате оплаты, заказы и оборот — по дате приёма. Доставка, которую доплатил клиент, — водителю, в заработок не входит: ${eur(X.ship)}.${F&&F.denied?"":" Расходы видите только вы."}</p>`}
+        <button type="button" class="fn-row fn-wk" data-fnweek ${seg==="week"?"":"hidden"}><span>Заказы этой недели</span><b>›</b></button>${ME&&ME.finOwner?`<button type="button" class="fn-row fn-wk" data-fnacc><span>🔒 Кто видит финансы</span><b>›</b></button>`:""}
+        <p class="fn-note">Заработок — по дате оплаты, заказы и оборот — по дате приёма. Доставка, которую доплатил клиент, — водителю, в заработок не входит: ${eur(X.ship)}.${F&&F.denied?"":" Финансы видите вы и сотрудники, которых вы отметили."}</p>`}
     else if(tab==="ex"){const by=FN_CATS.map(c=>({c,s:X.ex.filter(e=>e.cat===c[0]).reduce((a,e)=>a+e.a,0)})).filter(x=>x.s>0),yd=(F.years||{})[R.y]||{},gb=yd.giftBudget||0,gs=(yd.list||[]).filter(e=>e.cat==="gift").reduce((a,e)=>a+e.a,0);
       B.innerHTML=`<div class="fn-top"><h1>Расходы</h1>${plus}</div>${nav(R)}
         <div class="fn-card"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="color:#6c6c70">Всего</span><b class="num fn-r" style="font-size:28px">${X.sp?"−"+e2(X.sp):"0 €"}</b></div>
@@ -5380,6 +5388,7 @@ function soFin(all){
     if(x=t.closest("[data-fngo]")){const g=(bars.L||[])[+x.dataset.fngo];if(g){seg=g.go.seg;at=g.go.at;hap();draw()}return}
     if(x=t.closest("[data-fntab]")){tab=x.dataset.fntab;hap();draw();s.querySelector(".scroll").scrollTop=0;return}
     if(t.closest("[data-fnweek]")){const w=soIsoW(at);soWeek(all,w.y,w.w);return}
+    if(t.closest("[data-fnacc]")){finAccess();return}
     if(x=t.closest("[data-fnyear]")){seg="year";at=new Date(+x.dataset.fnyear,5,15);tab="ov";hap();draw();return}
     if(t.closest("[data-fnadd]")){sheet={mode:"exp",amt:"",cat:"driver",note:"",d:ymd(now)};hap("light");drawSheet();return}
     if(t.closest("[data-fngoal]")){const y=now.getFullYear(),m=now.getMonth()+1,g=+((((F&&F.years)||{})[y]||{}).goals||{})[m]||0;sheet={mode:"goal",amt:g?String(g):"",y,m};hap("light");drawSheet();return}
@@ -5395,7 +5404,7 @@ function soFin(all){
   });
   draw();reload();
 }
-function soReport(all){const L0=all.filter(l=>!l.test&&l.status!=="cancelled");const years=[...new Set(L0.map(l=>soAt(l).getFullYear()))].sort((a,b)=>b-a);let yr=years[0]||new Date().getFullYear();const openM=new Set([new Date().getFullYear()*100+new Date().getMonth()]);
+function soReport(all){if(!(ME&&ME.fin)){toast("Финансы закрыты — доступ выдаёт владелец");return}const L0=all.filter(l=>!l.test&&l.status!=="cancelled");const years=[...new Set(L0.map(l=>soAt(l).getFullYear()))].sort((a,b)=>b-a);let yr=years[0]||new Date().getFullYear();const openM=new Set([new Date().getFullYear()*100+new Date().getMonth()]);
   const s=push("Отчёт",`<div class="so sr"><div class="so-hd"><div><h1>Отчёт</h1><p class="so-sub"></p></div></div><div class="sr-body"></div><div style="height:60px"></div></div>`);s.classList.add("so-scr");{const f=s.querySelector("footer.cft");if(f)f.remove()}
   const B=s.querySelector(".sr-body");
   const draw=()=>{const Ly=L0.filter(l=>soAt(l).getFullYear()===yr),paidY=L0.filter(l=>{const p=soPaidAt(l);return p&&p.getFullYear()===yr}),done=Ly.filter(l=>l.status==="delivered").length;
@@ -5417,7 +5426,7 @@ function soReport(all){const L0=all.filter(l=>!l.test&&l.status!=="cancelled");c
     if(x=t.closest("[data-srm]")){const k=+x.dataset.srm;openM.has(k)?openM.delete(k):openM.add(k);hap("light");draw();return}
     if(x=t.closest("[data-srw]")){const [y,w]=x.dataset.srw.split("-").map(Number);soWeek(all,y,w)}});
   draw()}
-function soWeek(all,y,w){const L0=all.filter(l=>!l.test&&l.status!=="cancelled"),same=d=>{const x=soIsoW(d);return x.y===y&&x.w===w};
+function soWeek(all,y,w){if(!(ME&&ME.fin)){toast("Финансы закрыты — доступ выдаёт владелец");return}const L0=all.filter(l=>!l.test&&l.status!=="cancelled"),same=d=>{const x=soIsoW(d);return x.y===y&&x.w===w};
   const Lw=L0.filter(l=>same(soAt(l))).sort((a,b)=>soAt(a)-soAt(b)),paid=L0.filter(l=>{const p=soPaidAt(l);return p&&same(p)});
   const earn=paid.reduce((a,l)=>a+soMoney(l).p,0),turn=Lw.reduce((a,l)=>a+(l.total||0),0),days=[0,0,0,0,0,0,0];paid.forEach(l=>{days[(soPaidAt(l).getDay()+6)%7]+=soMoney(l).p});const mx=Math.max(1,...days);
   const later=Lw.filter(l=>{const p=soPaidAt(l);return !p||!same(p)}).length;
@@ -6475,6 +6484,9 @@ function selSheet(keep){const items=[...SEL].map(findItem).filter(Boolean);
     const s2=sheetEl;s2.querySelector("[data-shtg]").onclick=()=>{try{if(TGW&&TGW.openTelegramLink){TGW.openTelegramLink(share);return}}catch(x){}open(share,"_blank")};
     s2.querySelector("[data-shcp]").onclick=async()=>{const t=txt+"\n"+web;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(x){}toast(ok?"Скопійовано — вставте в Direct":"Виділіть посилання й скопіюйте");if(!ok){const u=s2.querySelector(".selurl");u.focus();u.select()}}}}
 /* клиент открыл ссылку подборки: t.me/<бот>?startapp=sel_… или сайт ?sel=… */
+/* /beta.html?go=fin или t.me/…?startapp=fin — сразу финансы (только владелец и отмеченные; сервер всё равно проверяет) */
+async function finOpenFromLink(){if(!/[?&](go=fin|tgWebAppStartParam=fin)(&|$)/.test(location.search))return;if(!authBody())return authGate(true);if(!ME)throw 0;
+  if(!ME.fin)return toast("Финансы закрыты — доступ выдаёт владелец");const all=(await soCall("leads")).leads||[];soFin(all)}
 async function selOpenFromLink(){let id="";try{const sp=(TGW&&TGW.initDataUnsafe&&TGW.initDataUnsafe.start_param)||new URLSearchParams(location.search).get("tgWebAppStartParam")||"";if(/^sel_[a-z0-9]{10}$/.test(sp))id=sp.slice(4)}catch(e){}
   if(!id){const q=new URLSearchParams(location.search).get("sel");if(/^[a-z0-9]{10}$/.test(q||""))id=q}
   if(!id)return;let d=null,st=0;try{const r=await fetch("/api/me?sel="+id,{cache:"no-store"});st=r.status;d=await r.json().catch(()=>null)}catch(e){}
@@ -6632,7 +6644,7 @@ async function wlPublicOpen(code){let d=null,st=0;try{const r=await fetch("/api/
   const s=push("Вішліст",`<div class="wl"><div class="wl-pub"><small>Вішліст</small><b>${esc(d.owner)} · ${esc(WL_OCC[d.occasion]||d.title)}</b>${d.date?`<em>${esc(wlDate(d.date))}${wlDays(d.date)?" · "+esc(wlDays(d.date)):""}</em>`:""}</div>
     ${(d.items||[]).map(it=>`<div class="wl-it${it.st==="done"||it.st==="order"?" gone":""}"><div class="wl-r"><span class="wl-im" style="background-image:url('${esc(wlImg(it.img))}')"></span><div class="tx"><small>${esc(it.b)}${it.prio==="want"?" · «дуже хочу»":""}</small><b>${esc(it.t)}</b>${it.note?`<span>«${esc(it.note)}»</span>`:""}<span class="num">${it.st==="done"||it.st==="order"?"Вже подарували":it.price!==undefined?`Зібрано ${eur(it.got)} з ${eur(it.price)}`:`Зібрано ${it.pct}%`}</span></div>${it.st==="done"||it.st==="order"?"":`<button class="wl-go" data-wlg="${it.k}">Подарувати</button>`}</div>${it.st==="done"||it.st==="order"?"":wlBar(it.got||it.pct,it.price||100)}</div>`).join("")}
     <div class="wl-how"><div style="background:#fbeeed">${wlIc("gift","#d98b86",32)}<span><b>Всю річ</b>одразу ваша</span></div>${d.opts.part?`<div style="background:#e6f2ed">${wlIc("split","#5fa98f",32)}<span><b>Частину</b>від 20 €</span></div>`:""}${d.opts.anon?`<div style="background:#efedf8">${wlIc("mask","#8f86c9",32)}<span><b>Інкогніто</b>за бажанням</span></div>`:""}</div>
-    <p class="ace">Оплата — за посиланням від Trend Büro. Подарунок доставимо ${esc(d.owner)}.</p><div style="height:90px"></div></div>`);
+    <p class="ace">Оплата — за посиланням від Trend Büro. Подарунок отримає ${esc(d.owner)}.</p><div style="height:90px"></div></div>`);
   const root=s&&s.querySelector?s:document;root.querySelectorAll("[data-wlg]").forEach(b=>b.onclick=()=>wlGiftSheet(d,d.items.find(x=>x.k===b.dataset.wlg)))}
 function wlGiftSheet(d,it){let full=!d.opts.part,amt=100,anon=false;const left=it.left!==undefined?it.left:null;
   const sh=openSheet(it.t,`<div class="wl-form">${left!==null?`<p class="ace" style="margin:0">Залишилось зібрати <b class="num">${eur(left)}</b></p>`:""}
@@ -6679,7 +6691,7 @@ async function openWlPult(){const s=push("Вішлісти",`<div class="pu"><di
     root.querySelectorAll("[data-wlcancel]").forEach(b=>b.onclick=async()=>{const r=await meCall({a:"st",op:"wlGiftSet",d:{id:b.dataset.wlcancel,st:"cancel"}});if(r&&r.gift)load();else toast(r&&r.error||"Не вдалося")})};
   load()}
 
-setTimeout(()=>{linkTry(selOpenFromLink);linkTry(wlOpenFromLink);linkTry(orderOpenFromLink);linkTry(clientOpenFromLink);linkTry(blockOpenFromLink);selBar()},1500);
+setTimeout(()=>{linkTry(finOpenFromLink);linkTry(selOpenFromLink);linkTry(wlOpenFromLink);linkTry(orderOpenFromLink);linkTry(clientOpenFromLink);linkTry(blockOpenFromLink);selBar()},1500);
 // защита витрины: без меню «сохранить фото», без перетаскивания и копирования (кроме полей ввода)
 (function(){const ed=t=>t&&t.closest&&t.closest("input,textarea,[contenteditable]");
   document.addEventListener("contextmenu",e=>{if(!ed(e.target))e.preventDefault()});

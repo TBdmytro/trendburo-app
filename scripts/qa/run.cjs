@@ -30,7 +30,7 @@ async function main() {
     const shot = async n => { const f = path.join(out, n + ".png"); await p.screenshot({ path: f }); R.shots.push(n + ".png"); };
     const vis = sel => p.evaluate(s => { const e = document.querySelector(s); if (!e) return "нет"; e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.width && r.height ? (top && (e === top || e.contains(top)) ? "ok" : "закрыта: " + (top ? top.className || top.tagName : "?")) : "нулевой размер"; }, sel);
     const txt = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, " ").trim() : ""; }, sel);
-    const fresh = async () => { await p.goto("file://" + path.join(ROOT, F)); await p.waitForTimeout(2500); await p.evaluate(() => { const a = [...document.querySelectorAll("a,button")].find(b => /Дивитися без входу/.test(b.textContent)); a && a.click(); }); await p.waitForTimeout(1000); await p.evaluate(() => { const s = document.getElementById("skel"); s && s.remove(); }); await p.evaluate(MOCK); await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); };
+    const fresh = async () => { await p.goto("file://" + path.join(ROOT, F)); await p.waitForTimeout(2500); await p.evaluate(() => { const a = [...document.querySelectorAll("a,button")].find(b => /Дивитися без входу/.test(b.textContent)); a && a.click(); }); await p.waitForTimeout(1000); await p.evaluate(() => { const s = document.getElementById("skel"); s && s.remove(); }); await p.evaluate(MOCK); await p.evaluate(() => { try { ME = Object.assign(ME || {}, { fin: true }); } catch (e) {} }); await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); };
     const step = async (name, fn) => { try { await fn(); } catch (e) { ok(name, false, "сценарий упал: " + e.message.split("\n")[0]); } };
 
     // 1. Новый заказ: новый клиент → вещь вручную ×4 → доставка → итог → создать
@@ -151,6 +151,18 @@ async function main() {
       const r = await txt("[data-fnrem]");
       ok("должны: подпись «передоплата 1 000 €», не «остаток … 1 000»", /передоплата 1\s?000/.test(r) && !/остаток[^·]*1\s?000/.test(r), r);
     });
+
+    // 7. Финансы закрыты для сотрудника без отметки владельца (15.12)
+    await step("финансы: доступ", async () => {
+      await fresh(); await p.evaluate(() => { ME = { staff: true }; });
+      await p.evaluate(() => openStaffOrders()); await p.waitForTimeout(500);
+      ok("без доступа: кнопки «Финансы» нет", (await vis("[data-sorep]")) !== "ok", await vis("[data-sorep]"));
+      ok("без доступа: недельного заработка нет", (await vis(".so-wsum")) !== "ok", await vis(".so-wsum"));
+      await p.evaluate(() => { try { soFin([]); soWeek([], 2026, 50); soReport([]); } catch (e) {} }); await p.waitForTimeout(300);
+      ok("без доступа: экран финансов не открывается", !(await p.evaluate(() => !!document.querySelector(".fn-body"))));
+    });
+    // 8. Вишлисты целиком: клиент, гость (100 / 200 / целиком), менеджер, статусы и кнопки
+    await step("вишлисты", async () => { await require("./wl.cjs")(b, F, ok, out); });
 
     R.ok = !R.errors.length && R.checks.every(c => c.ok);
     fs.writeFileSync(path.join(out, "report.json"), JSON.stringify(R, null, 1));
