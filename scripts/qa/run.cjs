@@ -161,6 +161,31 @@ async function main() {
       await p.evaluate(() => { try { soFin([]); soWeek([], 2026, 50); soReport([]); } catch (e) {} }); await p.waitForTimeout(300);
       ok("без доступа: экран финансов не открывается", !(await p.evaluate(() => !!document.querySelector(".fn-body"))));
     });
+    // 7б. Пульт: заметка и вписанный ник не теряются в новой заявке; после «Подборка клиенту» кнопка не возвращает этап назад (15.12)
+    await step("пульт: заявка", async () => {
+      await fresh();
+      await p.evaluate(() => { ME = { staff: true }; const _m = window.meCall, R = []; window.meCall = async x => { const d = x.d || {};
+          if (x.a === "sel") return { id: "a", link: "https://t.me/x?startapp=sel_a" };
+          if (x.op === "pult") return { reqs: R.map(r => ({ ...r })), counts: { reqs: R.length } };
+          if (x.op === "reqNew") { SENT.push(["reqNew", JSON.parse(JSON.stringify(d))]); R.push({ _id: "req.1", code: "A1", stage: "new", createdAt: new Date().toISOString(), want: d.want, who: d.who || {}, note: d.note, by: "qa" }); return { req: R[0] }; }
+          if (x.op === "reqSave") { SENT.push(["reqSave", JSON.parse(JSON.stringify(d))]); if (d.stage) R[0].stage = d.stage; return { req: R[0] }; }
+          return _m(x); };
+        Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => {} }, configurable: true });
+        P.push({ id: "product.qa1", bk: "chanel", brand: "Chanel", name: "Chanel 22", g: "w", cat: "bags", price: 1800, c: "#ccc", shape: "bag", imgs: [], sizes: [] }); openPult(); });
+      await p.waitForTimeout(500); await p.evaluate(() => document.querySelector("[data-puadd]").click()); await p.waitForTimeout(500);
+      await p.fill("[data-pqq]", "@new.girl"); await p.fill("[data-pqb]", "Chanel"); await p.fill("[data-pqn]", "на 20.12");
+      await p.evaluate(() => document.querySelector('[data-pqt="bag"]').click()); await p.waitForTimeout(150);
+      await p.evaluate(() => document.querySelector("[data-pqsave]").click()); await p.waitForTimeout(600);
+      const q = await p.evaluate(() => (SENT.find(s => s[0] === "reqNew") || [])[1]);
+      ok("пульт: заметка не стирается от нажатия кнопок", q && q.note === "на 20.12", JSON.stringify(q));
+      ok("пульт: вписанный ник уходит без «+ новый»", q && q.who && q.who.nick === "new.girl", JSON.stringify(q));
+      await p.evaluate(() => document.querySelector("[data-pureq]").click()); await p.waitForTimeout(500);
+      await p.evaluate(() => document.querySelector("[data-pusel]").click()); await p.waitForTimeout(500); await shot("12-заявка");
+      ok("пульт: после подборки следующий шаг — «Клиент купил»", /Клиент купил/.test(await txt("[data-punext]")), await txt("[data-punext]"));
+      await p.evaluate(() => document.querySelector("[data-punext]").click()); await p.waitForTimeout(500);
+      const g = await p.evaluate(() => SENT.filter(s => s[0] === "reqSave").map(s => s[1].stage).join(">"));
+      ok("пульт: этап не идёт назад", g === "offered>order", g);
+    });
     // 8. Вишлисты целиком: клиент, гость (100 / 200 / целиком), менеджер, статусы и кнопки
     await step("вишлисты", async () => { await require("./wl.cjs")(b, F, ok, out); });
 

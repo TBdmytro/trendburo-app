@@ -5072,7 +5072,7 @@ async function openPult(){
 }
 
 /* карточка заявки: фото, что ищет, этап, похожее в каталоге, подборка клиенту */
-function puOpen(r,reload){const w=r.want||{},i=PU_ST.findIndex(x=>x[0]===r.stage),nx=PU_ST[i+1],m=puMatch(w);
+function puOpen(r,reload){const w=r.want||{},i=PU_ST.findIndex(x=>x[0]===r.stage),m=puMatch(w);let nx=PU_ST[i+1];
   openSheet(puTitle(r),`<div class="pq">${r.img?`<div class="pq-big" style="background-image:url('${esc(r.img)}')"></div>`:""}
     <div class="pq-kv"><span>Клиент</span><b>${esc(puWho(r))}${r.who&&r.who.name&&r.who.nick?" · "+esc(r.who.name):""}</b>${w.brand?`<span>Бренд</span><b>${esc(w.brand)}</b>`:""}${w.type||w.model?`<span>Что</span><b>${esc([w.model,PU_T[w.type]].filter(Boolean).join(" · "))}</b>`:""}${w.color?`<span>Цвет</span><b>${esc(w.color)}</b>`:""}${w.size?`<span>Размер</span><b>${esc(w.size)}</b>`:""}${w.budget?`<span>Бюджет</span><b>до ${eur(w.budget)}</b>`:""}${r.note?`<span>Заметка</span><b>${esc(r.note)}</b>`:""}<span>Создана</span><b>${fmtD?esc(fmtD(r.createdAt)):""} ${puHM(r.createdAt)} · ${esc(r.by||"")}</b></div>
     ${puTrack(r)}
@@ -5086,14 +5086,15 @@ function puOpen(r,reload){const w=r.want||{},i=PU_ST.findIndex(x=>x[0]===r.stage
     if(t.closest("[data-puclose]"))return save({stage:"closed"});
     if(t.closest("[data-pureopen]"))return save({stage:"taken"});
     if(t.closest("[data-pusel]")){try{const items=m.map(p=>({id:p.id,g:p.g||"",b:p.brand,n:p.name,p:eur(p.price),img:puImg(p)}));const j=await meCall({a:"sel",ids:m.map(p=>p.id),items,title:puTitle(r)});if(j.error)throw new Error(j.error);
-      await copy(j.link);if(r.stage!=="offered"&&r.stage!=="order")soCall("reqSave",{id:r._id,stage:"offered"}).then(()=>reload&&reload()).catch(()=>{})}catch(err){toast(err.message)}}})}
+      await copy(j.link);if(r.stage!=="offered"&&r.stage!=="order")soCall("reqSave",{id:r._id,stage:"offered"}).then(()=>{ // окно открыто — кнопка и линия этапов дальше от «Предложили», иначе «Взял в работу» вернёт заявку назад
+        r={...r,stage:"offered"};nx=PU_ST[4];const b=sh.querySelector("[data-punext]"),tr=sh.querySelector(".pu-tr");if(b)b.textContent="Клиент купил → заказ";if(tr)tr.outerHTML=puTrack(r);reload&&reload()}).catch(()=>{})}catch(err){toast(err.message)}}})}
 
 /* + Заявка (вариант A): скрин первым — система читает бренд, вещь, размер, ник; остальное — нажатиями */
 async function puShrink(file){const bm=await createImageBitmap(file),k=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
   const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}
 let PU_CL=null;
 function puNew(reload){
-  const S={want:{brand:"",type:"",model:"",color:"",size:"",budget:null},who:{nick:"",name:""},cust:null,noClient:false,q:"",img:"",data:"",guess:{},reading:false};
+  const S={want:{brand:"",type:"",model:"",color:"",size:"",budget:null},who:{nick:"",name:""},cust:null,noClient:false,q:"",note:"",img:"",data:"",guess:{},reading:false};
   openSheet("Новая заявка",`<div class="pq" id="pq"></div>`,`<button class="btn block" data-pqsave>Сохранить</button>`);
   const sh=document.querySelector(".sheet"),B=sh.querySelector("#pq");
   if(!PU_CL)soCall("clients").then(r=>{PU_CL=r.clients||[];const c=B.querySelector("[data-pqcands]");if(c)c.innerHTML=cands()}).catch(()=>{PU_CL=[]});
@@ -5120,7 +5121,7 @@ function puNew(reload){
       <div class="pq-ch">${szs().map(z=>`<button class="pq-c${w.size===z?" on":""}" data-pqs="${z}">${z}</button>`).join("")}<input class="pq-in" data-pqsz placeholder="размер" value="${esc(szs().includes(w.size)?"":w.size)}" style="width:92px;padding:6px 10px;font-size:13px"></div>
       <div class="pq-ch">${[[1000,"до 1 000"],[2000,"до 2 000"],[5000,"до 5 000"],[10000,"до 10 000"],[0,"не важно"]].map(([v,l])=>`<button class="pq-c${(w.budget||0)===v&&(v||w.budget===0)?" on":""}" data-pqbu="${v}">${l}</button>`).join("")}</div>
       <div class="pq-l"><span>Похоже в каталоге</span></div><div data-pqmt>${puMatchHTML(puMatch(w))}</div>
-      <input class="pq-in" data-pqn placeholder="заметка (по желанию)" value="">`}
+      <input class="pq-in" data-pqn placeholder="заметка (по желанию)" value="${esc(S.note)}">`}
   const refreshM=()=>{const m=B.querySelector("[data-pqmt]");if(m)m.innerHTML=puMatchHTML(puMatch(S.want))};
   async function take(file){if(!file)return;try{S.data=await puShrink(file);S.reading=true;S.img="";draw();
     const b64=S.data.split(",")[1];
@@ -5145,6 +5146,7 @@ function puNew(reload){
     if(t.matches("[data-pqb]")){w.brand=t.value.trim();delete S.guess.brand;refreshM()}
     if(t.matches("[data-pqm]")){w.model=t.value.trim();refreshM()}
     if(t.matches("[data-pqc]"))w.color=t.value.trim();
+    if(t.matches("[data-pqn]"))S.note=t.value; // draw() перерисовывает поле — заметку держим здесь
     if(t.matches("[data-pqsz]")){w.size=t.value.trim();refreshM()}});
   sh.addEventListener("click",async e=>{const t=e.target,w=S.want;let x;
     if(t.closest("[data-pqx]")){e.preventDefault();S.img="";S.data="";draw();return}
@@ -5157,7 +5159,7 @@ function puNew(reload){
     if(x=t.closest("[data-pqbu]")){const v=+x.dataset.pqbu;w.budget=w.budget===v?null:v;draw();return}
     if(x=t.closest("[data-pumi]")){closeSheet();openProduct(x.dataset.pumi);return}
     if(x=t.closest("[data-pqsave]")){if(S.reading)return toast("Секунду — дочитываю скрин");x.disabled=true;
-      const note=(B.querySelector("[data-pqn]")||{}).value||"";
+      const note=S.note,typed=S.q.trim().replace(/^@/,"");if(!S.cust&&!S.noClient&&typed)S.who={nick:typed,name:""}; // ник вписан, но «+ новый» не нажали — не теряем клиента
       try{await soCall("reqNew",{want:{...w,budget:w.budget||null},img:S.img,cust:S.cust,who:S.cust?null:(S.noClient?{}:S.who),note,guess:Object.fromEntries(Object.keys(S.guess).map(k=>[k,true])),matches:puMatch(w).map(p=>p.id),source:"pult"});
         closeSheet();toast("Заявка создана");reload&&reload()}catch(err){x.disabled=false;toast(err.message)}}});
   draw()}
