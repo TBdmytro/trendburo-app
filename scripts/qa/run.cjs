@@ -112,6 +112,25 @@ async function main() {
       ok("семья: фильтр по человеку — счётчик не «5 посылка»", /5 посылок/.test(await txt(".cl-stats")), await txt(".cl-stats"));
     });
 
+    // 6. Подборка: «×» у вещи не стирает вписанные название и комментарий; в тексте клиенту — столько вещей, сколько он увидит (15.12)
+    await step("подборка", async () => {
+      await fresh();
+      await p.evaluate(() => { const _m = window.meCall; window.meCall = async x => x.a === "sel" ? (SENT.push(["sel", JSON.parse(JSON.stringify(x))]), { id: "abcde12345", link: "https://t.me/x?startapp=sel_abcde12345" }) : _m(x);
+        Object.defineProperty(navigator, "clipboard", { value: { writeText: async t => { window.CLIP = t; } }, configurable: true });
+        const add = i => P.push({ id: "qa.p" + i, bk: "dior", brand: "Dior", name: "Boots " + i, g: "w", cat: "shoes", price: 1000 + i, c: "#ccc", shape: "bag", imgs: [], sizes: [] });
+        SEL.clear(); [1, 2, 3].forEach(i => { add(i); SEL.add("qa.p" + i); }); SEL.add("qa.gone"); selSheet(); });
+      await p.waitForTimeout(500); await p.fill("#selTitle", "Чоботи для Марини"); await p.fill("#selNote", "Як ви просили"); await shot("10-подборка");
+      await p.evaluate(() => document.querySelector("[data-selrm]").click()); await p.waitForTimeout(400);
+      const v = await p.evaluate(() => [document.querySelector("#selTitle").value, document.querySelector("#selNote").value, document.querySelectorAll("[data-selrm]").length]);
+      ok("подборка: «×» не стирает название и комментарий", v[0] === "Чоботи для Марини" && v[1] === "Як ви просили" && v[2] === 2, JSON.stringify(v));
+      await p.evaluate(() => document.querySelector("[data-selgo]").click()); await p.waitForTimeout(500);
+      const s = await p.evaluate(() => (SENT.find(x => x[0] === "sel") || [])[1]);
+      ok("подборка: название и комментарий ушли на сервер", s && s.title === "Чоботи для Марини" && s.note === "Як ви просили", JSON.stringify(s).slice(0, 200));
+      await p.evaluate(() => document.querySelector("[data-shcp]").click()); await p.waitForTimeout(200);
+      const c = await p.evaluate(() => window.CLIP || "");
+      ok("подборка: в тексте клиенту 2 позиции (без пропавшей)", /2 позиції/.test(c), c); await shot("11-подборка-готова");
+    });
+
     // 4. Финансы: заказы и вещи
     await step("финансы", async () => {
       await fresh();
