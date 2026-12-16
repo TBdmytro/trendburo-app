@@ -2935,8 +2935,9 @@ function renderFeed(){
 /* ===== Фильтры ===== */
 var CMXV=0;const CMX={pv:-1,m:{}};const catMax=c=>{if(CMX.pv!==CMXV){CMX.pv=CMXV;CMX.m={};for(const p of P)if(!(p.price<=(CMX.m[p.cat]||0)))CMX.m[p.cat]=p.price;for(const k in CMX.m)CMX.m[k]=Math.ceil(CMX.m[k]/100)*100}return CMX.m[c]||0};
 const F={subs:{},g:"all",q:"",cats:new Set(),brands:new Set(),budgets:{},cities:new Set(),onlyNew:false,onlyFav:false,sort:"pop",stock:"",sz:new Set()};
-/* фильтр по размеру (16.12): только размеры, которые бренд подтвердил «в наявності» за последние 48 ч — чтобы в добірку не попало то, чего уже нет */
-const szOkSet=p=>{if(p._szOk)return p._szOk;const s=new Set();if(p.live&&p.sizes)p.sizes.forEach(z=>{if(z.status==="online"||z.status==="boutique")s.add(String(z.size))});return p._szOk=s};
+/* фильтр по размеру (16.12): только размеры, которые бренд подтвердил «в наявності» за последние 72 ч — чтобы в добірку не попало то, чего уже нет */
+const SZ_FRESH_H=72; // наличие старше 3 дней не считаем — бренд мог распродать
+const szOkSet=p=>{if(p._szOk)return p._szOk;const s=new Set();if(p.live&&p.sizes&&p.checkedAt&&Date.now()-Date.parse(p.checkedAt)<=SZ_FRESH_H*36e5)p.sizes.forEach(z=>{if(z.status==="online"||z.status==="boutique")s.add(String(z.size))});return p._szOk=s};
 const SZ_ORD=["XXXS","XXS","XS","S","M","L","XL","XXL","XXXL"];
 const szSort=(a,b)=>{const na=parseFloat(String(a).replace(",",".")),nb=parseFloat(String(b).replace(",",".")),ia=SZ_ORD.indexOf(String(a).toUpperCase()),ib=SZ_ORD.indexOf(String(b).toUpperCase());if(!isNaN(na)&&!isNaN(nb))return na-nb;if(ia>=0&&ib>=0)return ia-ib;if(!isNaN(na))return -1;if(!isNaN(nb))return 1;if(ia>=0)return -1;if(ib>=0)return 1;return String(a).localeCompare(String(b))};
 const szPass=(p,set)=>!set||!set.size||[...set].some(z=>szOkSet(p).has(z));
@@ -3044,7 +3045,7 @@ function filtersSheet(){
     <div class="fg"><h4>Бренди <button data-fs="clearBrands">Скинути</button></h4><div class="blist">${BRANDS.slice().sort((a,b)=>a[1].localeCompare(b[1])).map(([k,n])=>`<label><input type="checkbox" data-brand="${k}" ${F.brands.has(k)?"checked":""}>${esc(n)}<span class="c num">${fb.filter(p=>p.bk===k).length}</span></label>`).join("")}</div></div>
     <div class="fg"><h4>Де викуповуємо</h4><div class="chips wrap">${Object.entries(CITIES).map(([k,v])=>`<button class="chip" data-fs="city" data-v="${k}" aria-pressed="${F.cities.has(k)}">${v}</button>`).join("")}</div></div>
     <div class="fg" ${LIVE&&CMS.site&&!CMS.site.stockUa?"hidden":""}><h4>Наявність</h4><div class="chips wrap">${[["","Усі"],["any","В наявності"],["ua","В Україні"],["eu","У Європі"]].map(([k,v])=>`<button class="chip" data-fs="stock" data-v="${k}" aria-pressed="${F.stock===k}">${v}</button>`).join("")}</div></div>
-    ${(()=>{const sc=szCounts(baseSet("sz"));return sc.length>=2||F.sz.size?`<div class="fg"><h4>Розмір · в наявності${F.sz.size?' <button data-fs="clearSz">Скинути</button>':""}</h4><div class="chips wrap">${sc.map(([z,n])=>`<button class="chip" data-fs="sz" data-v="${esc(z)}" aria-pressed="${F.sz.has(z)}">${esc(z)}<span class="c num">${n}</span></button>`).join("")}</div><p class="muted" style="font-size:12.5px;margin:8px 0 0">Лише розміри, які бренд підтвердив за останні 2 дні</p></div>`:""})()}
+    ${(()=>{const sc=szCounts(baseSet("sz"));return sc.length>=2||F.sz.size?`<div class="fg"><h4>Розмір · в наявності${F.sz.size?' <button data-fs="clearSz">Скинути</button>':""}</h4><div class="chips wrap">${sc.map(([z,n])=>`<button class="chip" data-fs="sz" data-v="${esc(z)}" aria-pressed="${F.sz.has(z)}">${esc(z)}<span class="c num">${n}</span></button>`).join("")}</div><p class="muted" style="font-size:12.5px;margin:8px 0 0">Лише розміри, які бренд підтвердив за останні 3 дні</p></div>`:""})()}
     <div class="fg"><h4>Показати</h4><div class="chips wrap"><button class="chip" data-fs="new" aria-pressed="${F.onlyNew}">Лише новинки</button><button class="chip" data-fs="fav" aria-pressed="${F.onlyFav}">Обране</button></div></div>`};
   const foot=()=>{const n=baseSet().length;return `<button class="btn soft" data-fs="reset">Скинути</button><button class="btn block" data-fs="done">Показати ${n} ${plural(n,["товар","товари","товарів"])}</button>`};
   const sh=openSheet("Фільтри",body(),foot());
@@ -4133,6 +4134,7 @@ function openBrand(bk){if(!bItems(bk).length)return; /* бренд без вещ
     const f1=f.filter(p=>(!st.jc||jColl(p)===st.jc)&&(!st.nw||p.isNew)&&(!st.cats.size||st.cats.has(p.cat))&&(!(st.subs[p.cat]&&st.subs[p.cat].size)||st.subs[p.cat].has(subOf(p))));
     // размер в наличии: строка чипов под видами; число — сколько вещей можно заказать в этом размере
     {const sc=szCounts(f1),zr=s.querySelector("#bszf");st.sz.forEach(z=>{if(!sc.some(x=>x[0]===z))sc.push([z,0])});sc.sort((a,b)=>szSort(a[0],b[0]));zr.hidden=sc.length<2&&!st.sz.size;
+      if(!sc.length&&!st.sz.size&&ME&&ME.staff&&f1.some(p=>p.live&&p.sizes&&p.sizes.length)){zr.hidden=false;zr.innerHTML=`<span class="bsl">Розмір</span><span class="muted" style="font-size:12.5px;white-space:normal">наявність розмірів не перевірялась понад 3 дні — фільтр з’явиться після перевірки</span>`}else
       zr.innerHTML=`<span class="bsl">Розмір</span>`+sc.map(([z,n])=>`<button class="chip" data-bsz="${esc(z)}" aria-pressed="${st.sz.has(z)}">${esc(z)}<span class="c num">${n}</span></button>`).join("")}
     const f2=f1.filter(p=>szPass(p,st.sz)),list0=st.sort==="pop"?popOrder(f2):f2.sort((a,b)=>st.sort==="asc"?a.price-b.price:st.sort==="desc"?b.price-a.price:(b.isNew-a.isNew)||(a.price-b.price)),list=MODEL_BK.test(bn)?vcaOne(list0):twinOne(list0); /* Le Silla: все цвета модели — одна карточка */
     // товары бренда — порциями по 24 при прокрутке (у больших брендов их тысячи — разом всё рисовать нельзя)
