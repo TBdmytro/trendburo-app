@@ -109,13 +109,23 @@ test("отдельные посылки: повтор после сбоя не �
   assert.notEqual(x.body.lead._id, y.body.lead._id);
 });
 
+test("новый заказ: ответ не дошёл, повтор с той же меткой — тот же заказ, а не дубль", async () => {
+  const { opManualOrder } = await import("../lib/staffops.js"), store = new MemoryStore();
+  await store.put({ _id: "customer.7", _type: "customer", tg: { id: 7, name: "Анна" } }); await store.put({ _id: "customer.8", _type: "customer", tg: { id: 8, name: "Ірина" } });
+  const mk = (rid, customer = "customer.7") => opManualOrder(store, { customer, rid, pay: "prepay", prepaid: 100, items: [{ brand: "Dior", title: "Bag", price: 500 }] }, "qa");
+  const a = await mk("rabc1234"), b = await mk("rabc1234"), c = await mk("rabc9999");
+  assert.ok(!a.body.again); assert.equal(b.body.again, true); assert.equal(b.body.lead._id, a.body.lead._id); assert.notEqual(c.body.lead._id, a.body.lead._id);
+  assert.equal((await store.list("lead", {})).length, 2);
+  assert.ok(!(await mk("rabc1234", "customer.8")).body.again, "чужой заказ другому клиенту не отдаётся");
+});
+
 test("«Едет отдельно»: город сохраняется сразу, повторное нажатие не отделяет другую вещь", async () => {
   const { opManualOrder, opSplit } = await import("../lib/staffops.js"), store = new MemoryStore();
   await store.put({ _id: "customer.7", _type: "customer", tg: { id: 7, name: "Анна" } });
   const it = [{ brand: "Dior", title: "Bag", price: 500 }, { brand: "Prada", title: "Shoes", size: "38", price: 300 }, { brand: "Prada", title: "Shoes", size: "39", price: 300 }];
-  const id = (await opManualOrder(store, { customer: "customer.7", origin: "Мілан", items: it }, "qa")).body.lead._id;
+  const id = (await opManualOrder(store, { customer: "customer.7", rid: "rsplit01", origin: "Мілан", items: it }, "qa")).body.lead._id;
   const go = () => opSplit(store, { id, idx: [1], n: 3, want: [it[1]], origin: "Париж" }, "qa"), r = await go(), nl = await store.get(r.body.id);
-  assert.equal(r.code, 200); assert.equal(nl.origin, "Париж"); assert.equal(nl.items[0].size, "38"); 
+  assert.equal(r.code, 200); assert.equal(nl.origin, "Париж"); assert.equal(nl.items[0].size, "38"); assert.equal(nl.rid, undefined, "метка заказа не переходит к посылке");
   assert.equal((await store.get(id)).origin, "Мілан");
   const again = await go(); assert.equal(again.code, 409); assert.match(again.body.error, /уже изменился/);
   assert.equal((await opSplit(store, { id, idx: [1], n: 2, want: [it[1]] }, "qa")).code, 409, "вещь под этим номером уже другая");

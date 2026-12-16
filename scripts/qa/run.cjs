@@ -89,7 +89,7 @@ async function main() {
       await p.evaluate(() => document.querySelector("#snSp").click()); await p.waitForTimeout(300);
       await p.evaluate(() => document.querySelector("[data-mk]").click()); await p.waitForTimeout(500); await shot("6б-посылки-сбой");
       ok("посылки: сбой — видно, сколько создано", /2 из 5/.test(await txt("#toast")), await txt("#toast"));
-      await p.evaluate(() => document.querySelector("[data-bk]").click()); await p.waitForTimeout(300);
+      await p.evaluate(() => document.querySelector(".sn-f [data-bk]").click()); await p.waitForTimeout(300);
       ok("посылки: после сбоя вещи не поменять, пока не досоздано", await p.evaluate(() => !!document.querySelector("[data-mk]")));
       await p.waitForTimeout(2400); await p.evaluate(() => document.querySelector("[data-mk]").click()); await p.waitForTimeout(600); await shot("6в-посылки-готово");
       const D = await p.evaluate(() => DB.map(d => [d.items[0].title, d.prepaid, d.group, d.part]));
@@ -166,6 +166,23 @@ async function main() {
       await p.fill(".ce-n", "Ольга П."); await p.evaluate(() => document.querySelector("[data-cles]").click()); await p.waitForTimeout(300);
       const D = await p.evaluate(() => (SENT.find(s => s[0] === "clientEdit") || [])[1]);
       ok("изменить клиента: уходит только изменённое", D && D.name === "Ольга П." && D.insta === undefined && D.phone === undefined && D.username === undefined, JSON.stringify(D));
+    });
+
+    // 3д. Обычный заказ: ответ не дошёл → повтор с той же меткой, вещи до конца не поменять (16.12, п.49: раньше создавался второй заказ)
+    await step("новый заказ: нет ответа", async () => {
+      await fresh(); await p.evaluate(() => { const _m = window.meCall; let n = 0; window.meCall = async x => { const r = await _m(x); return x.op === "order" ? ++n === 1 ? { error: "Размер?", code: "400" } : n === 2 ? { error: "Немає звʼязку з сервером", code: "net" } : r : r; }; soNew(() => {}, true); });
+      await p.waitForTimeout(500); await p.fill("#snQ", "ольга"); await p.waitForTimeout(300); await p.click(".sn-cc"); await p.waitForTimeout(200); await p.click("[data-nx]"); await p.waitForTimeout(300); await p.click("[data-md=man]");
+      await p.fill(".mB", "Dior"); await p.fill(".mT", "Bag"); await p.fill(".mP", "500"); await p.click("[data-madd]"); await p.waitForTimeout(150);
+      const nx = async () => { await p.evaluate(() => document.querySelector("[data-nx]").click()); await p.waitForTimeout(300); }, mk = async () => { await p.evaluate(() => document.querySelector("[data-mk]").click()); await p.waitForTimeout(400); };
+      await nx(); await nx(); await mk();
+      await p.evaluate(() => document.querySelector(".sn-f [data-bk]").click()); await p.waitForTimeout(300);
+      ok("заказ: сервер отказал — можно вернуться и исправить", !(await p.$("[data-mk]"))); await nx(); await mk();
+      ok("заказ: нет ответа — сказано, что дублей не будет", /дублей не будет/.test(await txt("#toast")), await txt("#toast"));
+      await p.evaluate(() => document.querySelector(".sn-f [data-bk]").click()); await p.waitForTimeout(300);
+      ok("заказ: до повтора вещи не поменять", !!(await p.$("[data-mk]"))); await mk();
+      const D = await p.evaluate(() => SENT.filter(s => s[0] === "order").map(s => s[1].rid));
+      ok("заказ: повтор с той же меткой", D.length === 3 && !!D[1] && D[1] === D[2] && D[0] !== D[1], D.join());
+      ok("заказ: после повтора — «Заказ создан»", /1 заказ/.test(await txt(".sn-done")), await txt(".sn-done"));
     });
 
     // 5. Клиент-семья (beta): фильтр по человеку не ломает счётчик посылок (14.12: было «4 посылка»)
