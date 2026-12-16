@@ -108,3 +108,17 @@ test("отдельные посылки: повтор после сбоя не �
   const x = await opManualOrder(store, { customer: "customer.7", items: [{ brand: "Dior", title: "Тот же", price: 1 }] }, "qa"), y = await opManualOrder(store, { customer: "customer.7", items: [{ brand: "Dior", title: "Тот же", price: 1 }] }, "qa");
   assert.notEqual(x.body.lead._id, y.body.lead._id);
 });
+
+test("«Едет отдельно»: город сохраняется сразу, повторное нажатие не отделяет другую вещь", async () => {
+  const { opManualOrder, opSplit } = await import("../lib/staffops.js"), store = new MemoryStore();
+  await store.put({ _id: "customer.7", _type: "customer", tg: { id: 7, name: "Анна" } });
+  const it = [{ brand: "Dior", title: "Bag", price: 500 }, { brand: "Prada", title: "Shoes", size: "38", price: 300 }, { brand: "Prada", title: "Shoes", size: "39", price: 300 }];
+  const id = (await opManualOrder(store, { customer: "customer.7", origin: "Мілан", items: it }, "qa")).body.lead._id;
+  const go = () => opSplit(store, { id, idx: [1], n: 3, want: [it[1]], origin: "Париж" }, "qa"), r = await go(), nl = await store.get(r.body.id);
+  assert.equal(r.code, 200); assert.equal(nl.origin, "Париж"); assert.equal(nl.items[0].size, "38"); 
+  assert.equal((await store.get(id)).origin, "Мілан");
+  const again = await go(); assert.equal(again.code, 409); assert.match(again.body.error, /уже изменился/);
+  assert.equal((await opSplit(store, { id, idx: [1], n: 2, want: [it[1]] }, "qa")).code, 409, "вещь под этим номером уже другая");
+  assert.equal((await store.list("lead", {})).length, 2); assert.equal((await store.get(id)).items.length, 2);
+  assert.equal((await opSplit(store, { id, idx: [1] }, "qa")).code, 200, "старая версия приложения работает как раньше");
+});

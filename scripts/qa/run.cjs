@@ -141,6 +141,19 @@ async function main() {
       ok("без правок посылка отделяется", (await p.evaluate(() => SENT.filter(s => s[0] === "split").length)) === 1);
     });
 
+    // 3в. «Едет отдельно» с городом: один запрос, после сбоя повтор говорит серверу, какую именно вещь (16.12, п.50: раньше отделялась ещё одна, чужая)
+    await step("отделить с городом: сбой", async () => {
+      await fresh(); await p.evaluate(() => { const _m = window.meCall; let n = 0; window.meCall = async x => { const r = await _m(x); return x.op === "split" && ++n === 1 ? { error: "Немає звʼязку з сервером", code: "net" } : x.op === "split" ? { id: "l2" } : r; };
+        const l = { _id: "l1", _type: "lead", status: "work", createdAt: "2026-12-10", total: 1620, cust: "c1", dest: "ua", items: [{ brand: "Dior", title: "Bag", qty: 1, price: 120 }, { brand: "Prada", title: "Shoes", size: "38", qty: 1, price: 1200 }, { brand: "Gucci", title: "Belt", qty: 1, price: 300 }], delivery: { name: "Оля", city: "Київ" }, name: "Оля" }; soOrder(l, () => {}, [l]); });
+      await p.waitForTimeout(600); await p.evaluate(() => document.querySelector('[data-spl="1"]').click()); await p.waitForTimeout(200); await p.fill("#soSpC", "Париж");
+      await p.evaluate(() => document.querySelector("[data-sply]").click()); await p.waitForTimeout(300);
+      ok("отделить: сбой — кнопка снова работает", await p.evaluate(() => { const b = document.querySelector("[data-sply]"); return !!b && !b.disabled; }));
+      await p.evaluate(() => document.querySelector("[data-sply]").click()); await p.waitForTimeout(300);
+      const D = await p.evaluate(() => SENT.filter(s => s[0] === "split" || s[0] === "save"));
+      ok("отделить: город уходит вместе с вещью, отдельного сохранения нет", D.length === 2 && D.every(d => d[0] === "split" && d[1].origin === "Париж"), JSON.stringify(D));
+      ok("отделить: сервер знает, какая это вещь и сколько их", D.every(d => d[1].n === 3 && d[1].want && d[1].want[0].title === "Shoes" && d[1].want[0].size === "38"), JSON.stringify(D));
+    });
+
     // 5. Клиент-семья (beta): фильтр по человеку не ломает счётчик посылок (14.12: было «4 посылка»)
     await step("семья", async () => {
       await fresh(); if (!(await p.evaluate(() => typeof famLoad === "function"))) return;
