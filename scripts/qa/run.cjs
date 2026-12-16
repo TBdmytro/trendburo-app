@@ -31,6 +31,10 @@ async function main() {
     const vis = sel => p.evaluate(s => { const e = document.querySelector(s); if (!e) return "нет"; e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.width && r.height ? (top && (e === top || e.contains(top)) ? "ok" : "закрыта: " + (top ? top.className || top.tagName : "?")) : "нулевой размер"; }, sel);
     const txt = sel => p.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, " ").trim() : ""; }, sel);
     const fresh = async () => { await p.goto("file://" + path.join(ROOT, F)); await p.waitForTimeout(2500); await p.evaluate(() => { const a = [...document.querySelectorAll("a,button")].find(b => /Дивитися без входу/.test(b.textContent)); a && a.click(); }); await p.waitForTimeout(1000); await p.evaluate(() => { const s = document.getElementById("skel"); s && s.remove(); }); await p.evaluate(MOCK); await p.evaluate(() => { try { ME = Object.assign(ME || {}, { fin: true }); } catch (e) {} }); await p.evaluate(() => { try { localStorage.clear(); } catch (e) {} }); };
+    // Экраны команды — по-русски: украинские слова в тексте и подсказках полей (allow — имена и места, которые видит клиент)
+    const uaWords = (sel, allow = "") => p.evaluate(([s, al]) => { const e = [...document.querySelectorAll(s)].pop(); if (!e) return "нет экрана";
+      const t = [e.innerText, ...[...e.querySelectorAll("[placeholder],[aria-label]")].map(x => (x.placeholder || "") + " " + (x.getAttribute("aria-label") || ""))].join("\n");
+      return (t.match(/[а-яё'’ʼіїєґ]*[іїєґ][а-яё'’ʼіїєґ]*/gi) || []).filter(w => !al.split(" ").includes(w)).join(" "); }, [sel, allow]);
     const step = async (name, fn) => { try { await fn(); } catch (e) { ok(name, false, "сценарий упал: " + e.message.split("\n")[0]); } };
 
     // 1. Новый заказ: новый клиент → вещь вручную ×4 → доставка → итог → создать
@@ -160,6 +164,19 @@ async function main() {
         soFin([mk("a", [{ brand: "Alo", price: 120, cost: 80, qty: 4 }]), mk("b", [{ brand: "Nike", price: 200, cost: 150, qty: 10 }]), mk("c", [{ brand: "LV", price: 1200, cost: 1090 }], "g1"), mk("d", [{ brand: "Prada", price: 900, cost: 800 }], "g1")]); });
       await p.waitForTimeout(800); await shot("8-финансы");
       ok("финансы: 3 заказа · 16 вещей", /3 заказа · 16 вещей/.test(await txt(".fn-big")), await txt(".fn-big"));
+    });
+
+    // 4а. Скидки: финансы и вещь в заказе — по-русски (16.12, п.7; пока только где есть скидки — beta)
+    await step("скидки по-русски", async () => {
+      await fresh(); if (!(await p.evaluate(() => typeof snDiscHtml === "function"))) return;
+      await p.evaluate(() => { const d = new Date().toISOString(); soFin([{ _id: "m1", status: "paid", createdAt: d, paidAt: d, total: 3600, items: [{ brand: "Dior", price: 3600, cost: 2800, bq: 4000, cd: 10, od: 30 }], history: [{ status: "paid", at: d }] }]); });
+      await p.waitForTimeout(600); await shot("8в-скидки");
+      ok("финансы: «Продано со скидкой 1 из 1»", /Продано со скидкой\s*1 из 1/.test(await txt(".fn-body")), await txt(".fn-body"));
+      for (const t of await p.evaluate(() => [...new Set([...document.querySelectorAll("[data-fntab]")].map(x => x.dataset.fntab))])) {
+        await p.evaluate(t => document.querySelector(`[data-fntab="${t}"]`).click(), t); await p.waitForTimeout(200); const w = await uaWords(".fn-body"); ok(`финансы: «${t}» по-русски`, w === "", w); }
+      await p.evaluate(() => { const i = document.createElement("div"); i.className = "qa-dc"; document.body.append(i); });
+      const w = []; for (const i of [{ brand: "Dior" }, { brand: "Dior", dopen: 1 }, { brand: "Hermès", dopen: 1 }, { brand: "Dior", bq: 1000, cd: 10, od: 20, price: 900, cost: 800 }]) { await p.evaluate(i => { document.querySelector(".qa-dc").innerHTML = snDiscHtml(i, 0); }, i); w.push(await uaWords(".qa-dc")); }
+      ok("скидка у вещи: по-русски", w.join("") === "", w.join(" "));
     });
 
     // 4б. Финансы → Деньги (beta): долг после передоплаты — сумма и подпись верные (14.12: писало «остаток после передоплаты 1 000 €» = сумма передоплаты)
