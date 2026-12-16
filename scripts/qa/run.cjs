@@ -144,7 +144,7 @@ async function main() {
     // 5. Клиент-семья (beta): фильтр по человеку не ломает счётчик посылок (14.12: было «4 посылка»)
     await step("семья", async () => {
       await fresh(); if (!(await p.evaluate(() => typeof famLoad === "function"))) return;
-      await p.evaluate(() => { const _m = window.meCall; window.meCall = async x => x.op === "fam" ? { list: [{ id: "f1", name: "Сім'я Петренко", keys: ["c1", "c2"] }] } : _m(x);
+      await p.evaluate(() => { const _m = window.meCall; window.meCall = async x => x.op === "fam" ? { list: [{ id: "f1", name: "Семья Петренко", keys: ["c1", "c2"] }] } : _m(x);
         const mk = (id, cust, nm, n) => ({ _id: id, _type: "lead", status: "work", createdAt: "2026-12-1" + n, cust, dest: "ua", cname: nm, total: 100, items: [{ brand: "Alo", title: "Top", price: 100 }], delivery: { name: nm } });
         const A = [mk("a1", "c1", "Ольга Петренко", 1), mk("a2", "c1", "Ольга Петренко", 2), mk("a3", "c1", "Ольга Петренко", 3), mk("a4", "c1", "Ольга Петренко", 4), mk("a5", "c2", "Іван Петренко", 5)];
         soClient(A[0], A, () => {}); });
@@ -152,6 +152,11 @@ async function main() {
       ok("семья: 5 посылок", /5 посылок/.test(await txt(".cl-stats")), await txt(".cl-stats"));
       await p.evaluate(() => [...document.querySelectorAll("[data-fmw]")].find(b => /Іван/.test(b.textContent)).click()); await p.waitForTimeout(200);
       ok("семья: фильтр по человеку — счётчик не «5 посылка»", /5 посылок/.test(await txt(".cl-stats")), await txt(".cl-stats"));
+      { const w = await uaWords(".cl", "Іван І"); ok("семья: экран по-русски", w === "", w); }
+      await p.evaluate(() => { const A = ["c1", "c2", "c3"].map((c, i) => ({ _id: "z" + i, _type: "lead", status: "work", createdAt: "2026-12-1" + i, cust: c, dest: "ua", cname: "Мария " + i, total: 100, items: [{ brand: "Alo", title: "Top", price: 100 }], delivery: {} })); closeSheet(true); soClient(A[0], A, () => {}); document.querySelector("[data-fmadd]").click(); });
+      await p.waitForTimeout(700); await p.evaluate(() => document.querySelector("[data-fmk]").click()); await p.waitForTimeout(150); await shot("9б-семья-добавить");
+      { const w = await uaWords(".sheet"); ok("семья: выбор человека по-русски", w === "", w); }
+      ok("семья: «Объединить · 3 человека»", /Объединить · 3 человека/.test(await txt("[data-fmgo]")), await txt("[data-fmgo]"));
     });
 
     // 6. Подборка: «×» у вещи не стирает вписанные название и комментарий; в тексте клиенту — столько вещей, сколько он увидит (15.12)
