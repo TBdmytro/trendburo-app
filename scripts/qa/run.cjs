@@ -245,11 +245,13 @@ async function main() {
       await p.evaluate(() => { const L = ["Super-Star", "Ball Star", "Hi Star"].map((n, i) => ({ id: "product.qa" + i, bk: "qa-brand", brand: "QA Brand", title: n, g: "w", cat: "shoes", price: { ua: 500 + i, eu: 500 + i }, im: ["https://x/" + i + ".jpg"], checkedAt: new Date().toISOString(),
         sizes: ["38", "39", "40"].map(z => ({ size: z, status: i === 1 && z === "39" ? "ask" : "online" })) })); applyLive(L, false); openBrand("qa-brand"); });
       await p.waitForTimeout(600);
-      const c39 = await p.evaluate(() => (document.querySelector('#bszf [data-bsz="39"] .c') || {}).textContent);
-      ok("размер: у 39 — 2 вещи в наличии (третья только «уточнить»)", c39 === "2", c39);
+      const c39 = await p.evaluate(() => { const b = document.querySelector('#bszf [data-bsz="39"]'); return b ? b.textContent.trim() : ""; });
+      ok("размер: кнопка «39» без цифр-счётчиков", c39 === "39", c39);
       await p.evaluate(() => document.querySelector('#bszf [data-bsz="39"]').click()); await p.waitForTimeout(400);
       const cnt = await p.evaluate(() => document.querySelector("#bcount").textContent);
       ok("размер: выбран 39 → 2 товара и подпись «розмір 39 в наявності»", /^2 товари · розмір 39 в наявності/.test(cnt), cnt);
+      const tags = await p.evaluate(() => [...document.querySelectorAll("#bgrid .pc .szt")].map(t => t.textContent));
+      ok("размер: на каждой карточке окошко «39»", tags.length === 2 && tags.every(t => t === "39"), tags.join(","));
       await p.evaluate(() => popAll());
     });
     // 8. Вишлисты целиком: клиент, гость (100 / 200 / целиком), менеджер, статусы и кнопки
