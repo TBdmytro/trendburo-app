@@ -5575,19 +5575,24 @@ async function soNew(reload,fresh){let cl=[],step=0,link=false,hl=-1;
     return `<div class="fl">Уже отправляли — нажмите, данные подставятся</div><div class="sn-rcl">${L.map((r,i)=>`<button class="sn-rcp${cur&&rcK(r)===cur?" on":""}" data-rp="${i}"><b>${esc(r.name||r.phone||"Получатель")}<em>${r.self?"сам клиент":"другой человек"}</em></b><small>${esc((rcFlag[r.dest]?rcFlag[r.dest]+" ":"")+[r.city,r.dest==="ua"?(r.npType==="courier"?"курʼєр"+(r.address?" · "+r.address:""):r.npPoint&&(r.npType==="locker"?"поштомат ":"НП № ")+r.npPoint):r.address,r.phone].filter(Boolean).join(" · "))}${r.n>1?" · "+r.n+" "+plural(r.n,["раз","раза","раз"]):""}</small></button>`).join("")}</div>`};
   const useRc=r=>{S.dv={name:r.name||"",phone:r.phone||"",city:r.city||"",npType:r.npType||"branch",npPoint:r.npPoint||"",address:r.address||"",...Object.fromEntries(["country","postcode","carrier","carrierName"].filter(k=>r[k]).map(k=>[k,r[k]]))};if(r.dest)S.dest=r.dest;S.rc=r.self?"self":"other";S.noAddr=false};
   const fillSelf=()=>{const c=S.pick,r=rcL().find(x=>x.self);if(r){useRc(r);return}if(c&&c.dv)S.dv={...S.dv,...Object.fromEntries(Object.entries(c.dv).filter(([,v])=>v))};else if(!S.dv.name&&S.name)S.dv.name=S.name;if(!S.dv.phone&&S.phone)S.dv.phone=S.phone};
-  const go=n=>{keep();if(n>=2&&!S.items.length)n=1;if(n===2&&S.rc==="self"&&!S.dv.city&&!S.dv.name)fillSelf();step=n;draw();B.scrollTop=0;d.querySelector(".sh-b").scrollTop=0};
+  /* S.group — посылки уже начали создаваться и случился сбой: повтор идёт с той же group и номером посылки, готовые (S.sent) не создаются заново; менять вещи/клиента до конца нельзя */
+  const part=()=>toast((+S.sent?`Создано посылок: ${+S.sent} из ${S.items.length}. `:"Нет ответа от сервера. ")+"Нажмите «Создать заказ» ещё раз — дублей не будет");
+  const go=n=>{keep();if(S.group&&n<3){part();return}if(n>=2&&!S.items.length)n=1;if(n===2&&S.rc==="self"&&!S.dv.city&&!S.dv.name)fillSelf();step=n;draw();B.scrollTop=0;d.querySelector(".sh-b").scrollTop=0};
   const create=async btn=>{keep();const miss=S.items.findIndex(i=>i.sizes&&i.sizes.length>1&&!i.size);if(miss>=0){toast("Выберите размер: "+(S.items[miss].title||S.items[miss].brand));return}
     btn.disabled=true;try{let id=S.pick&&S.pick.id;
       if(!id){const k=S.kind,q=S.q;const r=await soCall("client",{insta:k==="ig"?clean("ig",q):"",username:k==="tg"?clean("tg",q):S.tgu,phone:k==="ph"?q:S.phone,name:k==="nm"?q.trim():S.name});id=r.id;S.pick={id,name:who()}}
       const base={customer:id,dest:S.dest,handover:!!S.hand,notify:S.notify!==false,delivery:S.hand?{city:S.dv.city,address:S.dv.address,npType:"courier"}:S.noAddr?null:{...S.dv,...(S.dest==="ua"?{}:{npType:"courier"})},noAddress:S.hand?false:S.noAddr,pay:S.pay,status:S.status,origin:S.origin,note:S.note,test:!!S.test,date:new Date().toISOString().slice(0,10)};
       const it=i=>({id:i.id,brand:i.brand,title:i.title,size:i.size,color:i.color,price:i.price,cost:i.cost,qty:+i.qty>1?+i.qty:1,photo:i.photo,url:i.url,note:i.note,...(i.bq?{bq:i.bq}:{}),...(+i.cd?{cd:+i.cd}:{}),...(+i.od?{od:+i.od}:{})});
-      let r;if(S.split&&S.items.length>1){let left=snNum(S.prepaid);base.group="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);for(const i of S.items){const pp=Math.min(left,snNum(i.price)*(+i.qty||1));left-=pp;r=await soCall("order",{...base,origin:i.origin||base.origin,items:[it(i)],prepaid:pp})}}
+      let r;if(S.split&&S.items.length>1){let left=snNum(S.prepaid);base.group=S.group=S.group||"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);save();
+        for(const [j,i] of S.items.entries()){const pp=Math.min(left,snNum(i.price)*(+i.qty||1));left-=pp;if(j<(+S.sent||0))continue;r=await soCall("order",{...base,part:j+1,origin:i.origin||base.origin,items:[it(i)],prepaid:pp});S.sent=j+1;save()}}
       else r=await soCall("order",{...base,items:S.items.map(it),prepaid:S.prepaid});
       drop();hap("medium");reload();
       d.querySelector(".sh-h h3").textContent="Заказ создан ✓";
-      B.innerHTML=`<div class="sn-done"><b>${esc(who())}</b><small>${S.split&&S.items.length>1?S.items.length+" отдельных заказа":"1 заказ"} · ${units()} ${plural(units(),["вещь","вещи","вещей"])} · ${eur(total())}</small><small>${esc(dlv())}</small></div>
+      B.innerHTML=`<div class="sn-done"><b>${esc(who())}</b><small>${S.split&&S.items.length>1?S.items.length+" "+plural(S.items.length,["отдельный заказ","отдельных заказа","отдельных заказов"]):"1 заказ"} · ${units()} ${plural(units(),["вещь","вещи","вещей"])} · ${eur(total())}</small><small>${esc(dlv())}</small></div>
         ${link?`<div class="fl">Ссылка для клиента — отправьте в Instagram или Telegram, по ней он увидит свой заказ с маршрутом</div><div class="msg" id="snL">${esc(r.link||"")}</div>`:""}`;
-      FT.innerHTML=`${link?`<button class="btn" data-cpl>Скопировать ссылку</button>`:""}<button class="btn soft" data-again>Ещё заказ этому клиенту</button><button class="btn soft" data-close2>Готово</button>`}catch(x){toast(x.message);btn.disabled=false}};
+      FT.innerHTML=`${link?`<button class="btn" data-cpl>Скопировать ссылку</button>`:""}<button class="btn soft" data-again>Ещё заказ этому клиенту</button><button class="btn soft" data-close2>Готово</button>`}catch(x){btn.disabled=false;
+      if(S.group&&!+S.sent&&!/звʼязку|Помилка 5/.test(x.message)){delete S.group;save()} // сервер отказал на первой же посылке — ничего не создано, можно исправлять
+      S.group?part():toast(x.message)}};
   d.addEventListener("click",e=>{const t=e.target;let x;
     if(x=t.closest("[data-go]")){if(!x.disabled)go(+x.dataset.go);return}
     if(x=t.closest("[data-kd]")){keep();S.forced=x.dataset.kd;dyn0();return}
@@ -5615,7 +5620,7 @@ async function soNew(reload,fresh){let cl=[],step=0,link=false,hl=-1;
     if(t.closest("[data-close2]")){closeSheet();return}
     if(t.closest("[data-drc]")){S={...blank(),...dr};step=dr.step||0;draw();return}
     if(t.closest("[data-drn]")){drop();draw();return}});
-  d.addEventListener("change",async e=>{if(await snFile(e,S.C,S.items,()=>{items1();save()}))return;if(e.target.id==="snNo"){keep();S.noAddr=e.target.checked;draw()}if(e.target.id==="snNf"){S.notify=e.target.checked;save()}if(e.target.id==="snTs"){S.test=e.target.checked;save()}if(e.target.id==="snSp"){keep();S.split=e.target.checked;save();draw()}});
+  d.addEventListener("change",async e=>{if(await snFile(e,S.C,S.items,()=>{items1();save()}))return;if(e.target.id==="snNo"){keep();S.noAddr=e.target.checked;draw()}if(e.target.id==="snNf"){S.notify=e.target.checked;save()}if(e.target.id==="snTs"){S.test=e.target.checked;save()}if(e.target.id==="snSp"){if(S.group){e.target.checked=true;part();return}keep();S.split=e.target.checked;save();draw()}});
   d.addEventListener("input",e=>{const ds=e.target.dataset||{};if(ds.ip!==undefined||ds.ic!==undefined){if(ds.ip!==undefined)S.items[+ds.ip].price=e.target.value;else S.items[+ds.ic].cost=e.target.value;save();const m=B.querySelector(".sn-money");if(m)m.outerHTML=money();snPf(B,S.items,+(ds.ip??ds.ic))}
     if(e.target.dataset&&e.target.dataset.io!==undefined){S.items[+e.target.dataset.io].origin=e.target.value;save()}
     if(e.target.id==="snPp"){S.prepaid=e.target.value;const r=B.querySelector(".sn-rest b");if(r)r.textContent=eur(Math.max(0,total()-snNum(S.prepaid)))}

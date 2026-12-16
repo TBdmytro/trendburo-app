@@ -95,3 +95,16 @@ test("доставка, которую доплатил клиент, — не �
   const r = await opLeads(st, "");
   assert.equal(r.body.leads[0].cname, "Влада", "имя клиента — с его карточки, не получатель");
 });
+
+test("отдельные посылки: повтор после сбоя не создаёт дубли и не пишет предоплату второй раз", async () => {
+  const { opManualOrder } = await import("../lib/staffops.js"), store = new MemoryStore();
+  await store.put({ _id: "customer.7", _type: "customer", tg: { id: 7, username: "anna", name: "Анна" } }); await store.put({ _id: "customer.8", _type: "customer", tg: { id: 8, name: "Ірина" } });
+  const mk = (part, customer = "customer.7") => opManualOrder(store, { customer, group: "gabc123", part, pay: "prepay", prepaid: 100, items: [{ brand: "Dior", title: "Вещь " + part, price: 500 }] }, "qa");
+  const a = await mk(1), b = await mk(2), again = await mk(2), c = await mk(3);
+  assert.equal(again.code, 200); assert.equal(again.body.again, true); assert.equal(again.body.lead._id, b.body.lead._id); assert.ok(!a.body.again && !c.body.again);
+  const L = await store.list("lead", { group: "gabc123" }); assert.equal(L.length, 3); assert.equal(L.reduce((s, l) => s + l.prepaid, 0), 300);
+  assert.ok(!(await mk(1, "customer.8")).body.again, "чужая посылка другому клиенту не отдаётся");
+  // без номера посылки — обычный новый заказ, как раньше
+  const x = await opManualOrder(store, { customer: "customer.7", items: [{ brand: "Dior", title: "Тот же", price: 1 }] }, "qa"), y = await opManualOrder(store, { customer: "customer.7", items: [{ brand: "Dior", title: "Тот же", price: 1 }] }, "qa");
+  assert.notEqual(x.body.lead._id, y.body.lead._id);
+});

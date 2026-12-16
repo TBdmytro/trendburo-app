@@ -72,6 +72,28 @@ async function main() {
       ok("адрес старого клиента подставился", (await p.evaluate(() => (document.querySelector("#dC") || {}).value)) === "Київ");
     });
 
+    // 2б. Отдельные посылки: сбой на 3-й из 5 → повтор создаёт только остальные, предоплата не задваивается (16.12, п.43, 44)
+    await step("отдельные посылки: сбой", async () => {
+      await fresh();
+      await p.evaluate(() => { const _m = window.meCall; window.DB = []; let n = 0; window.meCall = async x => { if (x.op !== "order") return _m(x); n++; if (n === 3) return { error: "Немає звʼязку з сервером", code: "net" };
+          DB.push(JSON.parse(JSON.stringify(x.d))); return { lead: {}, link: "https://t.me/x?startapp=o_" + DB.length }; }; soNew(() => {}, true); });
+      await p.waitForTimeout(500); await p.fill("#snQ", "ольга"); await p.waitForTimeout(300); await p.click(".sn-cc"); await p.waitForTimeout(200); await p.click("[data-nx]"); await p.waitForTimeout(300); await p.click("[data-md=man]");
+      for (let i = 1; i <= 5; i++) { await p.fill(".mB", "Dior"); await p.fill(".mT", "Item " + i); await p.fill(".mP", String(i * 100)); await p.click("[data-madd]"); await p.waitForTimeout(120); }
+      await p.evaluate(() => document.querySelector("[data-py=prepay]").click()); await p.waitForTimeout(200); await p.fill("#snPp", "400");
+      await p.evaluate(() => document.querySelector("[data-nx]").click()); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector("[data-nx]").click()); await p.waitForTimeout(300);
+      await p.evaluate(() => document.querySelector("#snSp").click()); await p.waitForTimeout(300);
+      await p.evaluate(() => document.querySelector("[data-mk]").click()); await p.waitForTimeout(500); await shot("6б-посылки-сбой");
+      ok("посылки: сбой — видно, сколько создано", /2 из 5/.test(await txt("#toast")), await txt("#toast"));
+      await p.evaluate(() => document.querySelector("[data-bk]").click()); await p.waitForTimeout(300);
+      ok("посылки: после сбоя вещи не поменять, пока не досоздано", await p.evaluate(() => !!document.querySelector("[data-mk]")));
+      await p.evaluate(() => document.querySelector("[data-mk]").click()); await p.waitForTimeout(600); await shot("6в-посылки-готово");
+      const D = await p.evaluate(() => DB.map(d => [d.items[0].title, d.prepaid, d.group, d.part]));
+      ok("посылки: повтор — 5 посылок, без дублей", D.length === 5 && new Set(D.map(d => d[0])).size === 5, JSON.stringify(D));
+      ok("посылки: предоплата записана один раз", D.reduce((a, d) => a + d[1], 0) === 400, JSON.stringify(D));
+      ok("посылки: одна группа, номера 1–5", new Set(D.map(d => d[2])).size === 1 && D.map(d => d[3]).join() === "1,2,3,4,5", JSON.stringify(D));
+      ok("посылки: «5 отдельных заказов»", /5 отдельных заказов/.test(await txt(".sn-done")), await txt(".sn-done"));
+    });
+
     // 3. Карточка заказа: +2 шт → сохранить
     await step("карточка заказа", async () => {
       await fresh();

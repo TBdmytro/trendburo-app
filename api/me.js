@@ -173,7 +173,7 @@ export default async function handler(req, res) {
       if (body.op === "order" && r.code === 200) { if (!BOT && process.env.TELEGRAM_BOT_TOKEN) { try { BOT = (await tg("getMe", {})).username || null; } catch {} }
         const v = r.body.lead?.view || ""; r.body.link = v ? (BOT ? `https://t.me/${BOT}?startapp=o_${v}` : `https://trendburo.com.ua/?order=${v}`) : "";
         // клиент уже в приложении — сразу сообщение в Telegram о новом заказе
-        if (d.notify !== false && r.body.lead?.tgId) { try { const { notifyNewOrder } = await import("./lead.js"); r.body.sent = await notifyNewOrder(r.body.lead, BOT ? `https://t.me/${BOT}?startapp` : ""); } catch {} } }
+        if (d.notify !== false && r.body.lead?.tgId && !r.body.again) { try { const { notifyNewOrder } = await import("./lead.js"); r.body.sent = await notifyNewOrder(r.body.lead, BOT ? `https://t.me/${BOT}?startapp` : ""); } catch {} } }
       return send(res, r.code, r.body);
     }
     if (body.a === "selDraft") { // черновик добірки сотрудника: хранится на сервере, пока сотрудник сам не очистит (не теряется при смене телефона / очистке Telegram)
