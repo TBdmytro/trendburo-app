@@ -154,6 +154,20 @@ async function main() {
       ok("отделить: сервер знает, какая это вещь и сколько их", D.every(d => d[1].n === 3 && d[1].want && d[1].want[0].title === "Shoes" && d[1].want[0].size === "38"), JSON.stringify(D));
     });
 
+    // 3г. Карточка: список клиентов не загрузился (16.12, п.51) — нет вечного «Загружаем…» и пустой формы, которая стёрла бы контакты
+    await step("клиент в карточке: сбой", async () => {
+      await fresh(); await p.evaluate(() => { const _m = window.meCall; window.NET = false; window.meCall = async x => { const r = await _m(x); return x.op === "clients" && !NET ? { error: "Немає звʼязку з сервером", code: "net" } : r; };
+        const l = { _id: "l1", _type: "lead", status: "work", createdAt: "2026-12-10", total: 120, cust: "c1", dest: "ua", items: [{ brand: "Dior", title: "Bag", qty: 1, price: 120 }], delivery: { name: "Оля", city: "Київ" }, name: "Оля" }; soOrder(l, () => {}, [l]); });
+      await p.waitForTimeout(600); await p.evaluate(() => document.querySelector("[data-mgo]").click()); await p.waitForTimeout(300);
+      ok("связать: после сбоя нет «Загружаем…»", !/Загружаем/.test(await txt(".so-mg")), await txt(".so-mg"));
+      await p.evaluate(() => document.querySelector("[data-cled]").click()); await p.waitForTimeout(300);
+      ok("изменить клиента: после сбоя пустая форма не открывается", !(await p.$(".ce-i")));
+      await p.evaluate(() => { NET = true; document.querySelector("[data-cled]").click(); }); await p.waitForTimeout(300);
+      await p.fill(".ce-n", "Ольга П."); await p.evaluate(() => document.querySelector("[data-cles]").click()); await p.waitForTimeout(300);
+      const D = await p.evaluate(() => (SENT.find(s => s[0] === "clientEdit") || [])[1]);
+      ok("изменить клиента: уходит только изменённое", D && D.name === "Ольга П." && D.insta === undefined && D.phone === undefined && D.username === undefined, JSON.stringify(D));
+    });
+
     // 5. Клиент-семья (beta): фильтр по человеку не ломает счётчик посылок (14.12: было «4 посылка»)
     await step("семья", async () => {
       await fresh(); if (!(await p.evaluate(() => typeof famLoad === "function"))) return;
