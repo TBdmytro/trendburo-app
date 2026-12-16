@@ -86,7 +86,7 @@ async function main() {
       ok("посылки: сбой — видно, сколько создано", /2 из 5/.test(await txt("#toast")), await txt("#toast"));
       await p.evaluate(() => document.querySelector("[data-bk]").click()); await p.waitForTimeout(300);
       ok("посылки: после сбоя вещи не поменять, пока не досоздано", await p.evaluate(() => !!document.querySelector("[data-mk]")));
-      await p.evaluate(() => document.querySelector("[data-mk]").click()); await p.waitForTimeout(600); await shot("6в-посылки-готово");
+      await p.waitForTimeout(2400); await p.evaluate(() => document.querySelector("[data-mk]").click()); await p.waitForTimeout(600); await shot("6в-посылки-готово");
       const D = await p.evaluate(() => DB.map(d => [d.items[0].title, d.prepaid, d.group, d.part]));
       ok("посылки: повтор — 5 посылок, без дублей", D.length === 5 && new Set(D.map(d => d[0])).size === 5, JSON.stringify(D));
       ok("посылки: предоплата записана один раз", D.reduce((a, d) => a + d[1], 0) === 400, JSON.stringify(D));
@@ -218,10 +218,16 @@ async function main() {
       await p.waitForTimeout(700); await shot("12б-пульт");
       const over = () => p.evaluate(() => { const r = [...document.querySelectorAll(".pu")].pop(); return [...r.querySelectorAll("*")].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.right > 391; }).map(e => e.className || e.tagName).slice(0, 4).join(); });
       ok("пульт: всё в ширину 390 px", (await over()) === "", await over());
-      //ALERT
+      ok("пульт: «5 заявок ждут»", /5 заявок ждут/.test(await txt(".pu-alert")), await txt(".pu-alert"));
+      const ua = () => p.evaluate(() => ([...document.querySelectorAll(".pu")].pop().innerText.match(/[^\s]*[іїєґІЇЄҐ][^\s]*/g) || []).filter(w => w !== "народження").join(" "));
+      ok("пульт: тексты по-русски", (await ua()) === "", await ua());
+      await p.evaluate(() => document.querySelector("[data-puadd]").click()); await p.waitForTimeout(500);
+      const uf = await p.evaluate(() => (document.querySelector(".pq").innerText.match(/[^\s]*[іїєґІЇЄҐ][^\s]*/g) || []).join(" ")); await shot("12г-новая-заявка");
+      ok("пульт: «Новая заявка» по-русски", uf === "", uf);
+      await p.evaluate(() => closeSheet()); await p.waitForTimeout(500);
       await p.evaluate(() => document.querySelector("[data-puwl]").click()); await p.waitForTimeout(700); await shot("12в-пульт-вишлисты");
       ok("пульт → вишлисты: всё в ширину 390 px", (await over()) === "", await over());
-      //LANG
+      ok("пульт → вишлисты: тексты по-русски", (await ua()) === "", await ua());
     });
     // 7в. Длинная подсказка целиком на экране — 390 и 360 px (16.12: была обрезана с двух сторон)
     await step("подсказка", async () => {

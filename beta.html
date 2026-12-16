@@ -5045,8 +5045,8 @@ const puImg=p=>String(p.shape||"").startsWith("img:")?p.shape.slice(4):"";
 function puMatchHTML(list){return list.length?`<div class="pq-m">${list.map(p=>`<button class="pq-mi press" data-pumi="${esc(p.id)}"><span class="im" style="background-image:url('${esc(puImg(p))}')"></span><b>${esc(p.name)}</b><span>${eur(p.price)}</span></button>`).join("")}</div>`:`<p class="pu-empty" style="padding:0">В каталоге похожего нет — проверить в бутике.</p>`}
 
 async function openPult(){
-  const s=push("Пульт",`<div class="pu"><div class="pu-hd"><h1>Пульт</h1><span class="pu-dt"></span></div><div class="pu-kpi"></div><div class="pu-alert" hidden></div><button class="wl-pu press" data-puwl><i class="wl-ic" style="background:#5fa98f;width:36px;height:36px"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></svg></i><span><b>Вішлісти</b><small>посилання на оплату й підтвердження грошей</small></span><em>›</em></button>
-    <section class="pu-sec" id="puReqs"><div class="pu-sh"><b>Заявки</b><button class="pu-add press" data-puadd>+ Заявка</button></div><div class="pu-list"><p class="pu-empty">Завантажуємо…</p></div></section>
+  const s=push("Пульт",`<div class="pu"><div class="pu-hd"><h1>Пульт</h1><span class="pu-dt"></span></div><div class="pu-kpi"></div><div class="pu-alert" hidden></div><button class="wl-pu press" data-puwl><i class="wl-ic" style="background:#5fa98f;width:36px;height:36px"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S10 8 12 8zm0 0c2-4 6-4 6-1.5S14 8 12 8z"/></svg></i><span><b>Вишлисты</b><small>ссылки на оплату и подтверждение денег</small></span><em>›</em></button>
+    <section class="pu-sec" id="puReqs"><div class="pu-sh"><b>Заявки</b><button class="pu-add press" data-puadd>+ Заявка</button></div><div class="pu-list"><p class="pu-empty">Загружаем…</p></div></section>
     <section class="pu-sec" id="puAppr" hidden><div class="pu-sh"><b>Одобрить</b><span>от агентов</span></div><div class="pu-appr"></div></section>
     <section class="pu-sec" id="puTasks" hidden><div class="pu-sh"><b>Поручения</b><span>вы → Claude и агенты</span></div><div class="pu-tasks"></div></section>
     <section class="pu-sec" id="puAg" hidden><div class="pu-sh"><b>Агенты</b><span class="pu-agat"></span></div><div class="pu-ag"></div></section><div style="height:110px"></div></div>`);
@@ -5055,7 +5055,7 @@ async function openPult(){
   const draw=()=>{const D=PU;if(!D)return;const q=x=>root.querySelector(x);
     q(".pu-dt").textContent=new Date().toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"})+" · "+puHM(new Date().toISOString());
     const c=D.counts||{};q(".pu-kpi").innerHTML=[["k1",c.reqs,"заявок","reqs"],["k2",c.orders,"заказов","orders"],["k3",c.approve,"одобрить","appr"],["k4",c.urgent,"срочно","urg"]].map(([k,n,l,go])=>`<button class="pu-k ${k} press" data-pugo="${go}"><b class="num">${n||0}</b><span>${l}</span></button>`).join("");
-    const al=q(".pu-alert");al.hidden=!c.urgent;if(c.urgent)al.innerHTML=`<i>!</i>${c.urgent} ${c.urgent===1?"заявка ждёт":"заявки ждут"} больше 2 часов — никто не взял`;
+    const al=q(".pu-alert");al.hidden=!c.urgent;if(c.urgent)al.innerHTML=`<i>!</i>${c.urgent} ${plural(c.urgent,["заявка ждёт","заявки ждут","заявок ждут"])} больше 2 часов — никто не взял`;
     const act=(D.reqs||[]).filter(r=>!["order","closed"].includes(r.stage)).sort((a,b)=>(puLate(b)-puLate(a))||String(b.createdAt).localeCompare(String(a.createdAt))),done=(D.reqs||[]).filter(r=>["order","closed"].includes(r.stage));
     q(".pu-list").innerHTML=(act.length?act.map(puRow).join(""):`<p class="pu-empty">Активных заявок нет. Нажмите «+ Заявка».</p>`)+(done.length?(showDone?done.map(puRow).join("")+`<button class="pu-more" data-pudone>Скрыть завершённые</button>`:`<button class="pu-more" data-pudone>Завершённые · ${done.length}</button>`):"");
     const ap=D.approvals||[];q("#puAppr").hidden=!ap.length;q(".pu-appr").innerHTML=ap.map(a=>`<a class="pu-ap" href="${esc(a.url||"#")}" target="_blank" rel="noopener"><span class="im"${a.img?` style="background-image:url('${esc(a.img)}')"`:""}></span><b>${esc(a.title||"")}</b><span>${esc(a.sub||"")}</span></a>`).join("");
@@ -5106,9 +5106,9 @@ function puNew(reload){
   const G=k=>S.guess[k]?`<em>✦ ${S.guess[k]}</em>`:"";
   function draw(){const w=S.want,ph=S.img||S.data;
     B.innerHTML=`<div class="pq-ph">
-      <button class="pq-t ps${ph?" has":""}${S.reading?" read":""}" data-pqpaste${ph?` style="background-image:url('${esc(ph)}')"`:""}>${ph?`<span class="x" data-pqx>✕</span>${S.reading?`<span class="ai">Читаю скрин…</span>`:w.brand||w.type?`<span class="ai">✦ ${esc([w.brand,PU_T[w.type]].filter(Boolean).join(" · "))}</span>`:""}`:`<span class="rg">${PU_I.paste}</span>Скрін<small>прочитаю сам</small>`}</button>
-      <label class="pq-t cm press"><span class="rg">${PU_I.cam}</span>Камера<small>фото речі</small><input type="file" accept="image/*" capture="environment" hidden data-pqf></label>
-      <label class="pq-t gl press"><span class="rg">${PU_I.gal}</span>Галерея<small>з телефону</small><input type="file" accept="image/*" hidden data-pqf></label></div>
+      <button class="pq-t ps${ph?" has":""}${S.reading?" read":""}" data-pqpaste${ph?` style="background-image:url('${esc(ph)}')"`:""}>${ph?`<span class="x" data-pqx>✕</span>${S.reading?`<span class="ai">Читаю скрин…</span>`:w.brand||w.type?`<span class="ai">✦ ${esc([w.brand,PU_T[w.type]].filter(Boolean).join(" · "))}</span>`:""}`:`<span class="rg">${PU_I.paste}</span>Скрин<small>прочитаю сам</small>`}</button>
+      <label class="pq-t cm press"><span class="rg">${PU_I.cam}</span>Камера<small>фото вещи</small><input type="file" accept="image/*" capture="environment" hidden data-pqf></label>
+      <label class="pq-t gl press"><span class="rg">${PU_I.gal}</span>Галерея<small>с телефона</small><input type="file" accept="image/*" hidden data-pqf></label></div>
       <div class="pq-l"><span>Клиент</span>${G("nick")}</div>
       ${S.cust||S.noClient||(S.who.nick&&!S.q)?`<div class="pq-ch"><button class="pq-c on" data-pqcl="">${esc(S.noClient?"без клиента":S.cust?S.who.label||"клиент":"@"+S.who.nick+" · новый")} ✕</button></div>`
         :`<input class="pq-in" data-pqq placeholder="ник, имя или телефон" value="${esc(S.q)}" autocomplete="off"><div class="pq-ch" data-pqcands>${cands()}</div>`}
@@ -6683,19 +6683,19 @@ async function wlStatus(tok){let d=null;try{d=await fetch("/api/me?wlg="+tok,{ca
   const cl=root.querySelector("[data-wlclaim]");if(cl)cl.onclick=async()=>{cl.disabled=true;await fetch("/api/me",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({a:"wlClaim",token:tok})}).catch(()=>{});wlStatus(tok)}}
 
 /* Пульт: вишлисты — нужна ссылка / ждём оплату / проверить деньги */
-async function openWlPult(){const s=push("Вішлісти",`<div class="pu"><div class="wl-kpi"></div><div class="wl-q"><p class="pu-empty">Завантажуємо…</p></div><div style="height:110px"></div></div>`);
+async function openWlPult(){const s=push("Вишлисты",`<div class="pu"><div class="wl-kpi"></div><div class="wl-q"><p class="pu-empty">Загружаем…</p></div><div style="height:110px"></div></div>`);
   const root=s&&s.querySelector?s:document;let tab="new";
-  const load=async()=>{const j=await meCall({a:"st",op:"wlQueue"});if(!j||!j.gifts){root.querySelector(".wl-q").innerHTML=`<p class="pu-empty">${esc(j&&j.error||"Не вдалося")}</p>`;return}
+  const load=async()=>{const j=await meCall({a:"st",op:"wlQueue"});if(!j||!j.gifts){root.querySelector(".wl-q").innerHTML=`<p class="pu-empty">${esc(j&&j.error||"Не удалось")}</p>`;return}
     const c=j.counts||{};root.querySelector(".wl-kpi").innerHTML=[["new","#f7eedf","#8a4f0e","link","#d39a4a",c.link,"нужна ссылка"],["link","#eaeef6","#3b4f7a","clock","#6f8fb3",c.wait,"ждём оплату"],["claimed","#e5efe8","#2f7a4a","check","#2f7a4a",c.check,"проверить деньги"]].map(([k,bg,fg,ic,icb,n,l])=>`<button class="wl-k${tab===k?" on":""}" data-wlk="${k}" style="background:${bg};color:${fg}">${wlIc(ic,icb,30)}<b class="num">${n||0}</b><span>${l}</span></button>`).join("");
     const G=j.gifts.filter(g=>g.st===tab);
     root.querySelector(".wl-q").innerHTML=G.length?G.map(g=>`<div class="wl-qi"><b>${g.owner?"Доплата клиента":"+"+eur(g.amount)+" · "+esc(g.anon?"инкогнито ("+g.name+")":g.name)} → ${esc(g.client||"")}</b><small>${esc(g.item)} · ${esc(g.wlTitle)} · ${esc(g.contact||"")} · ${fmtD(g.at)}</small>${g.msg?`<small>«${esc(g.msg)}»</small>`:""}
       ${g.st==="new"||g.st==="link"?`<div class="wl-lk"><input placeholder="Ссылка на оплату ${g.amount} € из банка" value="${esc(g.link||"")}" data-wlin="${g.id}"><button data-wlsend="${g.id}">${g.link?"Обновить":"Сохранить"}</button></div>`:""}
       <div class="wl-acts">${g.link?`<button data-wlcp="${esc(g.link)}" data-wlct="${esc(g.contact||"")}">Скопировать для ${esc(g.contact||"гостя")}</button>`:""}<button class="ok" data-wlpaid="${g.id}">Деньги пришли · ${eur(g.amount)}</button><button class="del" data-wlcancel="${g.id}">Отменить</button></div></div>`).join(""):`<p class="pu-empty">Здесь пусто</p>`;
     root.querySelectorAll("[data-wlk]").forEach(b=>b.onclick=()=>{tab=b.dataset.wlk;load()});
-    root.querySelectorAll("[data-wlsend]").forEach(b=>b.onclick=async()=>{const v=root.querySelector(`[data-wlin="${b.dataset.wlsend}"]`).value.trim();const r=await meCall({a:"st",op:"wlGiftSet",d:{id:b.dataset.wlsend,link:v}});if(r&&r.gift){toast("Ссылка сохранена — гость увидит её на своей странице");load()}else toast(r&&r.error||"Не вдалося")});
+    root.querySelectorAll("[data-wlsend]").forEach(b=>b.onclick=async()=>{const v=root.querySelector(`[data-wlin="${b.dataset.wlsend}"]`).value.trim();const r=await meCall({a:"st",op:"wlGiftSet",d:{id:b.dataset.wlsend,link:v}});if(r&&r.gift){toast("Ссылка сохранена — гость увидит её на своей странице");load()}else toast(r&&r.error||"Не удалось")});
     root.querySelectorAll("[data-wlcp]").forEach(b=>b.onclick=async()=>{const t=`Посилання на оплату подарунка: ${b.dataset.wlcp}`;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}toast(ok?"Скопировано — отправьте "+(b.dataset.wlct||"гостю"):t)});
-    root.querySelectorAll("[data-wlpaid]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await meCall({a:"st",op:"wlGiftSet",d:{id:b.dataset.wlpaid,st:"paid"}});if(r&&r.gift){toast("Зачислено на вещь");load()}else{b.disabled=false;toast(r&&r.error||"Не вдалося")}});
-    root.querySelectorAll("[data-wlcancel]").forEach(b=>b.onclick=async()=>{const r=await meCall({a:"st",op:"wlGiftSet",d:{id:b.dataset.wlcancel,st:"cancel"}});if(r&&r.gift)load();else toast(r&&r.error||"Не вдалося")})};
+    root.querySelectorAll("[data-wlpaid]").forEach(b=>b.onclick=async()=>{b.disabled=true;const r=await meCall({a:"st",op:"wlGiftSet",d:{id:b.dataset.wlpaid,st:"paid"}});if(r&&r.gift){toast("Зачислено на вещь");load()}else{b.disabled=false;toast(r&&r.error||"Не удалось")}});
+    root.querySelectorAll("[data-wlcancel]").forEach(b=>b.onclick=async()=>{const r=await meCall({a:"st",op:"wlGiftSet",d:{id:b.dataset.wlcancel,st:"cancel"}});if(r&&r.gift)load();else toast(r&&r.error||"Не удалось")})};
   load()}
 
 setTimeout(()=>{linkTry(finOpenFromLink);linkTry(selOpenFromLink);linkTry(wlOpenFromLink);linkTry(orderOpenFromLink);linkTry(clientOpenFromLink);linkTry(blockOpenFromLink);selBar()},1500);
