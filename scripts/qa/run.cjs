@@ -208,6 +208,21 @@ async function main() {
       const g = await p.evaluate(() => SENT.filter(s => s[0] === "reqSave").map(s => s[1].stage).join(">"));
       ok("пульт: этап не идёт назад", g === "offered>order", g);
     });
+    // 7б-2. Пульт и «Вишлисты» в ширину экрана: длинное название заявки не растягивает экран (16.12, п.37, 33)
+    await step("пульт: ширина", async () => {
+      await fresh();
+      await p.evaluate(() => { ME = { staff: true }; const _m = window.meCall, h = n => new Date(Date.now() - n * 36e5).toISOString();
+        window.meCall = async x => x.op === "pult" ? { reqs: [1, 2, 3, 4, 5].map(i => ({ _id: "req." + i, code: "A" + i, stage: "new", createdAt: h(3), want: { brand: "Van Cleef & Arpels", model: "Vintage Alhambra bracelet, 5 motifs, 18K yellow gold, malachite", size: "17", budget: 5000 }, who: { nick: "olga.p" } })), counts: { reqs: 5, orders: 12, approve: 0, urgent: 5 } }
+          : x.op === "wlQueue" ? { counts: { link: 1, wait: 0, check: 0 }, gifts: [{ id: "g1", st: "new", amount: 200, name: "Оля", client: "Анна", item: "Van Cleef & Arpels Vintage Alhambra bracelet", wlTitle: "День народження", contact: "@olya", at: h(1) }] } : _m(x);
+        openPult(); });
+      await p.waitForTimeout(700); await shot("12б-пульт");
+      const over = () => p.evaluate(() => { const r = [...document.querySelectorAll(".pu")].pop(); return [...r.querySelectorAll("*")].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.right > 391; }).map(e => e.className || e.tagName).slice(0, 4).join(); });
+      ok("пульт: всё в ширину 390 px", (await over()) === "", await over());
+      //ALERT
+      await p.evaluate(() => document.querySelector("[data-puwl]").click()); await p.waitForTimeout(700); await shot("12в-пульт-вишлисты");
+      ok("пульт → вишлисты: всё в ширину 390 px", (await over()) === "", await over());
+      //LANG
+    });
     // 7в. Длинная подсказка целиком на экране — 390 и 360 px (16.12: была обрезана с двух сторон)
     await step("подсказка", async () => {
       await fresh();
