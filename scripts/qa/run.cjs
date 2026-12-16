@@ -186,6 +186,16 @@ async function main() {
       const g = await p.evaluate(() => SENT.filter(s => s[0] === "reqSave").map(s => s[1].stage).join(">"));
       ok("пульт: этап не идёт назад", g === "offered>order", g);
     });
+    // 7в. Длинная подсказка целиком на экране — 390 и 360 px (16.12: была обрезана с двух сторон)
+    await step("подсказка", async () => {
+      await fresh();
+      for (const w of [390, 360]) { await p.setViewportSize({ width: w, height: 844 });
+        for (const t of ["Напишіть імʼя або Instagram — щоб менеджер знав, кому відповісти", "Один екземпляр — менеджер закріпить його за вами"]) {
+          await p.evaluate(t => toast(t), t); await p.waitForTimeout(450);
+          const r = await p.evaluate(() => { const e = document.getElementById("toast"), b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.right), e.scrollWidth <= e.clientWidth]; });
+          ok(`подсказка целиком на экране ${w} px: «${t.slice(0, 16)}…»`, r[0] >= 8 && r[1] <= w - 8 && r[2], r.join()); } }
+      await shot("13-подсказка"); await p.setViewportSize({ width: 390, height: 844 });
+    });
     // 8. Вишлисты целиком: клиент, гость (100 / 200 / целиком), менеджер, статусы и кнопки
     await step("вишлисты", async () => { await require("./wl.cjs")(b, F, ok, out); });
 
