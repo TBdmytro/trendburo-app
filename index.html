@@ -6526,8 +6526,8 @@ async function wlAddSheet(pid,{size,color}={}){if(!authBody())return authGate(tr
     <button class="btn block" data-wladd2>Додати</button><p class="ace" style="text-align:center">Ціна фіксується на сьогодні</p></div>`);
   sh.querySelectorAll("[data-wsz]").forEach(b=>b.onclick=()=>{size=b.dataset.wsz;sh.querySelectorAll("[data-wsz]").forEach(x=>x.classList.toggle("on",x===b))});
   sh.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{prio=b.dataset.pr;sh.querySelectorAll("[data-pr]").forEach(x=>x.classList.toggle("on",x===b))});
-  sh.querySelector("[data-wladd2]").onclick=async e=>{e.currentTarget.disabled=true;const r=await meCall({a:"wl",op:"item",d:{code:sh.querySelector("#wlL").value,pid,size:size&&size!=="?"?size:"",color:color||"",note:sh.querySelector("#wlN").value,prio}});
-    if(!r||!r.list){e.currentTarget.disabled=false;return toast(r&&r.error||"Не вдалося")}closeSheet();await wlLoad();toast("Додано у вішліст «"+r.list.title+"»")}}
+  sh.querySelector("[data-wladd2]").onclick=async e=>{const bt=e.currentTarget;bt.disabled=true;const r=await meCall({a:"wl",op:"item",d:{code:sh.querySelector("#wlL").value,pid,size:size&&size!=="?"?size:"",color:color||"",note:sh.querySelector("#wlN").value,prio}});
+    if(!r||!r.list){bt.disabled=false;return toast(r&&r.error||"Не вдалося")}closeSheet();await wlLoad();toast("Додано у вішліст «"+r.list.title+"»")}}
 
 /* друг открыл ссылку: t.me/<бот>?startapp=wl_… или ?wl=…; статус подарка: ?wlg=… */
 async function wlOpenFromLink(){let code="",tok="";try{const sp=(TGW&&TGW.initDataUnsafe&&TGW.initDataUnsafe.start_param)||new URLSearchParams(location.search).get("tgWebAppStartParam")||"";if(/^wl_[a-z2-9]{8}$/.test(sp))code=sp.slice(3);if(/^wg_[a-z2-9]{16}$/.test(sp))tok=sp.slice(3)}catch(e){}

@@ -70,6 +70,10 @@ module.exports = async function wishlists(b, F, ok, out) {
       await p.fill("#wlN", pid === "product.a" ? "мрію про коричневу" : ""); await p.click("[data-wladd2]"); await p.waitForTimeout(600);
     }
     ok("вишлист: «Додано у вішліст» после добавления", /Додано у вішліст/.test(await lastToast(p)), await lastToast(p));
+    // товар снят с витрины: сервер отказал — подсказка видна целиком, кнопка снова работает (16.12: оставалась выключенной + ошибка страницы)
+    await p.evaluate(() => wlAddSheet("product.gone")); await p.waitForTimeout(400); await p.click("[data-wladd2]"); await p.waitForTimeout(600);
+    ok("вишлист: отказ сервера — кнопка «Додати» снова активна и есть подсказка", /недоступний/.test(await lastToast(p)) && !(await p.evaluate(() => document.querySelector("[data-wladd2]").disabled)), await lastToast(p));
+    await p.evaluate(() => closeSheet(true)); await p.waitForTimeout(400);
     let w = (await S.W.wlMine(S.st, "customer.1")).body.lists[0];
     ok("вишлист: 3 вещи, цены зафиксированы", w.items.length === 3 && w.items.map(i => i.price).join() === "1000,590,300", w.items.map(i => i.price).join());
     ok("вишлист: «Було б чудово» сохранилось", w.items[1].prio === "nice");
