@@ -239,6 +239,19 @@ async function main() {
           ok(`подсказка целиком на экране ${w} px: «${t.slice(0, 16)}…»`, r[0] >= 8 && r[1] <= w - 8 && r[2], r.join()); } }
       await shot("13-подсказка"); await p.setViewportSize({ width: 390, height: 844 });
     });
+    // 7б. Фильтр по размеру в наличии на странице бренда (16.12; пока только где он есть — beta)
+    await step("размер в наличии", async () => {
+      await fresh(); if (!(await p.evaluate(() => typeof szCounts === "function"))) return;
+      await p.evaluate(() => { const L = ["Super-Star", "Ball Star", "Hi Star"].map((n, i) => ({ id: "product.qa" + i, bk: "qa-brand", brand: "QA Brand", title: n, g: "w", cat: "shoes", price: { ua: 500 + i, eu: 500 + i }, im: ["https://x/" + i + ".jpg"],
+        sizes: ["38", "39", "40"].map(z => ({ size: z, status: i === 1 && z === "39" ? "ask" : "online" })) })); applyLive(L, false); openBrand("qa-brand"); });
+      await p.waitForTimeout(600);
+      const c39 = await p.evaluate(() => (document.querySelector('#bszf [data-bsz="39"] .c') || {}).textContent);
+      ok("размер: у 39 — 2 вещи в наличии (третья только «уточнить»)", c39 === "2", c39);
+      await p.evaluate(() => document.querySelector('#bszf [data-bsz="39"]').click()); await p.waitForTimeout(400);
+      const cnt = await p.evaluate(() => document.querySelector("#bcount").textContent);
+      ok("размер: выбран 39 → 2 товара и подпись «розмір 39 в наявності»", /^2 товари · розмір 39 в наявності/.test(cnt), cnt);
+      await p.evaluate(() => popAll());
+    });
     // 8. Вишлисты целиком: клиент, гость (100 / 200 / целиком), менеджер, статусы и кнопки
     await step("вишлисты", async () => { await require("./wl.cjs")(b, F, ok, out); });
 
