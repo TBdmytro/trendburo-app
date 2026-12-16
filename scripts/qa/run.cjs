@@ -55,6 +55,7 @@ async function main() {
       ok("«Оплачено / Передоплата / Позже» видны до итога", (await vis("[data-py=paid]")) === "ok", await vis("[data-py=paid]"));
       await p.click("[data-nx]"); await p.waitForTimeout(300);
       await p.fill("#dN", "Нова Клієнтка"); await p.fill("#dP", "0671234567"); await p.fill("#dC", "Львів"); await p.fill("#dB", "5"); await shot("3-доставка");
+      { const w = await uaWords(".sn"); ok("новый заказ: доставка по-русски", w === "", w); }
       await p.click("[data-nx]"); await p.waitForTimeout(300); await shot("4-итог");
       ok("итог: 4 вещи", /4 вещи/.test(await txt(".sn-top")), await txt(".sn-top"));
       ok("кнопка «Создать заказ» видна", (await vis("[data-mk]")) === "ok", await vis("[data-mk]"));
@@ -103,12 +104,27 @@ async function main() {
       await fresh();
       await p.evaluate(() => { const l = { _id: "l1", _type: "lead", status: "work", createdAt: "2026-12-10", total: 120, cust: "c1", dest: "ua", items: [{ brand: "Alo Yoga", title: "Legging", qty: 1, price: 120, cost: 80 }], delivery: { name: "Оля", phone: "+380671112233", city: "Київ", npType: "branch", npPoint: "3" }, name: "Оля" }; soOrder(l, () => {}, [l]); });
       await p.waitForTimeout(700); await shot("7-карточка");
+      ok("карточка: дата «10 декабря»", /10 декабря/.test(await txt(".so-oh")), await txt(".so-oh"));
+      for (const k of ["branch", "locker", "courier"]) { await p.evaluate(k => document.querySelector(`[data-dty="${k}"]`).click(), k); await p.waitForTimeout(80);
+        const w = await uaWords(".so-f", "Франція Італія"); ok(`карточка: по-русски (${k})`, w === "", w); }
+      await p.evaluate(() => document.querySelector('[data-dty="branch"]').click());
       await p.click('[data-qp="0"]'); await p.click('[data-qp="0"]'); await p.waitForTimeout(200);
       ok("карточка: «+» работает", /3 шт/.test(await txt(".sn-q b")));
       ok("кнопка «Сохранить» видна", (await vis("[data-sosave]")) === "ok", await vis("[data-sosave]"));
       await p.evaluate(() => document.querySelector("[data-sosave]").click()); await p.waitForTimeout(500);
       const S = await p.evaluate(() => SENT.filter(s => s[0] === "save").map(s => s[1].items));
       ok("сохранилось qty=3", S[0] && S[0][0].qty === 3, JSON.stringify(S).slice(0, 200));
+    });
+
+    // 3а. Посылки одного заказа: «2 вещи», «5 вещей», «21 вещь» (16.12, п.47)
+    await step("посылки: склонение", async () => {
+      await fresh();
+      await p.evaluate(() => { const mk = (id, n) => ({ _id: id, _type: "lead", number: "TB-" + id, status: "work", createdAt: "2026-12-10", total: 100, cust: "c1", dest: "ua", group: "g", items: Array.from({ length: n }, (_, i) => ({ brand: "Alo", title: "Top " + i, qty: 1, price: 100 })), delivery: {} });
+        const A = [mk("1", 21), mk("2", 2), mk("3", 5), mk("4", 21)]; soOrder(A[0], () => {}, A); });
+      await p.waitForTimeout(600);
+      const s = await txt(".so-split"); ok("посылки: 2 вещи / 5 вещей / 21 вещь", /· 2 вещи(?!\S)/.test(s) && /· 5 вещей/.test(s) && /· 21 вещь/.test(s), s);
+      await p.evaluate(() => document.querySelector("[data-sosave]").click()); await p.waitForTimeout(400);
+      ok("карточка: «в заказе 21 вещь»", /в заказе 21 вещь$/.test(await txt("#toast")), await txt("#toast"));
     });
 
     // 3б. Карточка: несохранённое количество не теряется при «Едет отдельно» (14.12); без правок — отделяется
