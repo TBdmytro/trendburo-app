@@ -65,3 +65,15 @@ test("вишлист: двое жмут «целиком» одновремен�
   assert.equal((await W.wlGift(st, { code, k, full: true, name: "C", contact: "@c" })).code, 409);
   assert.equal((await W.wlGift(st, { code, k, amount: 100, name: "D", contact: "@d" })).code, 409, "свободной суммы нет");
 });
+
+test("вишлист: вещь с неоплаченной заявкой гостя не убрать; менеджер отменил заявку — можно", async () => {
+  const { st, code } = await setup();
+  const k = (await W.wlItem(st, "customer.1", { code, pid: "product.a" })).body.list.items[0].k;
+  const g = await W.wlGift(st, { code, k, amount: 200, name: "A", contact: "@a" }); assert.equal(g.code, 200);
+  const [rec] = await st.list("wlg", { token: g.body.token }, { limit: 1 });
+  assert.equal((await W.wlItem(st, "customer.1", { code, del: k })).code, 400, "заявка");
+  await W.wlGiftSet(st, { id: rec._id, link: "https://pay.example/1" }, "QA");
+  assert.equal((await W.wlItem(st, "customer.1", { code, del: k })).code, 400, "ссылка на оплату выдана");
+  await W.wlGiftSet(st, { id: rec._id, st: "cancel" }, "QA");
+  assert.equal((await W.wlItem(st, "customer.1", { code, del: k })).code, 200);
+});

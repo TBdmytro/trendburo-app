@@ -112,6 +112,11 @@ module.exports = async function wishlists(b, F, ok, out) {
     ok("сервер: 3 заявки 100 / 200 / 590, инкогніто отмечено", G.map(x => x.amount).sort((a, b) => a - b).join() === "100,200,590" && G.find(x => x.amount === 200).anon === true, G.map(x => x.amount + (x.anon ? "a" : "")).join());
     ok("менеджеру ушли 3 уведомления", S.notes.filter(n => /🎁/.test(n)).length === 3, S.notes.length);
 
+    // гость подал заявку, денег ещё нет: «Прибрати» не убирает вещь (16.12: вещь пропадала, а гость платил)
+    await p.evaluate(async c => { popAll(); await wlLoad(); wlOpen(c); }, code); await p.waitForTimeout(700);
+    await p.click(`#wlOne [data-wldel="${ka}"]`); await p.waitForTimeout(700);
+    ok("клиент: вещь с заявкой гостя не убирается, есть подсказка", (await S.st.get("wl." + code)).items.length === 2 && /уже дарували/.test(await lastToast(p)), await lastToast(p));
+
     // ---- менеджер: ссылка → оплачено ----
     for (const x of G) { await S.W.wlGiftSet(S.st, { id: x._id, link: "https://pay.example/" + x.token }, "QA"); await S.W.wlGiftSet(S.st, { id: x._id, st: "paid" }, "QA"); }
     await p.evaluate(async c => { popAll(); await wlLoad(); wlOpen(c); }, code); await p.waitForTimeout(900); await shot(p, "wl-5-после-оплат");
