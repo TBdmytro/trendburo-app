@@ -31,3 +31,21 @@ test("пульт: разбор скрина — ответ сервиса пре
   assert.equal(bad.code, 200); assert.equal(bad.body.guess, null);
   assert.equal((await opReqParse({ data: "aGVsbG8=" }, { key: "k" })).code, 400, "не картинка");
 });
+
+test("напоминания: выходные → понедельник 10:00 по Германии; наступившее уходит команде один раз; сводка раз в день (17.12)", async () => {
+  const { autoRemind, berlinAt, tzParts, runReminders } = await import("../lib/pult.js");
+  const sat = Date.parse("2026-12-19T14:00:00Z"), a = autoRemind(sat); // суббота
+  assert.equal(a.at, new Date(berlinAt(2026, 12, 21, 10, 0)).toISOString()); assert.equal(tzParts(Date.parse(a.at)).h, 10); assert.equal(tzParts(Date.parse(a.at)).wd, 0);
+  assert.equal(autoRemind(Date.parse("2026-12-16T12:00:00Z")), null, "среда днём — без напоминания");
+  const fri = autoRemind(Date.parse("2026-12-18T20:30:00Z")); assert.equal(tzParts(Date.parse(fri.at)).wd, 0, "пятница вечером → понедельник");
+  assert.equal(new Date(berlinAt(2026, 7, 6, 10, 0)).toISOString(), "2026-07-06T08:00:00.000Z", "летом 10:00 = 08:00 UTC");
+  const st = new MemoryStore(), msgs = [], toAdmins = async (s, b) => { msgs.push(b.text); return 1; };
+  const r = (await opReqNew(st, { who: { nick: "olga" }, want: { brand: "Loro Piana", type: "shoes", size: "39" }, remindAt: "2026-12-21T09:00:00Z", remindNote: "проверить лоферы" }, "Д")).body.req;
+  assert.equal(r.remindAt, "2026-12-21T09:00:00.000Z");
+  assert.equal((await runReminders(st, { toAdmins, now: Date.parse("2026-12-21T08:00:00Z") })).sent, 0, "рано — не шлём");
+  const x = await runReminders(st, { toAdmins, now: Date.parse("2026-12-21T09:05:00Z"), appLink: "https://t.me/b?startapp=" });
+  assert.equal(x.sent, 1); assert.match(msgs[0], /Loro Piana/); assert.match(msgs[0], /startapp=rq_/); assert.ok(x.digest, "понедельник 10:05 — утренняя сводка");
+  const y = await runReminders(st, { toAdmins, now: Date.parse("2026-12-21T09:15:00Z") }); assert.equal(y.sent, 0); assert.ok(!y.digest, "второй раз за день не шлём");
+  const s2 = await opReqSave(st, { id: r._id, remindAt: "2026-12-28T09:00:00Z" }, "Д"); assert.equal(s2.body.req.remindSent, null, "новое время — снова отправится");
+  assert.equal((await opReqSave(st, { id: r._id, remindAt: "вчера" }, "Д")).code, 400);
+});

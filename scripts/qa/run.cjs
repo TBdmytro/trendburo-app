@@ -452,6 +452,30 @@ async function main() {
       ok("вручную: «Dior · Одежда», размер M, цена и закупка", r.nm === "Dior · Одежда" && r.icon === "clothes" && r.size === "M" && r.price === "1450" && r.cost === "1300", JSON.stringify(r));
       ok("спорт пачкой: по строке на модель с размерами и штуками", JSON.stringify(r.pack) === JSON.stringify(["Leggings|S×2 · M|3|128", "Top|S×2|2|78"]), JSON.stringify(r.pack));
     });
+    // 9б. Категории полоской и размерные сетки; напоминание по заявке (17.12)
+    await step("сетки и напоминания", async () => {
+      await fresh(); if (!(await p.evaluate(() => typeof szStripHTML === "function"))) return;
+      const r = await p.evaluate(() => { const box = document.createElement("div"); box.style.width = "358px"; document.body.append(box);
+        box.innerHTML = catStripHTML("shoes", "mc"); const st = box.querySelector(".cstrip"), n = st.children.length, scroll = st.scrollWidth > st.clientWidth + 20, first4 = [...st.children].slice(0, 4).map(b => b.textContent.trim());
+        const g = (c, b, z, t) => { const G = SZ_GRID[c][szDefG(c, b, z, t)]; return G[0]; };
+        const out = { n, scroll, first4, prada: g("clothes", "Prada"), dior: g("clothes", "Dior"), jeans: g("clothes", "Acne", "", "Straight jeans"), shoe: g("shoes", "Dior"), bagLV: SZ_GRID.bag.some(([, l]) => l.includes("MM")), ring: SZ_GRID.jewelry[0][1].includes("52"), watch: SZ_GRID.watch[0][1].includes("40") };
+        box.remove(); return out; });
+      ok("категории: 13 штук, полоска листается, впереди Обувь·Сумки·Одежда·Аксессуары", r.n === 13 && r.scroll && r.first4.join() === "Обувь,Сумки,Одежда,Аксессуары", JSON.stringify(r));
+      ok("сетки: Prada → IT, Dior → FR, джинсы → Джинсы, обувь EU, сумки MM, кольцо 52, часы 40 мм", r.prada === "IT" && r.dior === "FR" && r.jeans === "Джинсы" && r.shoe === "EU" && r.bagLV && r.ring && r.watch, JSON.stringify(r));
+      await p.evaluate(() => { ME = { staff: true }; window.SAVED = []; window.meCall = async x => { if (x.op === "reqSave") { SAVED.push(x.d); return { req: { remindAt: x.d.remindAt, remindNote: x.d.remindNote } }; } if (x.op === "pult") return { counts: {}, reqs: [] }; return {}; };
+        puOpen({ _id: "req.abc", code: "A1", stage: "new", createdAt: new Date().toISOString(), who: { nick: "olga" }, want: { brand: "Loro Piana", type: "shoes", model: "лоферы" } }, () => {}); });
+      await p.waitForTimeout(400);
+      ok("заявка: блок «Напомнить команде» с выбором", await p.evaluate(() => document.querySelectorAll(".sheet [data-pur]").length === 5));
+      await p.evaluate(() => document.querySelector('.sheet [data-pur="mon"]').click()); await p.waitForTimeout(300); await shot("13-напоминание");
+      const sv = await p.evaluate(() => SAVED[0]);
+      ok("напоминание «Пн 10:00»: понедельник, 10:00 по Германии", !!sv && (() => { const d = new Date(sv.remindAt), f = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(d); return /^Mon,? 10:00$/.test(f); })(), JSON.stringify(sv));
+      ok("заявка: время напоминания видно", /пн|сегодня|завтра/.test(await txt(".sheet .rm-h")), await txt(".sheet .rm-h"));
+      await p.evaluate(() => closeSheet(true)); await p.evaluate(() => puNew(() => {})); await p.waitForTimeout(300);
+      ok("новая заявка: категории полоской и блок напоминания", await p.evaluate(() => !!document.querySelector(".sheet .cstrip") && !!document.querySelector(".sheet [data-pqr]")));
+      await p.evaluate(() => document.querySelector('.sheet [data-pqt="clothes"]').click()); await p.waitForTimeout(200);
+      ok("новая заявка: одежда → сетка размеров XS–XL / IT / FR", await p.evaluate(() => [...document.querySelectorAll(".sheet .szg button")].map(b => b.textContent).slice(0, 3).join() === "XS–XL,IT,FR"));
+      await shot("13а-новая-заявка"); await p.evaluate(() => closeSheet(true));
+    });
     await step("вишлисты", async () => { await require("./wl.cjs")(b, F, ok, out); });
 
     R.ok = !R.errors.length && R.checks.every(c => c.ok);

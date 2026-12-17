@@ -2400,6 +2400,24 @@ div.done{margin:10px 18px;padding:22px 18px;border-radius:20px;background:var(--
 .oc-row{display:grid;grid-template-columns:12px 1fr auto 70px;gap:10px;align-items:center;font-size:14px;padding:5px 0}.oc-row .dot{width:10px;height:10px;border-radius:50%}.oc-row b{font-size:14px}.oc-row small{font-size:12.5px;color:#8e8e93;text-align:right}
 .oc-hb{display:grid;grid-template-columns:104px 1fr 28px auto;gap:10px;align-items:center;font-size:13.5px;padding:5px 0}.oc-hb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oc-hb i{display:block;height:10px;border-radius:5px;background:#ececef;overflow:hidden}.oc-hb u{display:block;height:100%;border-radius:5px;background:#a8c1ad}.oc-hb.s u{background:#a9bfd3}.oc-hb b{text-align:right}.oc-hb small{font-size:12px;color:#8e8e93;min-width:62px;text-align:right}
 .oc-e{color:#8e8e93;font-size:13.5px;margin:4px 0}
+/* полоски категорий и размеров — листаются вправо-влево (17.12) */
+.cstrip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 2px 4px;-webkit-overflow-scrolling:touch}.cstrip::-webkit-scrollbar{display:none}
+.cs-t{flex:0 0 78px;scroll-snap-align:start;border:2px solid transparent;font:inherit;border-radius:16px;padding:11px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.cs-t svg.itico{width:24px;height:24px}.cs-t.on{border-color:#26282c;box-shadow:0 0 0 1px #26282c inset}
+.cs-t.p1{background:#f5e9e6;color:#7a5a55}.cs-t.p2{background:#e3ece4;color:#4f6b5c}.cs-t.p3{background:#ebe7f2;color:#625b7a}.cs-t.p4{background:#e2eaf3;color:#4d6a86}.cs-t.p5{background:#f1ebe2;color:#6e5f48}.cs-t.p6{background:#f8ebe0;color:#7d5e45}
+.szg{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:#f2f3f4;border-radius:11px;padding:3px;align-self:flex-start;max-width:100%}.szg::-webkit-scrollbar{display:none}
+.szg button{flex:none;border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:#6d7076;border-radius:9px;padding:6px 11px;cursor:pointer;white-space:nowrap}.szg button.on{background:#fff;color:#26282c;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.szs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 2px 4px;-webkit-overflow-scrolling:touch}.szs::-webkit-scrollbar{display:none}
+.szs button{flex:none;scroll-snap-align:start;min-width:48px;height:42px;border-radius:12px;border:1px solid #dcdde0;background:#fff;font:inherit;font-size:14.5px;font-weight:600;color:#26282c;cursor:pointer;padding:0 10px;white-space:nowrap}.szs button.on{background:#26282c;border-color:#26282c;color:#fff}
+.pq .cstrip,.pq .szs{margin-bottom:2px}.pq .szg{margin-bottom:6px}.pq>.cstrip,.pq>.szs,.pq>.szg,.pq>.rm,.pq>.hint{min-width:0;max-width:100%}.rm>*{min-width:0}
+/* напоминание по заявке */
+.rm{background:#f7f5f1;border-radius:16px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;margin:4px 0}
+.rm-h{display:flex;align-items:center;gap:8px;font-size:13.5px}.rm-h span{font-weight:700;white-space:nowrap}.rm .hint{font-size:12px;color:#8e8e93;margin:0}.rm-h b{margin-left:auto;font-size:13.5px;color:#7d5e45}.rm-h em{margin-left:auto;font-style:normal;color:#8e8e93;font-size:13px}.rm-h button{border:0;background:none;font:inherit;font-size:12.5px;color:#8e8e93;text-decoration:underline;cursor:pointer;padding:0}
+.rm-p{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.rm-p::-webkit-scrollbar{display:none}
+.rm-p button{flex:none;border:1px solid #e1ddd5;background:#fff;border-radius:14px;padding:7px 11px;font:inherit;font-size:13px;color:#26282c;cursor:pointer;white-space:nowrap}.rm-w button{font-size:12.5px;padding:5px 10px;color:#6d6252}.rm-w button.on{background:#26282c;border-color:#26282c;color:#fff}
+.rm-d{flex:none;display:flex;align-items:center;gap:6px;border:1px solid #e1ddd5;background:#fff;border-radius:14px;padding:0 4px 0 11px;font-size:13px;color:#6d7076}.rm-d input{border:0;background:none;font:inherit;font-size:12.5px;max-width:150px;padding:6px 2px}
+.pu-tag.rm{background:#f8ebe0;color:#7d5e45}
+.pu-rmal{display:flex;align-items:center;gap:10px;background:#f8ebe0;color:#7d5e45;border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:600;margin:0 0 10px}
 /* быстрый ввод вещи: категория первой, бренд, размер, цена (17.12) */
 .snm{display:flex;flex-direction:column;gap:8px}
 .snm-cat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -2897,9 +2915,9 @@ const initials=n=>n.replace(/&.*$/,"").split(/\s+/).filter(Boolean).slice(0,2).m
 /* ===== Силуэты ===== */
 let _gid=0;
 /* вещь без фото (заказ через менеджера): общая иконка категории — тонкая линия на песочном */
-const ITICO={sport:'<path d="M3 12h18"/><path d="M6 8v8M9 9.5v5M15 9.5v5M18 8v8"/>',bag:'<path d="M6 9h12l-1 11H7z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/>',shoes:'<path d="M3 16c0-3 1-6 2-8l3 1c1 3 4 5 9 5 2 0 4 1 4 3v1H3z"/><path d="M3 18h18"/>',clothes:'<path d="M8 4l-4 3 2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2 3-4 3s-3-1-4-3z"/>',acc:'<path d="M4 12h16"/><rect x="8" y="9" width="8" height="6" rx="1"/><path d="M4 12c0-3 2-5 4-5M20 12c0-3-2-5-4-5"/>',jewelry:'<circle cx="12" cy="14" r="6"/><path d="M9 5l3 3 3-3"/>',watch:'<circle cx="12" cy="12" r="5"/><path d="M12 10v2l1.5 1.5M9 7l1-4h4l1 4M9 17l1 4h4l1-4"/>',eyewear:'<circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3M3.5 13 5 9M20.5 13 19 9"/>',beauty:'<rect x="8" y="9" width="8" height="12" rx="2"/><path d="M10 9V6h4v3M11 4h2"/>'};
+const ITICO={slg:'<rect x="3.5" y="7" width="17" height="11" rx="2"/><path d="M14.5 12.5h6"/>',kids:'<circle cx="12" cy="6.8" r="2.6"/><path d="M8.5 20v-5l-2.2-3.2 3.2-1.6h5l3.2 1.6-2.2 3.2v5"/>',luggage:'<rect x="6" y="7" width="12" height="13" rx="2"/><path d="M9.5 7V4.5h5V7M10 11v5M14 11v5"/>',home:'<path d="M4 11l8-6 8 6v8H4z"/><path d="M10 19v-5h4v5"/>',sport:'<path d="M3 12h18"/><path d="M6 8v8M9 9.5v5M15 9.5v5M18 8v8"/>',bag:'<path d="M6 9h12l-1 11H7z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/>',shoes:'<path d="M3 16c0-3 1-6 2-8l3 1c1 3 4 5 9 5 2 0 4 1 4 3v1H3z"/><path d="M3 18h18"/>',clothes:'<path d="M8 4l-4 3 2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2 3-4 3s-3-1-4-3z"/>',acc:'<path d="M4 12h16"/><rect x="8" y="9" width="8" height="6" rx="1"/><path d="M4 12c0-3 2-5 4-5M20 12c0-3-2-5-4-5"/>',jewelry:'<circle cx="12" cy="14" r="6"/><path d="M9 5l3 3 3-3"/>',watch:'<circle cx="12" cy="12" r="5"/><path d="M12 10v2l1.5 1.5M9 7l1-4h4l1 4M9 17l1 4h4l1-4"/>',eyewear:'<circle cx="7" cy="14" r="3.5"/><circle cx="17" cy="14" r="3.5"/><path d="M10.5 14h3M3.5 13 5 9M20.5 13 19 9"/>',beauty:'<rect x="8" y="9" width="8" height="12" rx="2"/><path d="M10 9V6h4v3M11 4h2"/>'};
 const itIco=k=>ITICO[k]?`<svg class="itico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ITICO[k]}</svg>`:"";
-const IT_CAT=[["bag","Сумка"],["shoes","Обувь"],["clothes","Одежда"],["sport","Спорт"],["acc","Аксессуар"],["jewelry","Украшение"],["watch","Часы"],["eyewear","Очки"],["beauty","Бьюти"]],IT_CATL=Object.fromEntries(IT_CAT);
+const IT_CAT=[["shoes","Обувь"],["bag","Сумка"],["clothes","Одежда"],["acc","Аксессуар"],["jewelry","Украшение"],["watch","Часы"],["sport","Спорт"],["slg","Кошелёк"],["eyewear","Очки"],["beauty","Бьюти"],["kids","Детское"],["luggage","Чемодан"],["home","Для дома"]],IT_CATL=Object.fromEntries(IT_CAT);
 const P2IT={bags:"bag",shoes:"shoes",clothing:"clothes",accessories:"acc",jewelry:"jewelry",watches:"watch",eyewear:"eyewear",fragrance:"beauty"};
 /* категория вещи заказа: отмеченная → из каталога → по названию (для таблиц и диаграмм Офиса) */
 const itCat=i=>{if(!i)return"";if(i.icon&&IT_CATL[i.icon])return i.icon;const p=i.id&&typeof P!=="undefined"?P.find(x=>x.id===i.id):null;if(p&&P2IT[p.cat])return P2IT[p.cat];const t=(String(i.title||"")+" "+String(i.brand||"")).toLowerCase(),tt=String(i.title||"").toLowerCase().trim(),bb=String(i.brand||"").toLowerCase().trim();
@@ -5151,7 +5169,7 @@ const soFmt=s=>s?new Date(String(s).length===10?s+"T12:00":s).toLocaleDateString
 const soCall=async(op,d)=>{const r=await meCall({a:"st",op,d:d||{}});if(r.error)throw Object.assign(new Error(r.error),{code:r.code});return r};
 /* ===== Пульт сотрудника: заявки схемой этапов, «Одобрить», поручения, агенты — отдельный экран-отчёт, заказы не трогает ===== */
 const PU_ST=[["new","Новая"],["taken","Взял"],["found","Нашли"],["offered","Предложили"],["order","Заказ"]];
-const PU_T={bag:"сумка",shoes:"обувь",clothing:"одежда",jewelry:"украшение",accessory:"аксессуар",watch:"часы",other:"другое"};
+const PU_T={bag:"сумка",shoes:"обувь",clothing:"одежда",jewelry:"украшение",accessory:"аксессуар",watch:"часы",sport:"спорт",slg:"кошелёк",eyewear:"очки",beauty:"бьюти",kids:"детское",luggage:"чемодан",home:"для дома",other:"другое"};
 const PU_CAT={bag:"bags",shoes:"shoes",clothing:"clothing",jewelry:"jewelry",accessory:"accessories",watch:"watches"};
 const PU_BR=["Chanel","Dior","Louis Vuitton","Hermès","Cartier","Prada","Miu Miu","Bottega Veneta","Saint Laurent","Loro Piana","Van Cleef & Arpels","Bulgari","Tiffany & Co.","Golden Goose"];
 const PU_I={cam:'<svg viewBox="0 0 24 24"><path d="M3.5 8.8A2.3 2.3 0 0 1 5.8 6.5h1.7l1.3-1.8a1.6 1.6 0 0 1 1.3-.7h3.8c.5 0 1 .3 1.3.7l1.3 1.8h1.7a2.3 2.3 0 0 1 2.3 2.3v8.4a2.3 2.3 0 0 1-2.3 2.3H5.8a2.3 2.3 0 0 1-2.3-2.3z"/><circle cx="12" cy="12.8" r="3.6"/></svg>',
@@ -5168,7 +5186,7 @@ function puTrack(r){const i=Math.max(0,PU_ST.findIndex(x=>x[0]===r.stage)),c=r.s
 function puTag(r){return r.stage==="new"?(puLate(r)?`<span class="pu-tag a">не взята</span>`:`<span class="pu-tag b">новая</span>`):r.stage==="offered"?`<span class="pu-tag v">ждём ответ</span>`:r.stage==="order"?`<span class="pu-tag g">заказ</span>`:r.stage==="closed"?`<span class="pu-tag">закрыта</span>`:""}
 function puRow(r){return `<button class="pu-req press" data-pureq="${esc(r._id)}"><span class="ph"${r.img?` style="background-image:url('${esc(r.img)}')"`:""}>${r.img?"":PU_I.gal}</span>
   <div class="pu-r1"><b>${esc(puTitle(r))}</b><small>${puHM(r.createdAt)} · ${puAgo(r.createdAt)}</small></div>
-  <div class="pu-r2">${esc(puWho(r))}${r.want&&r.want.budget?" · до "+eur(r.want.budget):""} ${puTag(r)}</div>${puTrack(r)}</button>`}
+  <div class="pu-r2">${esc(puWho(r))}${r.want&&r.want.budget?" · до "+eur(r.want.budget):""} ${puTag(r)}${r.remindAt&&!["order","closed"].includes(r.stage)?` <span class="pu-tag ${rmDue(r)?"a":"rm"}">⏰ ${esc(rmFmt(r.remindAt))}</span>`:""}</div>${puTrack(r)}</button>`}
 /* похожее в каталоге: бренд + тип, есть нужный размер, ближе к бюджету («до 2000» — не дешёвое, а около суммы) */
 function puMatch(w){if(!w||!(w.brand||w.type))return [];const b=String(w.brand||"").toLowerCase(),cat=PU_CAT[w.type],sz=String(w.size||"").trim(),md=String(w.model||"").toLowerCase();
   const L=P.filter(p=>(!b||String(p.brand||"").toLowerCase()===b||String(p.brand||"").toLowerCase().startsWith(b))&&(!cat||p.cat===cat));
@@ -5189,8 +5207,8 @@ async function openPult(){
   const draw=()=>{const D=PU;if(!D)return;const q=x=>root.querySelector(x);
     q(".pu-dt").textContent=new Date().toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"})+" · "+puHM(new Date().toISOString());
     const c=D.counts||{};q(".pu-kpi").innerHTML=[["k1",c.reqs,"заявок","reqs"],["k2",c.orders,"заказов","orders"],["k3",c.approve,"одобрить","appr"],["k4",c.urgent,"срочно","urg"]].map(([k,n,l,go])=>`<button class="pu-k ${k} press" data-pugo="${go}"><b class="num">${n||0}</b><span>${l}</span></button>`).join("");
-    const al=q(".pu-alert");al.hidden=!c.urgent;if(c.urgent)al.innerHTML=`<i>!</i>${c.urgent} ${plural(c.urgent,["заявка ждёт","заявки ждут","заявок ждут"])} больше 2 часов — никто не взял`;
-    const act=(D.reqs||[]).filter(r=>!["order","closed"].includes(r.stage)).sort((a,b)=>(puLate(b)-puLate(a))||String(b.createdAt).localeCompare(String(a.createdAt))),done=(D.reqs||[]).filter(r=>["order","closed"].includes(r.stage));
+    const due=(D.reqs||[]).filter(rmDue),al=q(".pu-alert");al.hidden=!c.urgent&&!due.length;al.innerHTML=[due.length?`<i>⏰</i>${due.length} ${plural(due.length,["напоминание","напоминания","напоминаний"])} на сейчас — заявки сверху`:"",c.urgent?`<i>!</i>${c.urgent} ${plural(c.urgent,["заявка ждёт","заявки ждут","заявок ждут"])} больше 2 часов — никто не взял`:""].filter(Boolean).join("<br>");
+    const act=(D.reqs||[]).filter(r=>!["order","closed"].includes(r.stage)).sort((a,b)=>(rmDue(b)-rmDue(a))||(puLate(b)-puLate(a))||String(b.createdAt).localeCompare(String(a.createdAt))),done=(D.reqs||[]).filter(r=>["order","closed"].includes(r.stage));
     q(".pu-list").innerHTML=(act.length?act.map(puRow).join(""):`<p class="pu-empty">Активных заявок нет. Нажмите «+ Заявка».</p>`)+(done.length?(showDone?done.map(puRow).join("")+`<button class="pu-more" data-pudone>Скрыть завершённые</button>`:`<button class="pu-more" data-pudone>Завершённые · ${done.length}</button>`):"");
     const ap=D.approvals||[];q("#puAppr").hidden=!ap.length;q(".pu-appr").innerHTML=ap.map(a=>`<a class="pu-ap" href="${esc(a.url||"#")}" target="_blank" rel="noopener"><span class="im"${a.img?` style="background-image:url('${esc(a.img)}')"`:""}></span><b>${esc(a.title||"")}</b><span>${esc(a.sub||"")}</span></a>`).join("");
     const tk=D.tasks||[],TI={done:["✓","var(--pgb)","var(--pg)","готово","g"],work:["↻","var(--pbb)","var(--pb)","в работе","b"],you:["?","var(--pab)","var(--pa)","ждёт вас","a"]};
@@ -5210,12 +5228,16 @@ function puOpen(r,reload){const w=r.want||{},i=PU_ST.findIndex(x=>x[0]===r.stage
   openSheet(puTitle(r),`<div class="pq">${r.img?`<div class="pq-big" style="background-image:url('${esc(r.img)}')"></div>`:""}
     <div class="pq-kv"><span>Клиент</span><b>${esc(puWho(r))}${r.who&&r.who.name&&r.who.nick?" · "+esc(r.who.name):""}</b>${w.brand?`<span>Бренд</span><b>${esc(w.brand)}</b>`:""}${w.type||w.model?`<span>Что</span><b>${esc([w.model,PU_T[w.type]].filter(Boolean).join(" · "))}</b>`:""}${w.color?`<span>Цвет</span><b>${esc(w.color)}</b>`:""}${w.size?`<span>Размер</span><b>${esc(w.size)}</b>`:""}${w.budget?`<span>Бюджет</span><b>до ${eur(w.budget)}</b>`:""}${r.note?`<span>Заметка</span><b>${esc(r.note)}</b>`:""}<span>Создана</span><b>${fmtD?esc(fmtD(r.createdAt)):""} ${puHM(r.createdAt)} · ${esc(r.by||"")}</b></div>
     ${puTrack(r)}
+    ${r.stage!=="closed"&&r.stage!=="order"?rmBlockHTML(r.remindAt,r.remindNote,"pur"):""}
     <div class="pq-l"><span>Похоже в каталоге</span></div>${puMatchHTML(m)}
     <div class="pq-st">${m.length?`<button class="pq-c press" data-pusel>📎 Подборка клиенту</button>`:""}${r.stage!=="closed"&&r.stage!=="order"?`<button class="pq-c press" data-puclose>Закрыть</button>`:""}${r.stage==="closed"?`<button class="pq-c press" data-pureopen>Вернуть в работу</button>`:""}</div></div>`,
     nx&&r.stage!=="closed"?`<button class="btn block" data-punext>${nx[0]==="taken"?"Взял в работу":nx[0]==="found"?"Нашли вещь":nx[0]==="offered"?"Предложили клиенту":"Клиент купил → заказ"}</button>`:"");
   const sh=document.querySelector(".sheet");if(!sh)return;
   const save=async d=>{try{await soCall("reqSave",{id:r._id,...d});closeSheet();toast("Сохранено");reload&&reload()}catch(e){toast(e.message)}};
+  const rmSet=async(at,note)=>{try{const j=await soCall("reqSave",{id:r._id,remindAt:at||null,remindNote:note});r={...r,...j.req};const b=sh.querySelector(".rm");if(b)b.outerHTML=rmBlockHTML(r.remindAt,r.remindNote,"pur");hap("light");toast(r.remindAt?"Напомню "+rmFmt(r.remindAt):"Напоминание убрано");reload&&reload()}catch(err){toast(err.message)}};
+  sh.addEventListener("change",e=>{if(e.target.matches("[data-purdt]")&&e.target.value){const d=new Date(e.target.value);if(!isNaN(d))rmSet(d.toISOString(),r.remindNote||"")}});
   sh.addEventListener("click",async e=>{const t=e.target,x=t.closest("[data-pumi]");if(x){closeSheet();openProduct(x.dataset.pumi);return}
+    {let y;if(t.closest("[data-purx]"))return rmSet(null,"");if(y=t.closest("[data-purw]")){const w=r.remindNote===y.dataset.purw?"":y.dataset.purw;return rmSet(r.remindAt||rmWork(1),w)}if(y=t.closest("[data-pur]")){const f=RM_PICK.find(p=>p[0]===y.dataset.pur);if(f)return rmSet(f[2](),r.remindNote||"")}}
     if(t.closest("[data-punext]")){if(nx[0]==="order"){await save({stage:"order"});try{openStaffOrders()}catch(e){}return}return save({stage:nx[0]})}
     if(t.closest("[data-puclose]"))return save({stage:"closed"});
     if(t.closest("[data-pureopen]"))return save({stage:"taken"});
@@ -5231,7 +5253,7 @@ const telHit=(v,q)=>{if(!/^[\d\s+().-]+$/.test(q))return false;const dg=x=>Strin
   const cut=x=>x.replace(/^(00)?380+(?=\d)|^80(?=\d{9}$)|^0/,""),c=cut(b);return c!==b&&c.length>1&&cut(a).startsWith(c)};
 let PU_CL=null;
 function puNew(reload){
-  const S={want:{brand:"",type:"",model:"",color:"",size:"",budget:null},who:{nick:"",name:""},cust:null,noClient:false,q:"",note:"",img:"",data:"",guess:{},reading:false};
+  const S={want:{brand:"",type:"",model:"",color:"",size:"",budget:null},who:{nick:"",name:""},cust:null,noClient:false,q:"",note:"",img:"",data:"",guess:{},reading:false,szg:undefined,rm:"",rmw:""};
   openSheet("Новая заявка",`<div class="pq" id="pq"></div>`,`<button class="btn block" data-pqsave>Сохранить</button>`);
   const sh=document.querySelector(".sheet"),B=sh.querySelector("#pq");
   if(!PU_CL)soCall("clients").then(r=>{PU_CL=r.clients||[];const c=B.querySelector("[data-pqcands]");if(c)c.innerHTML=cands()}).catch(()=>{PU_CL=[]});
@@ -5252,13 +5274,14 @@ function puNew(reload){
       <div class="pq-l"><span>Бренд</span>${G("brand")}</div>
       <input class="pq-in${S.guess.brand?" g":""}" data-pqb list="pqBr" placeholder="Chanel, Dior, LV…" value="${esc(w.brand)}" autocomplete="off"><datalist id="pqBr">${PU_BR.map(b=>`<option value="${esc(b)}">`).join("")}</datalist>
       <div class="pq-l"><span>Что</span>${G("type")}</div>
-      <div class="pq-ch">${["bag","shoes","clothing","jewelry","accessory","watch"].map(k=>`<button class="pq-c${w.type===k?" on":""}" data-pqt="${k}">${PU_T[k]}</button>`).join("")}</div>
+      ${catStripHTML(PU2IT[w.type]||w.type,"pqt")}
       <div class="pq-row2"><input class="pq-in${S.guess.model?" g":""}" data-pqm placeholder="модель (по желанию)" value="${esc(w.model)}"><input class="pq-in${S.guess.color?" g":""}" data-pqc placeholder="цвет" value="${esc(w.color)}"></div>
       <div class="pq-l"><span>Размер · бюджет</span>${G("size")}</div>
-      <div class="pq-ch">${szs().map(z=>`<button class="pq-c${w.size===z?" on":""}" data-pqs="${z}">${z}</button>`).join("")}<input class="pq-in" data-pqsz placeholder="размер" value="${esc(szs().includes(w.size)?"":w.size)}" style="width:92px;padding:6px 10px;font-size:13px"></div>
+      ${(()=>{const ik=PU2IT[w.type]||w.type,G=SZ_GRID[ik],gi=S.szg??szDefG(ik,w.brand,w.size,w.model),inG=G&&G.some(([,l])=>l.includes(w.size));return (G?szStripHTML(ik,w.size,gi,"pqs"):"")+`<input class="pq-in" data-pqsz placeholder="${G?"другой размер":"размер"}" value="${esc(inG?"":w.size)}">`})()}
       <div class="pq-ch">${[[1000,"до 1 000"],[2000,"до 2 000"],[5000,"до 5 000"],[10000,"до 10 000"],[0,"не важно"]].map(([v,l])=>`<button class="pq-c${(w.budget||0)===v&&(v||w.budget===0)?" on":""}" data-pqbu="${v}">${l}</button>`).join("")}</div>
       <div class="pq-l"><span>Похоже в каталоге</span></div><div data-pqmt>${puMatchHTML(puMatch(w))}</div>
-      <input class="pq-in" data-pqn placeholder="заметка (по желанию)" value="${esc(S.note)}">`}
+      <input class="pq-in" data-pqn placeholder="заметка (по желанию)" value="${esc(S.note)}">
+      ${rmBlockHTML(S.rm,S.rmw,"pqr")}${!S.rm&&rmAutoTxt()?`<div class="hint" style="margin-top:-2px">${esc(rmAutoTxt())}</div>`:""}`;stripCenter(B)}
   const refreshM=()=>{const m=B.querySelector("[data-pqmt]");if(m)m.innerHTML=puMatchHTML(puMatch(S.want))};
   async function take(file){if(!file)return;try{S.data=await puShrink(file);S.reading=true;S.img="";draw();
     const my=S.data,b64=my.split(",")[1];
@@ -5285,14 +5308,19 @@ function puNew(reload){
     if(t.matches("[data-pqm]")){w.model=t.value.trim();refreshM()}
     if(t.matches("[data-pqc]"))w.color=t.value.trim();
     if(t.matches("[data-pqn]"))S.note=t.value; // draw() перерисовывает поле — заметку держим здесь
-    if(t.matches("[data-pqsz]")){w.size=t.value.trim();refreshM()}});
+    if(t.matches("[data-pqsz]")){w.size=t.value.trim();refreshM()}
+    if(t.matches("[data-pqrdt]")&&t.value){const d=new Date(t.value);if(!isNaN(d)){S.rm=d.toISOString();const h=B.querySelector(".rm-h");if(h)h.outerHTML=`<div class="rm-h"><span>⏰ Напомнить команде</span><b>${esc(rmFmt(S.rm))}</b><button data-pqrx>убрать</button></div>`}}});
   sh.addEventListener("click",async e=>{const t=e.target,w=S.want;let x;
     if(t.closest("[data-pqx]")){e.preventDefault();S.img="";S.data="";draw();return}
     if(t.closest("[data-pqpaste]")&&!S.data){try{const its=await navigator.clipboard.read();for(const it of its){const ty=it.types.find(z=>z.startsWith("image/"));if(ty){take(await it.getType(ty));return}}toast("В буфере нет картинки — нажмите «Галерея»")}catch(err){toast("Не получилось вставить — нажмите «Галерея»")}return}
     if(x=t.closest("[data-pqcl]")){const id=x.dataset.pqcl;if(!id){S.cust=null;S.noClient=false;S.who={nick:"",name:""};S.q="";delete S.guess.nick}else{const c=(PU_CL||[]).find(z=>z.id===id);S.cust=id;S.who={label:c?cl(c):"клиент"}}draw();return}
     if(t.closest("[data-pqnew]")){S.who={nick:S.q.trim().replace(/^@/,""),name:""};S.q="";draw();return}
     if(t.closest("[data-pqnone]")){S.noClient=true;draw();return}
-    if(x=t.closest("[data-pqt]")){w.type=w.type===x.dataset.pqt?"":x.dataset.pqt;delete S.guess.type;draw();return}
+    if(x=t.closest("[data-pqt]")){const k=IT2PU[x.dataset.pqt]||x.dataset.pqt;w.type=w.type===k?"":k;S.szg=undefined;delete S.guess.type;draw();return}
+    if(x=t.closest("[data-pqsg]")){S.szg=+x.dataset.pqsg;draw();return}
+    if(x=t.closest("[data-pqrx]")){S.rm="";draw();return}
+    if(x=t.closest("[data-pqrw]")){S.rmw=S.rmw===x.dataset.pqrw?"":x.dataset.pqrw;if(S.rmw&&!S.rm)S.rm=rmWork(1);draw();return}
+    if(x=t.closest("[data-pqr]")){const f=RM_PICK.find(p=>p[0]===x.dataset.pqr);if(f){S.rm=f[2]();hap("light");draw()}return}
     if(x=t.closest("[data-pqs]")){w.size=w.size===x.dataset.pqs?"":x.dataset.pqs;delete S.guess.size;draw();return}
     if(x=t.closest("[data-pqbu]")){const v=+x.dataset.pqbu;w.budget=w.budget===v?null:v;draw();return}
     if(x=t.closest("[data-pumi]")){closeSheet();openProduct(x.dataset.pumi);return}
@@ -5300,8 +5328,8 @@ function puNew(reload){
       if(S.data&&!S.img){try{S.img=(await soCall("img",{data:S.data.split(",")[1]})).url||""}catch(err){} // фото не загрузилось при чтении — ещё раз, без него молча не сохраняем
         if(!S.img){x.disabled=false;return toast("Фото не загрузилось — нажмите ещё раз или уберите его ✕")}}
       const note=S.note,typed=S.q.trim().replace(/^@/,"");if(!S.cust&&!S.noClient&&typed)S.who={nick:typed,name:""}; // ник вписан, но «+ новый» не нажали — не теряем клиента
-      try{await soCall("reqNew",{want:{...w,budget:w.budget||null},img:S.img,cust:S.cust,who:S.cust?null:(S.noClient?{}:S.who),note,guess:Object.fromEntries(Object.keys(S.guess).map(k=>[k,true])),matches:puMatch(w).map(p=>p.id),source:"pult"});
-        closeSheet();toast("Заявка создана");reload&&reload()}catch(err){x.disabled=false;toast(err.message)}}});
+      try{await soCall("reqNew",{want:{...w,budget:w.budget||null},img:S.img,cust:S.cust,who:S.cust?null:(S.noClient?{}:S.who),note,guess:Object.fromEntries(Object.keys(S.guess).map(k=>[k,true])),matches:puMatch(w).map(p=>p.id),source:"pult",...(S.rm?{remindAt:S.rm,remindNote:S.rmw}:{})});
+        closeSheet();toast(S.rm?"Заявка создана · напомню "+rmFmt(S.rm):"Заявка создана");reload&&reload()}catch(err){x.disabled=false;toast(err.message)}}});
   draw()}
 const soFlag=d=>({ua:"🇺🇦",eu:"🇪🇺",dxb:"🇦🇪"}[d||"ua"]||"");
 /* клиент — тот, кто заказал (имя с его карточки); получатель посылки клиентом не считается и имя клиента не подменяет */
@@ -5616,17 +5644,60 @@ function snCatRes(C,dest){if(C.pid&&P.some(y=>y.id===C.pid))return snDetail(C,de
   else{const by={};P.forEach(p=>{const k=p.bk||p.brand;if(!by[k])by[k]={n:0,name:p.brand};by[k].n++});
     return `<div class="sn-brs">${Object.entries(by).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<button class="sn-br" data-br="${esc(k)}"><b>${esc(v.name)}</b><span>${v.n}</span></button>`).join("")}</div>`}
   return head+`<div class="sn-g">${R.map(p=>`<button class="sn-pc" data-pid="${esc(p.id)}"><span class="im">${snImg(p)}</span><b>${esc(p.brand)}</b><small>${esc(p.name)}</small><span class="pr">${isPor(p)?"по запросу":eur(priceFor(p,dest))}</span><i>+</i></button>`).join("")||'<p class="ace">Не нашли — добавьте вручную</p>'}</div>`}
+/* ===== Категории и размерные сетки (17.12): главные 4 впереди, остальные — прокруткой вправо; у каждой категории своя сетка ===== */
+const CAT_ALL=[["shoes","Обувь"],["bag","Сумки"],["clothes","Одежда"],["acc","Аксессуары"],["jewelry","Украшения"],["watch","Часы"],["sport","Спорт"],["slg","Кошельки"],["eyewear","Очки"],["beauty","Бьюти"],["kids","Детское"],["luggage","Чемоданы"],["home","Для дома"]];
+const CAT_TONE={shoes:"p5",bag:"p1",clothes:"p3",acc:"p2",jewelry:"p6",watch:"p4",sport:"p4",slg:"p1",eyewear:"p4",beauty:"p1",kids:"p6",luggage:"p5",home:"p2"};
+const SZ_SHOE=["34","34.5","35","35.5","36","36.5","37","37.5","38","38.5","39","39.5","40","40.5","41","41.5","42","42.5","43","43.5","44","44.5","45","46","47"];
+const SZ_GRID={
+  shoes:[["EU",SZ_SHOE],["UK",["2","2.5","3","3.5","4","4.5","5","5.5","6","6.5","7","7.5","8","8.5","9","9.5","10","10.5","11","12"]],["US",["4","4.5","5","5.5","6","6.5","7","7.5","8","8.5","9","9.5","10","10.5","11","11.5","12","13"]]],
+  clothes:[["XS–XL",["XXS","XS","S","M","L","XL","XXL","3XL"]],["IT",["34","36","38","40","42","44","46","48","50","52","54","56","58"]],["FR",["32","34","36","38","40","42","44","46","48"]],["Джинсы",["23","24","25","26","27","28","29","30","31","32","33","34","36","38"]],["Один",["One size"]]],
+  sport:[["XS–XL",["XXS","XS","S","M","L","XL","XXL"]],["Обувь EU",SZ_SHOE]],
+  bag:[["Размер",["One size","Nano","Mini","Small","Medium","Large","Maxi"]],["LV",["BB","PM","MM","GM"]],["Число",["15","18","19","20","22","25","26","28","30","32","35","40"]]],
+  acc:[["Один",["One size"]],["Ремень",["70","75","80","85","90","95","100","105","110","115","120"]],["Шапка",["XS","S","M","L","XL","55","56","57","58","59","60"]],["Перчатки",["6","6.5","7","7.5","8","8.5","9","9.5"]]],
+  jewelry:[["Кольцо",["44","46","48","49","50","51","52","53","54","55","56","57","58","60","62","64"]],["Браслет",["15","16","17","18","19","20","21"]],["S–L",["XS","S","M","L","XL"]],["Цепочка",["40","42","45","50","55","60"]],["Один",["One size"]]],
+  watch:[["Корпус, мм",["25","28","29","31","33","34","35","36","37","38","39","40","41","42","43","44","45","46"]],["Один",["One size"]]],
+  slg:[["Размер",["One size","Card","Compact","Zippy","Long"]]],
+  eyewear:[["Ширина",["One size","48","49","50","51","52","53","54","55","56","57","58","60"]]],
+  beauty:[["Объём",["30 мл","35 мл","50 мл","75 мл","90 мл","100 мл","125 мл","150 мл","200 мл"]]],
+  kids:[["Возраст",["0–3M","3–6M","6–12M","12–18M","18–24M","2Y","3Y","4Y","5Y","6Y","8Y","10Y","12Y","14Y","16Y"]],["Обувь",["18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"]]],
+  luggage:[["Размер",["Cabin","50","55","60","65","70","75","80","Large"]]],
+  home:[["Размер",["One size","S","M","L","XL"]]]};
+const SZ_IT=/prada|miu miu|gucci|dolce|valentino|bottega|loro piana|brunello|max ?mara|fendi|etro|moschino|versace|zegna|kiton|moncler|marni|jil sander|alaïa|alaia|the row/i,SZ_FR=/chanel|dior|celine|céline|saint laurent|ysl|balmain|givenchy|herm[eè]s|chlo[eé]|louis vuitton|loewe|isabel marant|balenciaga|jacquemus/i;
+/* какая сетка открыта сначала: та, где уже стоит размер; для одежды — по бренду (итальянские IT, французские FR), джинсы — по названию */
+function szDefG(cat,brand,size,title){const G=SZ_GRID[cat]||[];if(!G.length)return 0;if(size){const i=G.findIndex(([,l])=>l.includes(String(size)));if(i>=0)return i}
+  if(cat==="clothes"){if(/jean|джинс|denim/i.test(title||""))return 3;if(SZ_IT.test(brand||""))return 1;if(SZ_FR.test(brand||""))return 2}return 0}
+function catStripHTML(cur,attr){return `<div class="cstrip" role="listbox" aria-label="Категория">${CAT_ALL.map(([k,v])=>`<button class="cs-t ${CAT_TONE[k]}${cur===k?" on":""}" data-${attr}="${k}" role="option" aria-selected="${cur===k}">${itIco(k)}<span>${v}</span></button>`).join("")}</div>`}
+function szStripHTML(cat,cur,gi,attr){const G=SZ_GRID[cat]||[];if(!G.length)return "";gi=Math.max(0,Math.min(gi||0,G.length-1));
+  return `${G.length>1?`<div class="szg">${G.map(([n],i)=>`<button class="${i===gi?"on":""}" data-${attr}g="${i}">${esc(n)}</button>`).join("")}</div>`:""}<div class="szs" role="listbox" aria-label="Размер">${G[gi][1].map(z=>`<button class="${String(cur)===z?"on":""}" data-${attr}="${esc(z)}" role="option" aria-selected="${String(cur)===z}">${esc(z)}</button>`).join("")}</div>`}
+/* выбранное — в середину полоски (после перерисовки) */
+function stripCenter(root){requestAnimationFrame(()=>{(root||document).querySelectorAll(".cstrip,.szs").forEach(s=>{const b=s.querySelector(".on");if(b)s.scrollLeft=b.offsetLeft-s.clientWidth/2+b.offsetWidth/2})})}
+/* пульт хранит одежду и аксессуары как clothing / accessory */
+const PU2IT={clothing:"clothes",accessory:"acc"},IT2PU={clothes:"clothing",acc:"accessory"};
+/* ===== Напоминания по заявкам (17.12): время по Германии — бутики ===== */
+const RM_TZ="Europe/Berlin";
+const rmParts=ms=>{const f=new Intl.DateTimeFormat("en-GB",{timeZone:RM_TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",weekday:"short",hour12:false}).formatToParts(new Date(ms)),g=t=>(f.find(x=>x.type===t)||{}).value;return{y:+g("year"),m:+g("month"),d:+g("day"),h:+g("hour")%24,mi:+g("minute"),wd:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].indexOf(g("weekday"))}};
+const rmAt=(y,m,d,h=10,mi=0)=>{const want=Date.UTC(y,m-1,d,h,mi);let t=want;for(let i=0;i<3;i++){const p=rmParts(t);t=want-(Date.UTC(p.y,p.m-1,p.d,p.h,p.mi)-t)}return t};
+const rmDay=(add,h=10)=>{const p=rmParts(Date.now()),b=new Date(Date.UTC(p.y,p.m-1,p.d+add));return new Date(rmAt(b.getUTCFullYear(),b.getUTCMonth()+1,b.getUTCDate(),h,0)).toISOString()};
+const rmWork=add=>{let p=rmParts(Date.now()),n=add;while(true){const w=(p.wd+n)%7;if(w<5)return rmDay(n);n++}};
+const RM_PICK=[["2h","Через 2 часа",()=>new Date(Date.now()+2*36e5).toISOString()],["t10","Завтра 10:00",()=>rmWork(1)],["mon","Пн 10:00",()=>{const p=rmParts(Date.now());return rmDay(((7-p.wd)%7)||7)}],["3d","Через 3 дня",()=>rmWork(3)],["7d","Через неделю",()=>rmDay(7)]];
+const rmFmt=iso=>{if(!iso)return"";const p=rmParts(Date.parse(iso)),t=rmParts(Date.now()),same=p.y===t.y&&p.m===t.m&&p.d===t.d,tm=rmParts(Date.now()+864e5),tom=p.y===tm.y&&p.m===tm.m&&p.d===tm.d;
+  return `${same?"сегодня":tom?"завтра":["пн","вт","ср","чт","пт","сб","вс"][p.wd]+", "+p.d+" "+["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"][p.m-1]} · ${String(p.h).padStart(2,"0")}:${String(p.mi).padStart(2,"0")}`};
+const rmAutoTxt=()=>{const p=rmParts(Date.now());return p.wd>=5?"Сейчас выходные — без выбора напомню в понедельник в 10:00":p.h>=20?"Уже вечер — без выбора напомню в следующий рабочий день в 10:00":p.h<8?"Ещё ночь — без выбора напомню сегодня в 10:00":""};
+const rmDue=r=>r&&r.remindAt&&!["order","closed"].includes(r.stage)&&Date.parse(r.remindAt)<=Date.now()+30*6e4;
+/* что можно напомнить — текстом рядом со временем */
+const RM_WHY=["Перепроверить наличие","Спросить бутик","Ответить клиенту","Проверить цену","Выходные — уточнить в пн"];
+function rmBlockHTML(at,note,attr){return `<div class="rm"><div class="rm-h"><span>⏰ Напомнить команде</span>${at?`<b>${esc(rmFmt(at))}</b><button data-${attr}x>убрать</button>`:"<em>не задано</em>"}</div>
+  <div class="rm-p">${RM_PICK.map(([k,v])=>`<button data-${attr}="${k}">${v}</button>`).join("")}<label class="rm-d">дата<input type="datetime-local" data-${attr}dt></label></div>
+  <div class="rm-p rm-w">${RM_WHY.map(w=>`<button class="${note===w?"on":""}" data-${attr}w="${esc(w)}">${esc(w)}</button>`).join("")}</div><div class="hint">Придёт в Telegram всей команде (бот Trend Büro) — время по Германии.</div></div>`}
 /* быстрый ввод вещи вручную (17.12): категория первой → бренд → размер → цена. Название, фото, цвет — по желанию; без названия вещь зовётся «Dior · Одежда · M».
    Спорт пачкой: тип × размер × штуки, без фото — каждая модель одной строкой (Leggings S×2 · M×1). */
-const SN_BIG=["bag","shoes","clothes","sport","acc","jewelry"],SN_SMALL=["watch","eyewear","beauty"];
-const SN_TONE={bag:"p1",shoes:"p5",clothes:"p3",sport:"p4",acc:"p2",jewelry:"p6"};
 const SN_SZ={clothes:["XXS","XS","S","M","L","XL","XXL"],sport:["XS","S","M","L","XL"],shoes:["35","36","37","38","39","40","41","42","43","44","45"]};
 const SN_PK=["Leggings","Top","Hoodie","Shorts","T-shirt","Jacket","Sweatpants","Sneakers"];
 const snRB=()=>{try{return JSON.parse(localStorage.getItem("tb_snrb")||"[]").slice(0,6)}catch(e){return[]}};
 const snRBAdd=b=>{b=String(b||"").trim();if(!b)return;try{localStorage.setItem("tb_snrb",JSON.stringify([b,...snRB().filter(x=>x.toLowerCase()!==b.toLowerCase())].slice(0,6)))}catch(e){}};
 function snManKeep(root,C){const g=c=>{const x=root.querySelector(c);return x?x.value:undefined};const m={mb:".mB",mt:".mT",mp:".mP",mk:".mK",mcol:".mC",mu:".mU",mn:".mN",ms:".mS"};for(const[k,c]of Object.entries(m)){const v=g(c);if(v!==undefined)C[k]=v}
   root.querySelectorAll("[data-pkp]").forEach(i=>{C.pkp=C.pkp||{};C.pkp[i.dataset.pkp]=i.value});const d=root.querySelector(".snm-x");if(d)C.mx=d.open}
-const snManName=C=>[C.mb,C.mt||IT_CATL[C.mc]||"",C.msz||C.ms].map(x=>String(x||"").trim()).filter(Boolean).join(" · ");
+const snManName=C=>[C.mb,C.mt||IT_CATL[C.mc]||"",C.ms||C.msz].map(x=>String(x||"").trim()).filter(Boolean).join(" · ");
 function snManPv(C){return `<span class="ic">${C.mph?`<img src="${esc(C.mph)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`:itIco(C.mc||"bag")}</span><span><b>${esc(snManName(C)||"Новая вещь")}</b><small>так будет в заказе и в таблице</small></span><em class="num">${snNum(C.mp)?eur(snNum(C.mp)):""}</em>`}
 function snPackHTML(C){const pk=C.pk||(C.pk={Leggings:{},Top:{},Hoodie:{}}),pp=C.pkp||{},types=Object.keys(pk),sz=SN_SZ.sport;
   const n=types.reduce((a,t)=>a+Object.values(pk[t]).reduce((x,y)=>x+y,0),0),sum=types.reduce((a,t)=>a+Object.values(pk[t]).reduce((x,y)=>x+y,0)*snNum(pp[t]),0);
@@ -5635,14 +5706,13 @@ function snPackHTML(C){const pk=C.pk||(C.pk={Leggings:{},Top:{},Hoodie:{}}),pp=C
     <div class="snp-add">${SN_PK.filter(t=>!pk[t]).map(t=>`<button class="so-ch2" data-pka="${esc(t)}">+ ${esc(t)}</button>`).join("")}</div>
     <div class="hint">Нажатие на размер — +1 штука. Цена — за одну штуку.</div>
     <button class="btn" data-pkadd ${n?"":"disabled"}>+ Добавить ${n||""} ${plural(n||5,["вещь","вещи","вещей"])}${sum?" · "+eur(sum):""}</button></div>`}
-function snManHTML(C){const c=C.mc||"",rb=snRB(),sz=SN_SZ[c]||[];
-  return `<div class="snm"><div class="fl">1 · Что это</div><div class="snm-cat">${SN_BIG.map(k=>`<button class="snm-t ${SN_TONE[k]}${c===k?" on":""}" data-mc="${k}">${itIco(k)}<span>${IT_CATL[k]}</span></button>`).join("")}</div>
-    <div class="so-chs">${SN_SMALL.map(k=>`<button class="so-ch2${c===k?" on":""}" data-mc="${k}">${IT_CATL[k]}</button>`).join("")}</div>
+function snManHTML(C){const c=C.mc||"",rb=snRB();
+  return `<div class="snm"><div class="fl">1 · Что это · листайте вправо</div>${catStripHTML(c,"mc")}
     ${c==="sport"?`<div class="sn-seg"><button class="${!C.spk?"on":""}" data-spk="0">Одна вещь</button><button class="${C.spk?"on":""}" data-spk="1">Спорт пачкой</button></div>`:""}
     <div class="fl">2 · Бренд</div>${rb.length?`<div class="so-chs">${rb.map(b=>`<button class="so-ch2${String(C.mb||"").toLowerCase()===b.toLowerCase()?" on":""}" data-mbr="${esc(b)}">${esc(b)}</button>`).join("")}</div>`:""}
     <input type="text" class="mB" value="${esc(C.mb||"")}" placeholder="${rb.length?"Другой бренд":"Бренд"}" list="nBL" autocomplete="off"><datalist id="nBL">${[...new Set(P.map(p=>p.brand))].sort().map(b=>`<option>${esc(b)}</option>`).join("")}</datalist>
     ${c==="sport"&&C.spk?`<div class="fl">3 · Что и сколько</div>${snPackHTML(C)}`:`
-    ${sz.length?`<div class="fl">3 · Размер</div><div class="snm-sz">${sz.map(z=>`<button class="${C.msz===z?"on":""}" data-msz="${z}">${z}</button>`).join("")}</div>`:`<input type="text" class="mS" value="${esc(C.ms||"")}" placeholder="Размер (если есть)">`}
+    ${SZ_GRID[c]?`<div class="fl">3 · Размер</div>${szStripHTML(c,C.msz,C.msg??szDefG(c,C.mb,C.msz,C.mt),"msz")}`:""}<input type="text" class="mS" value="${esc(C.ms||"")}" placeholder="${SZ_GRID[c]?"Другой размер":"Размер (если есть)"}">
     <div class="frow"><label class="snm-l"><small>Цена клиенту, €</small><input type="text" class="mP" value="${esc(C.mp||"")}" placeholder="0" inputmode="decimal"></label><label class="snm-l"><small>Закупка, € · видите только вы</small><input type="text" class="mK" value="${esc(C.mk||"")}" placeholder="0" inputmode="decimal"></label></div>
     <details class="snm-x"${C.mx?" open":""}><summary>Фото, модель, цвет, ссылка — по желанию</summary><div>
       <label class="sn-ph${C.mph?" on":""}"><input type="file" accept="image/*" class="mF" hidden><span>${C.mph?`<img src="${esc(C.mph)}" alt="">Фото добавлено · заменить`:SN_PH_HTML}</span></label>
@@ -5651,11 +5721,12 @@ function snManHTML(C){const c=C.mc||"",rb=snRB(),sz=SN_SZ[c]||[];
     <div class="snm-pv">${snManPv(C)}</div>
     <button class="btn" data-madd>+ Добавить вещь</button>`}</div>`}
 /* клик внутри быстрого ввода: true — обработан */
-function snManClick(t,C,root){let x;const re=()=>{const m=root.querySelector(".snm");if(m)m.outerHTML=snManHTML(C)};
-  if(x=t.closest("[data-mc]")){snManKeep(root,C);C.mc=C.mc===x.dataset.mc?"":x.dataset.mc;if(!(SN_SZ[C.mc]||[]).includes(C.msz))C.msz="";hap("light");re();return true}
+function snManClick(t,C,root){let x;const re=()=>{const m=root.querySelector(".snm");if(m){m.outerHTML=snManHTML(C);stripCenter(root.querySelector(".snm"))}};
+  if(x=t.closest("[data-mc]")){snManKeep(root,C);C.mc=C.mc===x.dataset.mc?"":x.dataset.mc;C.msz="";C.msg=undefined;hap("light");re();return true}
+  if(x=t.closest("[data-mszg]")){snManKeep(root,C);C.msg=+x.dataset.mszg;re();return true}
   if(x=t.closest("[data-spk]")){snManKeep(root,C);C.spk=x.dataset.spk==="1";re();return true}
-  if(x=t.closest("[data-mbr]")){snManKeep(root,C);C.mb=x.dataset.mbr;hap("light");re();return true}
-  if(x=t.closest("[data-msz]")){snManKeep(root,C);C.msz=C.msz===x.dataset.msz?"":x.dataset.msz;hap("light");re();return true}
+  if(x=t.closest("[data-mbr]")){snManKeep(root,C);C.mb=x.dataset.mbr;if(!C.msz)C.msg=undefined;hap("light");re();return true}
+  if(x=t.closest("[data-msz]")){snManKeep(root,C);C.msz=C.msz===x.dataset.msz?"":x.dataset.msz;if(C.msz)C.ms="";hap("light");re();return true}
   if(x=t.closest("[data-pkz]")){snManKeep(root,C);const p=C.pk[x.dataset.pkz];p[x.dataset.v]=(p[x.dataset.v]||0)+1;hap("light");re();return true}
   if(x=t.closest("[data-pkc]")){snManKeep(root,C);C.pk[x.dataset.pkc]={};re();return true}
   if(x=t.closest("[data-pka]")){snManKeep(root,C);C.pk[x.dataset.pka]={};re();return true}
@@ -5664,8 +5735,10 @@ function snManAdd(root,C){snManKeep(root,C);
   if(C.mc==="sport"&&C.spk){const pk=C.pk||{},out=[];for(const[t,z]of Object.entries(pk)){const L=SN_SZ.sport.filter(s=>z[s]);const q=L.reduce((a,s)=>a+z[s],0);if(!q)continue;out.push({brand:String(C.mb||"").trim(),title:t,size:L.map(s=>s+(z[s]>1?"×"+z[s]:"")).join(" · "),color:"",price:C.pkp&&C.pkp[t]||"",qty:q,photo:"",note:"",icon:"sport"})}
     if(!out.length){toast("Отметьте размеры и штуки");return null}if(!out[0].brand){toast("Укажите бренд");return null}snRBAdd(C.mb);C.pk={Leggings:{},Top:{},Hoodie:{}};C.pkp={};return{pack:out}}
   const brand=String(C.mb||"").trim(),title=String(C.mt||"").trim();if(!brand&&!title){toast("Укажите бренд");return null}
-  const it={brand,title,size:C.msz||String(C.ms||"").trim(),color:String(C.mcol||"").trim(),price:String(C.mp||"").trim(),cost:String(C.mk||"").trim(),photo:C.mph||"",url:/^https:\/\//.test(C.mu||"")?C.mu.trim():"",note:String(C.mn||"").trim(),icon:C.mc||""};
+  const it={brand,title,size:String(C.ms||"").trim()||C.msz||"",color:String(C.mcol||"").trim(),price:String(C.mp||"").trim(),cost:String(C.mk||"").trim(),photo:C.mph||"",url:/^https:\/\//.test(C.mu||"")?C.mu.trim():"",note:String(C.mn||"").trim(),icon:C.mc||""};
   snRBAdd(brand);Object.assign(C,{mt:"",mp:"",mk:"",mcol:"",mu:"",mn:"",ms:"",msz:"",mph:""});return it}
+/* «другой размер» вписан — чип снимается */
+const snManSzIn=(e,C,root)=>{if(e.target.classList.contains("mS")&&e.target.value.trim()&&C.msz){C.msz="";root.querySelectorAll("[data-msz].on").forEach(b=>b.classList.remove("on"))}};
 function snPickHTML(C,dest){return `<div class="sn-seg"><button class="${C.mode==="cat"?"on":""}" data-md="cat">Из каталога</button><button class="${C.mode==="man"?"on":""}" data-md="man">Вручную</button></div>
   ${C.mode==="cat"?`<input type="search" class="snC" value="${esc(C.cq)}" placeholder="Поиск: прада рюкзак, lv сумка" autocomplete="off"><div class="sn-res">${snCatRes(C,dest)}</div>`
   :snManHTML(C)}`}
@@ -5687,7 +5760,7 @@ function snPickClick(t,C,root,dest,redraw){let x;
     return{id:p.id,brand:p.brand,title:p.name,color:p.col||"",price:isPor(p)?"":priceFor(p,dest),photo:im?(im.thumb||im.src):"",sizes:sz,size,icon:P2IT[p.cat]||""}}
   if(t.closest("[data-madd],[data-pkadd]")){const it=snManAdd(root,C);if(it){const m=root.querySelector(".snm");if(m)m.outerHTML=snManHTML(C)}return it}
   return null}
-function snPickInput(e,C,root,dest){if(e.target.closest&&e.target.closest(".snm")){snManKeep(root,C);const pv=root.querySelector(".snm-pv");if(pv)pv.innerHTML=snManPv(C);return}if(!e.target.classList.contains("snC"))return;C.cq=e.target.value;clearTimeout(snPickInput.t);snPickInput.t=setTimeout(()=>{const r=root.querySelector(".sn-res");if(r)r.innerHTML=snCatRes(C,dest)},200)}
+function snPickInput(e,C,root,dest){if(e.target.closest&&e.target.closest(".snm")){snManSzIn(e,C,root);snManKeep(root,C);const pv=root.querySelector(".snm-pv");if(pv)pv.innerHTML=snManPv(C);return}if(!e.target.classList.contains("snC"))return;C.cq=e.target.value;clearTimeout(snPickInput.t);snPickInput.t=setTimeout(()=>{const r=root.querySelector(".sn-res");if(r)r.innerHTML=snCatRes(C,dest)},200)}
 /* при вводе в окне браузер иногда сдвигает весь экран (и снизу вылезает меню) — возвращаем на место */
 const snNoJump=d=>d.addEventListener("focusout",()=>setTimeout(()=>{const a=$("#app");if(a&&a.scrollTop)a.scrollTop=0},60));
 /* телефон: пустое поле → «+380 », при выходе — красиво с кодом страны (0956318179 → +380 95 631 81 79) */
@@ -5870,7 +5943,7 @@ async function soNew(reload,fresh){let cl=[],step=0,link=false,hl=-1;
     if(snDiscClick(t,S.items,()=>{hl=-1;items1();save()}))return;
     if(step===1){const it=snPickClick(t,S.C,B,S.dest,()=>{keep();draw()});if(it){(it.pack||[it]).forEach(x=>S.items.push(x));hl=S.items.length-1;items1();save();if(!it.pack)snCost(it,()=>{items1();save()});toast(it.pack?"Добавлено: "+it.pack.reduce((a,x)=>a+x.qty,0)+" вещей":"Добавлено в заказ: "+itNm(it));
         {const sb=d.querySelector(".sh-b");if(sb)sb.scrollTo({top:0,behavior:"smooth"})}setTimeout(()=>{hl=-1},1600)}
-      if(t.closest("[data-md],[data-pid],[data-madd],[data-pkadd],[data-mc],[data-spk],[data-mbr],[data-msz],[data-pkz],[data-pkc],[data-pka],[data-snmd],[data-pidback],[data-pidc],[data-psz],[data-pidadd],[data-br],[data-ct],[data-sng],[data-snsc]"))return}
+      if(t.closest("[data-md],[data-pid],[data-madd],[data-pkadd],[data-mc],[data-mszg],[data-spk],[data-mbr],[data-msz],[data-pkz],[data-pkc],[data-pka],[data-snmd],[data-pidback],[data-pidc],[data-psz],[data-pidadd],[data-br],[data-ct],[data-sng],[data-snsc]"))return}
     if(x=t.closest("[data-ds]")){keep();S.dest=x.dataset.ds;draw();return}
     if(x=t.closest("[data-hd]")){keep();S.hand=x.dataset.hd==="1";draw();return}
     if(x=t.closest("[data-rp]")){keep();const r=rcL()[+x.dataset.rp];if(r){useRc(r);hap("light")}draw();return}
@@ -6008,7 +6081,7 @@ function soOrder(l,reload,all=[]){if(!l)return;let dst=l.dest||"ua";const ua=dst
     if(x=t.closest("[data-odst]")){dst=x.dataset.odst;d.querySelectorAll("[data-odst]").forEach(y=>y.classList.toggle("on",y===x));autoD();drawDv();return}
     if(x=t.closest("[data-orp]")){const r=rcAll[+x.dataset.orp];if(r){fillD(r,true);dst=r.dest;d.querySelectorAll("[data-odst]").forEach(y=>y.classList.toggle("on",y.dataset.odst===dst));dvTouched=true;dvAuto="";hap("light");drawDv()}return}
     if(t.closest("[data-addo]")){adding=true;drawI();return}if(t.closest("[data-addx]")){adding=false;drawI();return}
-    if(adding){const it=snPickClick(t,C,B.querySelector(".sn-add"),l.dest||"ua",drawI);if(it){(it.pack||[it]).forEach(x=>items.push(x));if(!it.pack)snCost(it,drawI);toast("Добавлено — не забудьте «Сохранить»");adding=false;drawI();return}if(t.closest("[data-md],[data-br],[data-ct],[data-pid],[data-madd],[data-pkadd],[data-mc],[data-spk],[data-mbr],[data-msz],[data-pkz],[data-pkc],[data-pka],[data-snmd],[data-pidback],[data-pidc],[data-psz],[data-pidadd],[data-sng],[data-snsc]"))return}
+    if(adding){const it=snPickClick(t,C,B.querySelector(".sn-add"),l.dest||"ua",drawI);if(it){(it.pack||[it]).forEach(x=>items.push(x));if(!it.pack)snCost(it,drawI);toast("Добавлено — не забудьте «Сохранить»");adding=false;drawI();return}if(t.closest("[data-md],[data-br],[data-ct],[data-pid],[data-madd],[data-pkadd],[data-mc],[data-mszg],[data-spk],[data-mbr],[data-msz],[data-pkz],[data-pkc],[data-pka],[data-snmd],[data-pidback],[data-pidc],[data-psz],[data-pidadd],[data-sng],[data-snsc]"))return}
     if(x=t.closest("[data-sz]")){items[+x.dataset.sz].size=x.dataset.v;drawI();return}
     if(x=t.closest("[data-rm]")){if(items.length<2)return toast("Последнюю вещь не убрать — отмените заказ этапом «Отменён»");items.splice(+x.dataset.rm,1);drawI();return}
     if(snDiscClick(t,items,drawI))return;
@@ -6806,7 +6879,11 @@ $("#ofHome").addEventListener("click",e=>{const t=e.target;let x;
   if(x=t.closest("[data-ofo]")){const l=ofAll().find(y=>y._id===x.dataset.ofo);l&&soOrder(l,()=>ofLoad(true),ofAll());return}
   if(x=t.closest("[data-ofgo]"))ofGo(x.dataset.ofgo)});
 /* /beta.html?go=office или t.me/…?startapp=office — сразу Офис */
-async function officeOpenFromLink(){if(!/[?&](go=office|tgWebAppStartParam=office)(&|$)/.test(location.search))return;if(!authBody())return authGate(true);if(!ME)throw 0;if(!isStaff())return toast("Офис — только для команды");ofOpen()}
+/* t.me/…?startapp=rq_<id> (из напоминания в Telegram) или ?go=office&req=<id> — Офис и сразу эта заявка */
+async function officeOpenFromLink(){let sp="";try{sp=(TGW&&TGW.initDataUnsafe&&TGW.initDataUnsafe.start_param)||new URLSearchParams(location.search).get("tgWebAppStartParam")||""}catch(e){}
+  const rq=(sp.match(/^rq_([0-9a-f]{6,24})$/)||[])[1]||(new URLSearchParams(location.search).get("req")||"").replace(/^req\./,"").replace(/[^0-9a-f]/g,"");
+  if(!(/[?&]go=office(&|$)/.test(location.search)||sp==="office"||rq))return;if(!authBody())return authGate(true);if(!ME)throw 0;if(!isStaff())return toast("Офис — только для команды");ofOpen();
+  if(rq){try{const D=await soCall("pult"),r=(D.reqs||[]).find(x=>x._id==="req."+rq);await openPult();if(r)setTimeout(()=>puOpen(r,()=>{}),350);else toast("Заявка уже закрыта или удалена")}catch(e){toast(e.message)}}}
 
 /* /beta.html?go=fin или t.me/…?startapp=fin — сразу финансы (только владелец и отмеченные; сервер всё равно проверяет) */
 async function finOpenFromLink(){if(!/[?&](go=fin|tgWebAppStartParam=fin)(&|$)/.test(location.search))return;if(!authBody())return authGate(true);if(!ME)throw 0;
