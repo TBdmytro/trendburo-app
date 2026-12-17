@@ -23,3 +23,8 @@ test("scan: bad image refused, unknown values dropped", async () => {
   const c = cleanOrderScan({ client: { phone: "12" }, items: [], delivery: { npType: "rocket" }, dest: "moon" }, {});
   assert.equal(c.client.phone, ""); assert.equal(c.delivery.npType, "branch"); assert.equal(c.dest, "ua");
 });
+
+test("скрин → категория вещи: только из списка, иначе пусто (17.12)", () => {
+  const c = cleanOrderScan({ client: {}, items: [{ brand: "Dior", title: "Lady Dior", cat: "bag" }, { brand: "Alo", title: "Leggings", cat: "sport" }, { brand: "X", title: "Y", cat: "rocket" }], delivery: {}, dest: "ua" }, {});
+  assert.deepEqual(c.items.map(i => i.cat), ["bag", "sport", ""]);
+});

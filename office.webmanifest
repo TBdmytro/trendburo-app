@@ -1,0 +1,17 @@
+{
+  "id": "/office",
+  "name": "TB Офис",
+  "short_name": "Офис",
+  "description": "Офис Trend Büro — пульт, заказы, финансы, таблицы и диаграммы для команды",
+  "lang": "ru",
+  "start_url": "/beta.html?go=office",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#26282c",
+  "theme_color": "#26282c",
+  "icons": [
+    { "src": "/icons/office-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/office-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/office-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

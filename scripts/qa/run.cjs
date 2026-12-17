@@ -44,7 +44,7 @@ async function main() {
       await p.fill("#snQ", "@new.client"); await p.waitForTimeout(200);
       ok("«Дальше» включилась после ника", !(await p.evaluate(() => document.querySelector("[data-nx]").disabled)));
       await p.click("[data-nx]"); await p.waitForTimeout(300); await p.click("[data-md=man]"); await p.waitForTimeout(200);
-      await p.fill(".mB", "Alo Yoga"); await p.fill(".mT", "Airlift legging"); await p.fill(".mS", "S"); await p.fill(".mP", "120");
+      await p.evaluate(() => document.querySelectorAll(".snm-x").forEach(d => d.open = true)); await p.fill(".mB", "Alo Yoga"); await p.fill(".mT", "Airlift legging"); await p.fill(".mS", "S"); await p.fill(".mP", "120");
       ok("кнопка «Добавить вещь» видна и не закрыта", (await vis("[data-madd]")) === "ok", await vis("[data-madd]"));
       await p.click("[data-madd]"); await p.waitForTimeout(300);
       for (let i = 0; i < 3; i++) { await p.click('[data-qp="0"]'); await p.waitForTimeout(80); }
@@ -72,7 +72,7 @@ async function main() {
       await p.fill("#snQ", "ольга"); await p.waitForTimeout(300);
       ok("клиент находится по имени", (await p.evaluate(() => document.querySelectorAll(".sn-cc").length)) > 0);
       await p.click(".sn-cc"); await p.waitForTimeout(200); await p.click("[data-nx]"); await p.waitForTimeout(300);
-      await p.click("[data-md=man]"); await p.fill(".mB", "Dior"); await p.fill(".mT", "Book Tote"); await p.fill(".mP", "3960"); await p.click("[data-madd]"); await p.waitForTimeout(200);
+      await p.click("[data-md=man]"); await p.evaluate(() => document.querySelectorAll(".snm-x").forEach(d => d.open = true)); await p.fill(".mB", "Dior"); await p.fill(".mT", "Book Tote"); await p.fill(".mP", "3960"); await p.click("[data-madd]"); await p.waitForTimeout(200);
       await p.click("[data-nx]"); await p.waitForTimeout(300); await shot("6-доставка-старый");
       ok("адрес старого клиента подставился", (await p.evaluate(() => (document.querySelector("#dC") || {}).value)) === "Київ");
     });
@@ -83,7 +83,7 @@ async function main() {
       await p.evaluate(() => { const _m = window.meCall; window.DB = []; let n = 0; window.meCall = async x => { if (x.op !== "order") return _m(x); n++; if (n === 3) return { error: "Немає звʼязку з сервером", code: "net" };
           DB.push(JSON.parse(JSON.stringify(x.d))); return { lead: {}, link: "https://t.me/x?startapp=o_" + DB.length }; }; soNew(() => {}, true); });
       await p.waitForTimeout(500); await p.fill("#snQ", "ольга"); await p.waitForTimeout(300); await p.click(".sn-cc"); await p.waitForTimeout(200); await p.click("[data-nx]"); await p.waitForTimeout(300); await p.click("[data-md=man]");
-      for (let i = 1; i <= 5; i++) { await p.fill(".mB", "Dior"); await p.fill(".mT", "Item " + i); await p.fill(".mP", String(i * 100)); await p.click("[data-madd]"); await p.waitForTimeout(120); }
+      await p.evaluate(() => document.querySelectorAll(".snm-x").forEach(d => d.open = true)); for (let i = 1; i <= 5; i++) { await p.fill(".mB", "Dior"); await p.fill(".mT", "Item " + i); await p.fill(".mP", String(i * 100)); await p.click("[data-madd]"); await p.waitForTimeout(120); }
       await p.evaluate(() => document.querySelector("[data-py=prepay]").click()); await p.waitForTimeout(200); await p.fill("#snPp", "400");
       await p.evaluate(() => document.querySelector("[data-nx]").click()); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector("[data-nx]").click()); await p.waitForTimeout(300);
       await p.evaluate(() => document.querySelector("#snSp").click()); await p.waitForTimeout(300);
@@ -172,7 +172,7 @@ async function main() {
     await step("новый заказ: нет ответа", async () => {
       await fresh(); await p.evaluate(() => { const _m = window.meCall; let n = 0; window.meCall = async x => { const r = await _m(x); return x.op === "order" ? ++n === 1 ? { error: "Размер?", code: "400" } : n === 2 ? { error: "Немає звʼязку з сервером", code: "net" } : r : r; }; soNew(() => {}, true); });
       await p.waitForTimeout(500); await p.fill("#snQ", "ольга"); await p.waitForTimeout(300); await p.click(".sn-cc"); await p.waitForTimeout(200); await p.click("[data-nx]"); await p.waitForTimeout(300); await p.click("[data-md=man]");
-      await p.fill(".mB", "Dior"); await p.fill(".mT", "Bag"); await p.fill(".mP", "500"); await p.click("[data-madd]"); await p.waitForTimeout(150);
+      await p.evaluate(() => document.querySelectorAll(".snm-x").forEach(d => d.open = true)); await p.fill(".mB", "Dior"); await p.fill(".mT", "Bag"); await p.fill(".mP", "500"); await p.click("[data-madd]"); await p.waitForTimeout(150);
       const nx = async () => { await p.evaluate(() => document.querySelector("[data-nx]").click()); await p.waitForTimeout(300); }, mk = async () => { await p.evaluate(() => document.querySelector("[data-mk]").click()); await p.waitForTimeout(400); };
       await nx(); await nx(); await mk();
       await p.evaluate(() => document.querySelector(".sn-f [data-bk]").click()); await p.waitForTimeout(300);
@@ -418,6 +418,40 @@ async function main() {
       await p.evaluate(() => popAll());
     });
     // 8. Вишлисты целиком: клиент, гость (100 / 200 / целиком), менеджер, статусы и кнопки
+    // 9. Офис (17.12): отдельный раздел команды — главная, таблицы, диаграммы, клиенты; деньги только с ME.fin
+    await step("офис", async () => {
+      await fresh(); if (!(await p.evaluate(() => typeof ofOpen === "function"))) return;
+      await p.evaluate(() => { ME = { staff: true, fin: true }; const d = n => new Date(Date.now() - n * 864e5).toISOString();
+        const L = [{ _id: "a", status: "paid", createdAt: d(0), paidAt: d(0), cname: "Ольга", total: 3600, cost: 2900, items: [{ brand: "Dior", title: "Lady Dior", price: 3600, icon: "bag" }], dest: "ua", delivery: { city: "Київ" } },
+          { _id: "b", status: "bought", createdAt: d(1), cname: "Марія", payLater: true, prepaid: 100, total: 585, cost: 430, items: [{ brand: "Golden Goose", title: "Super-Star", size: "39", price: 585 }], dest: "ua", delivery: { city: "Львів" } },
+          { _id: "c", status: "cancelled", createdAt: d(2), cname: "Тест", total: 100, items: [{ brand: "X", price: 100 }] }];
+        window.meCall = async x => x.op === "leads" ? { leads: L } : x.op === "pult" ? { counts: { reqs: 2, urgent: 1 } } : {}; ofOpen(); });
+      await p.waitForTimeout(700); await shot("12-офис");
+      ok("офис: открыт свой раздел, клиентская панель спрятана", await p.evaluate(() => document.querySelector("#t-office").classList.contains("on") && document.getElementById("app").classList.contains("in-office")));
+      ok("офис: «Новый заказ» и 6 плиток", await p.evaluate(() => !!document.querySelector("[data-ofnew]") && document.querySelectorAll(".of-t").length === 6), await txt("#ofHome"));
+      ok("офис: нам должны 485 € (585 − передоплата 100)", /485/.test(await txt(".of-kpi")), await txt(".of-kpi"));
+      ok("офис: нет «Ми на зв'язку» внутри", await p.evaluate(() => !document.querySelector("#t-office footer.cft")));
+      await p.evaluate(() => ofTable()); await p.waitForTimeout(500); await shot("12а-таблицы");
+      ok("таблицы: 2 заказа (отменённый не в «Все»)", await p.evaluate(() => document.querySelectorAll(".ot-t tbody tr[data-ofo]").length === 2), await txt(".ot-sum"));
+      ok("таблицы: категория из названия — Обувь", /Обувь/.test(await txt(".ot-t tbody")), await txt(".ot-t tbody"));
+      await p.evaluate(() => pop()); await p.evaluate(() => ofCharts()); await p.waitForTimeout(500); await shot("12б-диаграммы");
+      ok("диаграммы: 12 месяцев и категории", await p.evaluate(() => document.querySelectorAll(".oc-bars button").length === 12 && document.querySelectorAll(".oc-row").length >= 2));
+      await p.evaluate(() => pop()); await p.evaluate(() => { ME = { staff: true }; ofRender(); }); await p.waitForTimeout(200);
+      ok("офис без доступа к деньгам: нет «Финансы» и заработка", await p.evaluate(() => !document.querySelector('[data-ofgo="fin"]') && !/заработок/.test(document.querySelector(".of-kpi").innerText)));
+      await p.evaluate(() => ofTable()); await p.waitForTimeout(300);
+      ok("таблицы без доступа: нет закупки и заработка", await p.evaluate(() => !/Закупка|Заработок/.test([...document.querySelectorAll(".ot-t th")].map(x => x.textContent).join(" "))));
+      ok("офис: по-русски", (await uaWords("#ofHome", "Марія")) === "", await uaWords("#ofHome", "Марія"));
+    });
+    // 9а. Быстрый ввод вещи (17.12): категория → бренд → размер → цена; спорт пачкой
+    await step("быстрый ввод", async () => {
+      await fresh(); if (!(await p.evaluate(() => typeof snManAdd === "function"))) return;
+      const r = await p.evaluate(() => { const box = document.createElement("div"); document.body.append(box); const C = { mode: "man", mc: "clothes", mb: "Dior", msz: "M", mp: "1450", mk: "1300" };
+        box.innerHTML = snManHTML(C); const it = snManAdd(box, C); const C2 = { mode: "man", mc: "sport", spk: true, mb: "Alo Yoga", pk: { Leggings: { S: 2, M: 1 }, Top: { S: 2 } }, pkp: { Leggings: "128", Top: "78" } };
+        box.innerHTML = snManHTML(C2); box.querySelectorAll("[data-pkp]").forEach(i => i.value = C2.pkp[i.dataset.pkp]); const pk = snManAdd(box, C2); box.remove();
+        return { nm: itNm(it), icon: it.icon, size: it.size, price: it.price, cost: it.cost, pack: pk && pk.pack.map(x => [x.title, x.size, x.qty, x.price].join("|")) }; });
+      ok("вручную: «Dior · Одежда», размер M, цена и закупка", r.nm === "Dior · Одежда" && r.icon === "clothes" && r.size === "M" && r.price === "1450" && r.cost === "1300", JSON.stringify(r));
+      ok("спорт пачкой: по строке на модель с размерами и штуками", JSON.stringify(r.pack) === JSON.stringify(["Leggings|S×2 · M|3|128", "Top|S×2|2|78"]), JSON.stringify(r.pack));
+    });
     await step("вишлисты", async () => { await require("./wl.cjs")(b, F, ok, out); });
 
     R.ok = !R.errors.length && R.checks.every(c => c.ok);
