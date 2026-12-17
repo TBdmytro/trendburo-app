@@ -185,6 +185,16 @@ async function main() {
       ok("заказ: после повтора — «Заказ создан»", /1 заказ/.test(await txt(".sn-done")), await txt(".sn-done"));
     });
 
+    // 5-0. «Клиент»: большие суммы и код заказа видны целиком (17.12, п.56, 58, 59)
+    await step("клиент: ширина", async () => {
+      await fresh(); for (const [t, c] of [[219999, 96944], [1250000, 90000]]) {
+        await p.evaluate(([t, c]) => { closeSheet(true); const A = [0, 1].map(i => ({ _id: "w" + i, number: "TB-100" + i + "-7KQ2", _type: "lead", status: "paid", createdAt: "2026-12-1" + i, cust: "c" + i, dest: i ? "eu" : "ua", cname: i ? "Максиміліана" : "Ольга", total: i ? 19999 : t, cost: i ? 9000 : c, items: [{ brand: "Dior", title: "Lady Dior medium in patent cannage", price: t }], delivery: {} }));
+          try { CFAM = [{ id: "f1", name: "Семья", keys: ["c0", "c1"] }]; } catch (e) {} soClient(A[1], A, () => {}); }, [t, c]);
+        await p.waitForTimeout(500); if (t < 1e6) await shot("9-клиент-суммы");
+        const bad = await p.evaluate(() => [...document.querySelectorAll(".cl-stats b,.cl-no b,.cl-sum b,.so-no b")].filter(e => { const g = document.createRange(); g.selectNodeContents(e); const w = g.getBoundingClientRect(), o = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 && e.clientWidth || w.right > o.right + 1 || w.height > 26; }).map(e => e.textContent).join(" | "));
+        ok(`клиент: суммы и код заказа целиком, в одну строку (${t} €)`, bad === "" && (await p.evaluate(() => document.querySelectorAll(".cl-no b").length)) > 0, bad); }
+    });
+
     // 5. Клиент-семья (beta): фильтр по человеку не ломает счётчик посылок (14.12: было «4 посылка»)
     await step("семья", async () => {
       await fresh(); if (!(await p.evaluate(() => typeof famLoad === "function"))) return;
