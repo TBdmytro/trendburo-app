@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=3">
+<script>/* Офис — отдельное приложение: сразу Офис, без заставки и ленты витрины (17.12) */if(/[?&](go=office|tgWebAppStartParam=(office|rq_[0-9a-f]+))(&|$)/.test(location.search)){document.documentElement.classList.add("office-boot");setTimeout(function(){document.documentElement.classList.remove("office-boot")},15000)}</script>
 <script>/* Офис отдельной иконкой: /beta.html?go=office — значок и имя «TB Офис» на рабочем столе / экране «Домой» (17.12) */
 (function(){if(!/[?&](go=office|tgWebAppStartParam=office)(&|$)/.test(location.search))return;var q=function(s){return document.querySelector(s)};q('link[rel="manifest"]').href="/office.webmanifest";q('link[rel="apple-touch-icon"]').href="/icons/office-apple.png";document.title="TB Офис";addEventListener("DOMContentLoaded",function(){document.title="TB Офис"});var m=document.createElement("meta");m.name="apple-mobile-web-app-title";m.content="TB Офис";document.head.appendChild(m)})();</script>
 <script>/* финансы отдельной иконкой: /beta.html?go=fin — своя иконка и имя «TB Финансы» при установке на рабочий стол / экран «Домой» */
@@ -2424,6 +2425,41 @@ div.done{margin:10px 18px;padding:22px 18px;border-radius:20px;background:var(--
 .of-how{display:flex;flex-direction:column;gap:10px;font-size:14.5px;line-height:1.45}.of-how p{margin:0;color:#4a4c51}.of-how h4{margin:8px 0 0;font-size:16px}.of-how ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}.of-how .of-sm{font-size:12.5px;color:#8e8e93}
 .of-link{display:flex;align-items:center;gap:8px;background:#f2f3f4;border-radius:12px;padding:8px 8px 8px 12px}.of-link span{flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.of-link button{border:0;background:#26282c;color:#fff;border-radius:9px;font:inherit;font-size:13px;font-weight:600;padding:7px 11px;cursor:pointer}
 .pu-rmal{display:flex;align-items:center;gap:10px;background:#f8ebe0;color:#7d5e45;border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:600;margin:0 0 10px}
+/* ===== ОФИС v2 (17.12): отдельное приложение, панели, бордовый акцент ===== */
+:root{--ofa:#6e2737;--ofa2:#9c5a66;--ofal:#f4e9eb;--ofam:#d9bfc4}
+html.office-boot #splash,html.office-boot #tabbar,html.office-boot .gate{display:none!important}
+html.office-boot body::after{content:"TB";position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:#f2f3f4;color:#6e2737;font:800 34px/1 Onest,system-ui,sans-serif;letter-spacing:.08em}
+#app:not(.in-office) #fTabbar{display:none}
+#app.in-office>#fTabbar{z-index:60}
+#app.in-office>.screen.pushed .scroll{padding-bottom:calc(104px + var(--sb))}
+#app.in-office .f-tabbar button[aria-current="page"]{color:#f3c9d1}
+#app.in-office .f-tabbar button[aria-current="page"]::after{background:#f3c9d1}
+.of-new{background:var(--ofa);box-shadow:0 6px 18px rgba(110,39,55,.22)}
+.of-kpi b.r,.of-kpi em{color:var(--ofa)}
+.of-alert{background:var(--ofal);color:var(--ofa)}.of-alert i{background:var(--ofa)}
+.oc-bars i{background:var(--ofam)}.oc-bars .on i{background:var(--ofa)}
+.ot-ch button.on{background:var(--ofa);border-color:var(--ofa)}
+.of-hd .of-r{display:flex;align-items:center;gap:8px}.of-exit{border:0;background:#fff;color:var(--ofa);font:inherit;font-size:13px;font-weight:600;border-radius:12px;padding:8px 11px;cursor:pointer}
+.of-me{background:var(--ofa)}
+.of-tiles.c3{grid-template-columns:repeat(3,1fr)}.of-tiles.c3 .of-t{min-height:96px;padding:12px}.of-tiles.c3 .of-t b{font-size:15px}.of-tiles.c3 .of-t small{font-size:11.5px}
+.of-wk{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:96px;margin-top:8px}.of-wk div{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px}.of-wk i{display:block;border-radius:5px 5px 2px 2px;background:var(--ofam);min-height:3px}.of-wk .on i{background:var(--ofa)}.of-wk em{font-style:normal;font-size:10px;color:#8e8e93;text-align:center}
+.of-card{background:#fff;border-radius:18px;padding:13px 14px}.of-card .oc-h{margin-bottom:2px}
+.of-att{display:flex;flex-direction:column}.of-att button{border:0;background:none;font:inherit;color:inherit;display:flex;align-items:center;gap:10px;padding:9px 0;text-align:left;cursor:pointer;font-size:14px}.of-att button+button{border-top:.5px solid #ececf0}.of-att i{width:8px;height:8px;border-radius:50%;background:var(--ofa);flex:none}.of-att b{margin-left:auto;font-size:14px}.of-att .ok i{background:#2f8a4e}
+.navbar .of-subl{display:flex;gap:6px;margin-left:auto;flex:none}.of-subl button{border:0;background:var(--ofal);color:var(--ofa);font:inherit;font-size:12.5px;font-weight:600;border-radius:11px;padding:7px 10px;white-space:nowrap;cursor:pointer}
+.of-subs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 16px 2px}.of-subs::-webkit-scrollbar{display:none}
+#app.in-office .fn-tb{top:calc(52px + var(--st));bottom:auto;border-top:0;border-bottom:1px solid #d1d1d6;padding:4px 8px 5px}
+#app.in-office .so-scr .fn-body{padding-top:58px}
+.ob{padding:4px 16px 30px;display:flex;flex-direction:column;gap:10px;font-family:Onest,system-ui,sans-serif;color:#1c1c1e}
+.ob-seg{display:flex;gap:3px;background:#eef0f2;border-radius:12px;padding:3px}.ob-seg button{flex:1;border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:#6d7076;border-radius:10px;padding:8px 0;cursor:pointer}.ob-seg button[aria-selected="true"]{background:#fff;color:var(--ofa);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ob-mon{display:flex;align-items:center;justify-content:space-between}.ob-mon b{font-size:17px}.ob-mon button{border:0;background:#f2f3f4;width:36px;height:36px;border-radius:11px;font-size:20px;color:#26282c;cursor:pointer}
+.ob-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ob-kpi div{background:#f7f7f8;border-radius:16px;padding:11px 13px}.ob-kpi .w{grid-column:1/-1}.ob-kpi small{display:block;font-size:12px;color:#6d7076}.ob-kpi b{font-size:21px;font-weight:800}
+.ob .ok{color:#2f7a4a}.ob .neg{color:var(--ofa)}
+.ob-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:120px;margin-top:10px}.ob-bars>div{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}.ob-bars span{flex:1;display:flex;align-items:flex-end;gap:3px}.ob-bars i{flex:1;border-radius:4px 4px 2px 2px;min-height:2px;display:block}.ob-bars i.in{background:#a8c1ad}.ob-bars i.out{background:var(--ofam)}.ob-bars .on i.out{background:var(--ofa)}.ob-bars .on i.in{background:#2f7a4a}.ob-bars em{font-style:normal;font-size:10.5px;color:#8e8e93;text-align:center}.ob-bars .on em{color:#26282c;font-weight:700}
+.ob-k{display:inline-block;width:8px;height:8px;border-radius:2px;margin:0 3px 0 6px}.ob-k.in{background:#a8c1ad}.ob-k.out{background:var(--ofa)}
+.ob-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-bottom:.5px solid #ececf0}.ob-row:last-child{border-bottom:0}.ob-row small{color:#8e8e93;margin-right:4px}
+.ob-note{font-size:12.5px;color:#8e8e93;margin:0;line-height:1.45}
+.ob-btns{display:flex;gap:8px}.ob-btns button{flex:1;border:0;background:var(--ofa);color:#fff;font:inherit;font-size:14px;font-weight:600;border-radius:14px;padding:13px 10px;cursor:pointer}.ob-btns button+button{flex:0 0 auto;background:var(--ofal);color:var(--ofa)}
+.ot-t tr.ob-on td{background:var(--ofal)}
 /* быстрый ввод вещи: категория первой, бренд, размер, цена (17.12) */
 .snm{display:flex;flex-direction:column;gap:8px}
 .snm-cat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -6836,6 +6872,79 @@ function ofHowIcon(){openSheet("Значок «TB Офис» на телефон
   <h4>Android</h4><ol><li>Откройте ссылку в <b>Chrome</b>.</li><li>Меню ⋮ → <b>«Установить приложение»</b> или «Добавить на главный экран».</li><li>Откройте значок <b>TB Офис</b>, войдите и нажмите «Включить уведомления».</li></ol>
   <p class="of-sm">iPhone — с iOS 16.4 и новее. Значок «TB Финансы» ставится так же — по ссылке из финансов.</p></div>`);
   const sh=document.querySelector(".sheet");sh&&sh.addEventListener("click",e=>{if(e.target.closest("[data-ofcp]"))copy(OF_URL,e.target.closest("[data-ofcp]"));if(e.target.closest("[data-ofext]"))try{TGW.openLink(OF_URL,{try_instant_view:false})}catch(x){location.href=OF_URL}})}
+/* ===== ОФИС v2 (17.12): отдельное приложение — панели Сводка · Заказы · Пульт · Финансы · Бухучёт, акцент бордовый ===== */
+const OF_BOOT=/[?&](go=office|tgWebAppStartParam=(office|rq_[0-9a-f]+))(&|$)/.test(location.search); // открыли значком «TB Офис» / ссылкой — без витрины
+let OF_CUR="home";
+const OF_TABS=()=>[["home","Сводка",'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'],
+  ["orders","Заказы",'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'],["pult","Пульт",'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'],
+  ...(ofFin()?[["fin","Финансы",'<path d="M4 20h16"/><rect x="5" y="12" width="3" height="6" rx="1"/><rect x="10.5" y="8" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="14" rx="1"/>'],["books","Бухучёт",'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>']]:[["table","Таблицы",'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M4 15h16M10 5v14"/>']])];
+function ofTabs(){const tb=$("#fTabbar");if(!tb)return;const T=OF_TABS();tb.style.gridTemplateColumns=`repeat(${T.length},1fr)`;
+  tb.innerHTML=T.map(([k,v,ic])=>`<button data-f="${k}"${OF_CUR===k?' aria-current="page"':""}><svg viewBox="0 0 24 24">${ic}</svg>${v}</button>`).join("")}
+const ofSetCur=k=>{OF_CUR=k;$$("#fTabbar button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.f===k));$$("#fTabbar button[aria-current]").forEach(b=>b.setAttribute("aria-current","page"))};
+const ofTop=()=>[...document.querySelectorAll("#app > .screen.pushed")].pop();
+/* панель = корневой экран Офиса: при переключении прошлые экраны закрываются */
+async function ofPanel(k){hap&&hap("light");closeSheet&&closeSheet(true);popAll();ofSetCur(k);
+  if(k==="home"){const sc=$("#t-office .scroll");sc&&sc.scrollTo({top:0,behavior:"smooth"});ofLoad(true);return}
+  if(k==="orders"){await openStaffOrders();ofSub(ofTop(),[["table","Таблица · Excel"],["clients","Клиенты"],["chart","Диаграммы"]]);return}
+  if(k==="pult")return openPult();
+  if(k==="fin"){if(OFC.leads===null&&!(await ofReady()))return;soFin(ofAll());ofSub(ofTop(),[["chart","Диаграммы"],["books","Бухучёт"]],true);return}
+  if(k==="books"){if(OFC.leads===null&&!(await ofReady()))return;return ofBooks()}
+  if(k==="table"){if(OFC.leads===null&&!(await ofReady()))return;return ofTable()}}
+/* ссылки-ярлыки под заголовком панели: Заказы → Таблица, Клиенты, Диаграммы */
+function ofSub(s,L,nav){if(!s)return;const h=`<div class="of-subl">${L.map(([k,v])=>`<button class="press" data-ofsub="${k}">${v}</button>`).join("")}</div>`;
+  if(nav){const nb=s.querySelector(".navbar");if(nb&&!nb.querySelector(".of-subl")){const sp=nb.querySelector(':scope > span[style*="width:38px"]');sp?sp.outerHTML=h:nb.insertAdjacentHTML("beforeend",h)}}
+  else{const sc=s.querySelector(".scroll");if(sc&&!sc.querySelector(".of-subl"))sc.insertAdjacentHTML("afterbegin",h.replace('class="of-subl"','class="of-subl of-subs"'))}
+  s.addEventListener("click",e=>{const b=e.target.closest("[data-ofsub]");if(!b)return;const k=b.dataset.ofsub;if(k==="books")return ofPanel("books");ofGo(k)})}
+
+/* ===== Бухучёт: деньги за месяц, расходы по статьям, закупки по бутикам/брендам, отчёт для бухгалтера ===== */
+async function ofBooks(){if(!ofFin())return toast("Бухучёт закрыт — доступ выдаёт владелец");
+  const L=ofAll().filter(ofLive),now=new Date();let F=null,tab="money",ym=[now.getFullYear(),now.getMonth()];
+  const s=push("Бухучёт",`<div class="ob"><div class="ot-hd"><h1>Бухучёт</h1></div><div class="ob-seg" role="tablist">${[["money","Деньги"],["ex","Расходы"],["buy","Закупки"],["rep","Отчёт"]].map(([k,v])=>`<button data-obt="${k}" role="tab">${v}</button>`).join("")}</div>
+    <div class="ob-mon"><button data-obm="-1" aria-label="Прошлый месяц">‹</button><b></b><button data-obm="1" aria-label="Следующий месяц">›</button></div><div class="ob-b"></div></div>`,{foot:"<span></span>"});
+  try{F=await soCall("fin")}catch(e){F={err:1}}
+  const exps=()=>{const out=[];if(F&&F.years)Object.entries(F.years).forEach(([y,v])=>(v.list||[]).forEach(e=>out.push(e)));return out};
+  const mKey=(y,m)=>`${y}-${String(m+1).padStart(2,"0")}`,inM=(d,y,m)=>d&&d.getFullYear()===y&&d.getMonth()===m;
+  const month=(y,m)=>{const paid=L.filter(l=>inM(soPaidAt(l),y,m)),pre=L.filter(l=>!soPaidAt(l)&&+l.prepaid>0&&inM(soAt(l),y,m)),ex=exps().filter(e=>String(e.d||"").startsWith(mKey(y,m)));
+    const rev=paid.reduce((a,l)=>a+soMoney(l).t,0),preS=pre.reduce((a,l)=>a+(parseFloat(String(l.prepaid).replace(",","."))||0),0),cost=paid.reduce((a,l)=>a+(soMoney(l).c||0),0),exS=ex.reduce((a,e)=>a+(+e.a||0),0);
+    return{paid,pre,ex,rev,preS,cost,exS,inc:rev+preS,out:cost+exS,gross:rev-cost,net:rev-cost-exS,noCost:paid.filter(l=>!soMoney(l).c).length}};
+  const MON=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+  const six=()=>{const r=[];for(let i=5;i>=0;i--){const d=new Date(ym[0],ym[1]-i,1);r.push([d.getFullYear(),d.getMonth()])}return r};
+  const draw=()=>{const [y,m]=ym,M=month(y,m),B=s.querySelector(".ob-b");s.querySelector(".ob-mon b").textContent=MON[m]+" "+y;
+    s.querySelectorAll("[data-obt]").forEach(b=>b.setAttribute("aria-selected",b.dataset.obt===tab));s.querySelector(".ob-mon").hidden=tab==="rep"&&false;
+    if(tab==="money"){const S=six().map(([a,b])=>[a,b,month(a,b)]),mx=Math.max(1,...S.flatMap(x=>[x[2].inc,x[2].out]));
+      B.innerHTML=`<div class="ob-kpi"><div><small>Пришло</small><b class="num ok">+${eur(M.inc)}</b></div><div><small>Ушло</small><b class="num">−${eur(M.out)}</b></div><div class="w"><small>Разница за месяц</small><b class="num ${M.inc-M.out<0?"neg":"ok"}">${M.inc-M.out<0?"−":"+"}${eur(Math.abs(M.inc-M.out))}</b></div></div>
+        <section class="oc-c"><div class="oc-h"><b>6 месяцев</b><span><i class="ob-k in"></i>пришло <i class="ob-k out"></i>ушло</span></div><div class="ob-bars">${S.map(([a,b,x])=>`<div class="${a===y&&b===m?"on":""}"><span><i class="in" style="height:${Math.round(x.inc/mx*100)}%"></i><i class="out" style="height:${Math.round(x.out/mx*100)}%"></i></span><em>${MON[b].slice(0,3).toLowerCase()}</em></div>`).join("")}</div></section>
+        <section class="oc-c"><div class="oc-h"><b>Из чего</b><span>${MON[m].toLowerCase()}</span></div>
+          <div class="ob-row"><span>Оплаты клиентов · ${M.paid.length} ${plural(M.paid.length,["заказ","заказа","заказов"])}</span><b class="num ok">+${eur(M.rev)}</b></div>
+          ${M.preS?`<div class="ob-row"><span>Передоплаты · ${M.pre.length}</span><b class="num ok">+${eur(M.preS)}</b></div>`:""}
+          <div class="ob-row"><span>Закупка вещей</span><b class="num">−${eur(M.cost)}</b></div>
+          <div class="ob-row"><span>Расходы · ${M.ex.length} ${plural(M.ex.length,["запись","записи","записей"])}</span><b class="num">−${eur(M.exS)}</b></div></section>
+        <p class="ob-note">Пришло — по дате оплаты; передоплата — по дате заказа. Ушло — закупка оплаченных за месяц заказов и расходы.${M.noCost?` У ${M.noCost} ${plural(M.noCost,["заказа","заказов","заказов"])} не вписана закупка.`:""}</p>`}
+    else if(tab==="ex"){const by=FN_CATS.map(c=>[c,M.ex.filter(e=>e.cat===c[0]).reduce((a,e)=>a+(+e.a||0),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...by.map(x=>x[1]));
+      B.innerHTML=`<div class="ob-kpi"><div class="w"><small>Расходы за ${MON[m].toLowerCase()}</small><b class="num">${eur(M.exS)}</b></div></div>
+        <section class="oc-c"><div class="oc-h"><b>По статьям</b><span>${M.ex.length} ${plural(M.ex.length,["запись","записи","записей"])}</span></div>${by.length?by.map(([c,v])=>`<div class="oc-hb"><span>${esc(c[1])}</span><i><u style="width:${Math.round(v/mx*100)}%;background:var(--ofa2)"></u></i><b class="num" style="width:auto">${eur(v)}</b></div>`).join(""):`<p class="oc-e">${F&&F.err?"Расходы не загрузились — нет связи":"Расходов за месяц нет"}</p>`}</section>
+        ${M.ex.length?`<section class="oc-c"><div class="oc-h"><b>Записи</b><span>добавляются в Финансах → Расходы</span></div>${M.ex.slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))).map(e=>`<div class="ob-row"><span><small>${esc(String(e.d).slice(8,10)+"."+String(e.d).slice(5,7))}</small> ${esc((FN_CATS.find(c=>c[0]===e.cat)||FN_CATS[5])[1])}${e.note?" · "+esc(e.note):""}</span><b class="num">${eur(+e.a||0)}</b></div>`).join("")}</section>`:""}`}
+    else if(tab==="buy"){const G={};M.paid.forEach(l=>(l.items||[]).forEach(i=>{const b=(i.brand||"Без бренда").trim(),q=+i.qty||1,c=(parseFloat(String(i.cost||"").replace(",","."))||0)*q;const g=G[b]=G[b]||{n:0,c:0,o:new Set()};g.n+=q;g.c+=c;g.o.add((l.origin||"").trim()||"—")}));
+      const R=Object.entries(G).sort((a,b)=>b[1].c-a[1].c),tot=R.reduce((a,[,g])=>a+g.c,0),O={};M.paid.forEach(l=>{const o=(l.origin||"не указано").trim();O[o]=(O[o]||0)+(soMoney(l).c||0)});const Or=Object.entries(O).sort((a,b)=>b[1]-a[1]),om=Math.max(1,...Or.map(x=>x[1]));
+      B.innerHTML=`<div class="ob-kpi"><div class="w"><small>Закупка за ${MON[m].toLowerCase()}</small><b class="num">${eur(tot)}</b></div></div>
+        <section class="oc-c"><div class="oc-h"><b>Где покупали</b><span>по сумме закупки</span></div>${Or.length?Or.map(([o,v])=>`<div class="oc-hb s"><span>${esc(o)}</span><i><u style="width:${Math.round(v/om*100)}%"></u></i><b class="num" style="width:auto">${eur(v)}</b></div>`).join(""):`<p class="oc-e">Нет оплаченных заказов</p>`}</section>
+        <section class="oc-c"><div class="oc-h"><b>По брендам</b><span>вещей · закупка</span></div><div class="ot-w" style="margin:0"><table class="ot-t"><thead><tr><th>Бренд</th><th class="r">Шт</th><th class="r">Закупка</th><th>Откуда</th></tr></thead><tbody>${R.map(([b,g])=>`<tr><td>${esc(b)}</td><td class="r num">${g.n}</td><td class="r num">${g.c?eur(g.c):"—"}</td><td>${esc([...g.o].join(", "))}</td></tr>`).join("")||`<tr><td colspan="4" class="ot-empty">Нет данных</td></tr>`}</tbody></table></div></section>`}
+    else{const rows=six().reverse().map(([a,b])=>[a,b,month(a,b)]);
+      B.innerHTML=`<section class="oc-c"><div class="oc-h"><b>Итоги по месяцам</b><span>для бухгалтера</span></div><div class="ot-w" style="margin:0"><table class="ot-t"><thead><tr><th>Месяц</th><th class="r">Выручка</th><th class="r">Закупка</th><th class="r">Расходы</th><th class="r">Чистыми</th></tr></thead><tbody>${rows.map(([a,b,x])=>`<tr${a===y&&b===m?' class="ob-on"':""}><td>${MON[b].slice(0,3)} ${String(a).slice(2)}</td><td class="r num">${eur(x.rev)}</td><td class="r num">${eur(x.cost)}</td><td class="r num">${eur(x.exS)}</td><td class="r num ${x.net<0?"neg":"ok"}">${x.net<0?"−":""}${eur(Math.abs(x.net))}</td></tr>`).join("")}</tbody></table></div></section>
+        <div class="ob-btns"><button class="press" data-obx="tsv">Копия для Excel · ${MON[m].toLowerCase()}</button><button class="press" data-obx="csv">CSV</button></div>
+        <p class="ob-note">В выгрузке — оплаченные за месяц заказы (дата, клиент, вещи, выручка, закупка, заработок) и расходы (дата, статья, сумма). Видят только владелец и отмеченные.</p>`}};
+  const exportM=sep=>{const [y,m]=ym,M=month(y,m),cl=v=>String(v??"").replace(/[\t\n;"]/g," "),d=x=>{const t=x instanceof Date?x:new Date(x);return `${String(t.getDate()).padStart(2,"0")}.${String(t.getMonth()+1).padStart(2,"0")}.${t.getFullYear()}`};
+    const a=[["Тип","Дата","Клиент / статья","Вещи / комментарий","Выручка","Закупка","Заработок / расход"]];
+    M.paid.forEach(l=>{const x=soMoney(l);a.push(["Заказ",d(soPaidAt(l)),soName(l),(l.items||[]).map(itNm).join(", "),x.t,x.c||0,x.c?x.p:""])});
+    M.ex.forEach(e=>a.push(["Расход",d(e.d),(FN_CATS.find(c=>c[0]===e.cat)||FN_CATS[5])[1],e.note||"","","",-(+e.a||0)]));
+    a.push(["Итого","","","",M.rev,M.cost,M.net]);return a.map(r=>r.map(cl).join(sep)).join("\n")};
+  s.addEventListener("click",async e=>{const t=e.target;let x;
+    if(x=t.closest("[data-obt]")){tab=x.dataset.obt;hap&&hap("light");draw();return}
+    if(x=t.closest("[data-obm]")){const d=new Date(ym[0],ym[1]+(+x.dataset.obm),1);if(d>new Date())return;ym=[d.getFullYear(),d.getMonth()];draw();return}
+    if(x=t.closest("[data-obx]")){if(x.dataset.obx==="tsv"){try{await navigator.clipboard.writeText(exportM("\t"));toast("Скопировано — вставьте в Excel или Google Таблицы")}catch(err){toast("Не скопировалось — нажмите «CSV»")}return}
+      const bl=new Blob(["\ufeff"+exportM(";")],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=`trendburo-buhuchet-${ym[0]}-${String(ym[1]+1).padStart(2,"0")}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4e3)}});
+  draw()}
+
 function ofPushCard(){let hid=false;try{hid=localStorage.getItem("tb_ofpush_hide")==="1"}catch(e){}
   if(OF_PUSH==="on")return `<div class="of-pn on"><span>🔔 Уведомления на этот телефон включены</span><button data-ofptest>Проверить</button></div>`;
   if(ofStandalone()&&OF_PUSH==="off")return `<button class="of-pn big press" data-ofpon><i>🔔</i><span><b>Включить уведомления</b><small>напоминания по заявкам и заказам — сюда, а не в Telegram</small></span></button>`;
@@ -6845,8 +6954,10 @@ function ofPushCard(){let hid=false;try{hid=localStorage.getItem("tb_ofpush_hide
 function ofRender(){const h=$("#ofHome");if(!h)return;if(!isStaff()){h.innerHTML=`<div class="of-lock"><b>Офис — для команды</b><p>Войдите как сотрудник Trend Büro.</p><button class="btn" data-ofin>Войти</button></div>`;return}
   const k=ofKpi(),nl=!OFC.leads,np=!OFC.pult,fin=ofFin(),nm=(ME&&(ME.name||ME.first_name))||"",d=new Date();
   const rec=ofAll().filter(ofLive).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,4);
-  const tiles=[["pult","Пульт","заявки, одобрить, агенты","p1"],["orders","Заказы","этапы, водитель, посылки","p2"],...(fin?[["fin","Финансы","заработок, деньги, план","p3"]]:[]),["table","Таблицы","все заказы строками","p4"],["chart","Диаграммы","месяцы, бренды, категории","p5"],["clients","Клиенты","история, семьи, суммы","p6"]];
-  h.innerHTML=`<div class="of-hd"><div><small>${esc((x=>x[0].toUpperCase()+x.slice(1))(d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"})))}</small><h1>Офис</h1></div>${nm?`<span class="of-me">${esc((nm[0]||"").toUpperCase())}</span>`:""}</div>
+  const tiles=[["table","Таблицы","все заказы, Excel","p4"],["chart","Диаграммы","месяцы, бренды","p5"],["clients","Клиенты","история, суммы","p6"]];
+  const wk=(()=>{const r=[];for(let i=7;i>=0;i--){const d=new Date(Date.now()-i*7*864e5),w=soIsoW(d);r.push({w:w.w,on:!i,v:ofAll().filter(ofLive).filter(l=>{const t=fin?soPaidAt(l):soAt(l);if(!t)return false;const x=soIsoW(t);return x.y===w.y&&x.w===w.w}).reduce((a,l)=>a+(fin?soMoney(l).p:1),0)})}return r})(),wmx=Math.max(1,...wk.map(x=>x.v));
+  const preqs=(OFC.pult&&OFC.pult.reqs)||[],att=[["pult",preqs.filter(r=>rmDue(r)).length,"Напоминания на сейчас"],["pult",preqs.filter(r=>wsLate(r)).length,"Бутик молчит больше 4 ч"],["pult",k.urgent,"Заявки, которые никто не взял"],["orders",k.noAddr,"Заказы без адреса"],...(fin?[["owe",ofAll().filter(l=>ofOwe(l)&&Date.now()-Date.parse(l.createdAt||0)>3*864e5).length,"Ждём оплату больше 3 дней"]]:[])].filter(x=>x[1]);
+  h.innerHTML=`<div class="of-hd"><div><small>TB Офис · ${esc(d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"}))}</small><h1>Сводка</h1></div><div class="of-r">${OF_BOOT?"":`<button class="of-exit press" data-ofexit>Витрина</button>`}${nm?`<span class="of-me">${esc((nm[0]||"").toUpperCase())}</span>`:""}</div></div>
     ${OFC.err&&!OFC.leads?`<div class="of-err">${esc(OFC.err)} <button data-ofre>Повторить</button></div>`:""}
     <button class="of-new press" data-ofnew><span>+</span><b>Новый заказ</b><small>со скриншотов или вручную</small></button>
     <div class="of-kpi">
@@ -6855,15 +6966,15 @@ function ofRender(){const h=$("#ofHome");if(!h)return;if(!isStaff()){h.innerHTML
       ${fin?`<button class="press" data-ofgo="fin"><b class="num g">${nl?"—":k.earn?eurS(k.earn):"0 €"}</b><span>заработок · неделя</span></button><button class="press" data-ofgo="owe"><b class="num${k.owe?" r":""}">${nl?"—":eur(k.owe)}</b><span>${k.oweN?`нам должны · ${k.oweN} ${plural(k.oweN,["заказ","заказа","заказов"])}`:"нам должны"}</span></button>`
         :`<button class="press" data-ofgo="table"><b class="num">${nl?"—":k.unpaid}</b><span>ждём оплату</span></button><button class="press" data-ofgo="orders"><b class="num">${nl?"—":k.noAddr}</b><span>без адреса</span></button>`}
     </div>
-    ${k.urgent?`<button class="of-alert press" data-ofgo="pult"><i>!</i>${k.urgent} ${plural(k.urgent,["заявка ждёт","заявки ждут","заявок ждут"])} больше 2 часов — никто не взял</button>`:""}
+    <div class="of-card"><div class="oc-h"><b>Требует внимания</b><span>${att.length?"":"всё спокойно"}</span></div>${att.length?`<div class="of-att">${att.map(([g,n,t])=>`<button class="press" data-ofgo="${g}"><i></i>${t}<b class="num">${n}</b></button>`).join("")}</div>`:`<div class="of-att"><button class="ok" data-ofgo="pult"><i></i>Срочного нет<b>✓</b></button></div>`}</div>
+    ${nl?"":`<div class="of-card"><div class="oc-h"><b>${fin?"Заработок":"Заказы"} по неделям</b><span>8 недель</span></div><div class="of-wk">${wk.map(x=>`<div class="${x.on?"on":""}"><i style="height:${Math.max(3,Math.round(x.v/wmx*70))}px"></i><em>${x.w}</em></div>`).join("")}</div></div>`}
     ${ofPushCard()}
-    <div class="of-tiles">${tiles.map(([id,t,s,c])=>`<button class="of-t ${c} press" data-ofgo="${id}">${ofI(id)}<b>${t}</b><small>${s}</small></button>`).join("")}</div>
+    <div class="of-tiles c3">${tiles.map(([id,t,s,c])=>`<button class="of-t ${c} press" data-ofgo="${id}">${ofI(id)}<b>${t}</b><small>${s}</small></button>`).join("")}</div>
     ${rec.length?`<div class="of-sh"><b>Последние заказы</b><button data-ofgo="orders">Все</button></div><div class="of-rec">${rec.map(l=>{const it=(l.items||[])[0]||{},ph=soPh(it);return `<button class="press" data-ofo="${esc(l._id)}"><span class="th">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:itIco(itCat(it))||`<b>${esc((it.brand||"?")[0])}</b>`}</span><span class="tx"><b>${esc(soName(l))}</b><small>${esc((l.items||[]).map(itNm).join(", ")||"Заказ")}</small></span><span class="rr"><b class="num">${l.total?eur(l.total):""}</b><small>${esc(SO_ST[l.status]||"")}</small></span></button>`}).join("")}</div>`:OFC.leads||OFC.err?"":`<div class="of-sk"></div><div class="of-sk"></div>`}`}
 async function ofGo(id){const re=()=>ofLoad(true);
   if(["fin","owe","table","chart","clients"].includes(id)&&OFC.leads===null&&(ofFin()||!["fin","owe"].includes(id))){if(!(await ofReady()))return}else OFC.go=(OFC.go||0)+1; // нажали другое, пока грузилось, — первое не открываем
-  if(id==="pult")return openPult();
-  if(id==="orders")return openStaffOrders();
-  if(id==="fin"||id==="owe"){if(!ofFin())return toast("Финансы закрыты — доступ выдаёт владелец");soFin(ofAll());if(id==="owe")setTimeout(()=>{const b=document.querySelector('[data-fntab="money"]');b&&b.click()},60);return}
+  if(id==="pult"||id==="orders"||id==="books")return ofPanel(id);
+  if(id==="fin"||id==="owe"){if(!ofFin())return toast("Финансы закрыты — доступ выдаёт владелец");await ofPanel("fin");if(id==="owe")setTimeout(()=>{const b=document.querySelector('[data-fntab="money"]');b&&b.click()},60);return}
   if(id==="table")return ofTable();
   if(id==="chart")return ofCharts();
   if(id==="clients")return ofClients();
@@ -6924,13 +7035,15 @@ function ofClients(){const fin=ofFin();let q="",G,list;
     s.querySelector(".ocl").innerHTML=L.length?L.map(g=>{const nm=soName(g.l),u=g.l.tg&&g.l.tg.username;return `<button class="press" data-ocl="${esc(g.k)}"><span class="av">${esc((nm.replace(/^@/,"")[0]||"?").toUpperCase())}</span><span class="tx"><b>${esc(nm)}</b><small>${[u&&nm!=="@"+u?"@"+u:"",g.n+" "+plural(g.n,["заказ","заказа","заказов"]),"последний "+soFmt(new Date(g.last).toISOString())].filter(Boolean).map(esc).join(" · ")}</small></span>${fin?`<b class="num">${eur(g.sum)}</b>`:""}<em>›</em></button>`}).join(""):`<p class="oc-e">Никого не нашли</p>`};
   s.addEventListener("click",e=>{const x=e.target.closest("[data-ocl]");if(!x)return;const g=G.get(x.dataset.ocl);g&&soClient(g.l,ofAll(),re)});
   s.querySelector(".ot-q").addEventListener("input",e=>{q=e.target.value;draw()});draw()}
-function ofOpen(){if(!isStaff()){toast("Офис — только для команды");return}tab("office");ofLoad();ofPushState().then(()=>ofRender())}
-$("#fTabbar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const n=b.dataset.f;
-  if(n==="exit"){playIntro("trend",lastMain,e);return}
-  if(n==="home"){const sc=$("#t-office .scroll");sc&&sc.scrollTo({top:0,behavior:"smooth"});ofLoad(true);return}
-  ofGo(n)});
+function ofOpen(){document.documentElement.classList.remove("office-boot");if(!isStaff()){toast("Офис — только для команды");return}
+  const tb=$("#fTabbar");if(tb&&tb.parentElement!==$("#app"))$("#app").append(tb); // панель Офиса поверх экранов — переключает разделы, как в приложении
+  OF_CUR="home";ofTabs();tab("office");ofLoad();ofPushState().then(()=>ofRender())}
+$("#fTabbar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ofPanel(b.dataset.f)});
+/* вернулись назад до Сводки — подсвечиваем «Сводку» */
+new MutationObserver(()=>{if($("#app").classList.contains("in-office")&&!document.querySelector("#app > .screen.pushed")&&OF_CUR!=="home")ofSetCur("home")}).observe($("#app"),{childList:true});
 $("#ofHome").addEventListener("click",e=>{const t=e.target;let x;
   if(t.closest("[data-ofnew]"))return ofGo("new");
+  if(t.closest("[data-ofexit]")){popAll();playIntro("trend",lastMain,e);return}
   if(t.closest("[data-ofre]"))return ofLoad(true);
   if(t.closest("[data-ofin]"))return authGate(true);
   {const b=t.closest("[data-ofpon]");if(b)return ofPushOn(b)}
@@ -6943,7 +7056,7 @@ $("#ofHome").addEventListener("click",e=>{const t=e.target;let x;
 /* t.me/…?startapp=rq_<id> (из напоминания в Telegram) или ?go=office&req=<id> — Офис и сразу эта заявка */
 async function officeOpenFromLink(){let sp="";try{sp=(TGW&&TGW.initDataUnsafe&&TGW.initDataUnsafe.start_param)||new URLSearchParams(location.search).get("tgWebAppStartParam")||""}catch(e){}
   const rq=(sp.match(/^rq_([0-9a-f]{6,24})$/)||[])[1]||(new URLSearchParams(location.search).get("req")||"").replace(/^req\./,"").replace(/[^0-9a-f]/g,"");
-  if(!(/[?&]go=office(&|$)/.test(location.search)||sp==="office"||rq))return;if(!authBody())return authGate(true);if(!ME)throw 0;if(!isStaff())return toast("Офис — только для команды");ofOpen();
+  if(!(/[?&]go=office(&|$)/.test(location.search)||sp==="office"||rq))return;if(window.__ofLinked)return;if(!authBody()){document.documentElement.classList.remove("office-boot");return authGate(true)}if(!ME)throw 0;if(!isStaff()){document.documentElement.classList.remove("office-boot");return toast("Офис — только для команды")}window.__ofLinked=1;ofOpen();
   if(new URLSearchParams(location.search).get("tab")==="orders")openStaffOrders();
   if(rq){try{const D=await soCall("pult"),r=(D.reqs||[]).find(x=>x._id==="req."+rq);await openPult();if(r)setTimeout(()=>puOpen(r,()=>{}),350);else toast("Заявка уже закрыта или удалена")}catch(e){toast(e.message)}}}
 
@@ -7154,6 +7267,7 @@ async function openWlPult(){const s=push("Вишлисты",`<div class="pu"><di
     root.querySelectorAll("[data-wlcancel]").forEach(b=>b.onclick=async()=>{const r=await meCall({a:"st",op:"wlGiftSet",d:{id:b.dataset.wlcancel,st:"cancel"}});if(r&&r.gift)load();else toast(r&&r.error||"Не удалось")})};
   load()}
 
+if(OF_BOOT)linkTry(officeOpenFromLink);
 setTimeout(()=>{linkTry(officeOpenFromLink);linkTry(finOpenFromLink);linkTry(selOpenFromLink);linkTry(wlOpenFromLink);linkTry(orderOpenFromLink);linkTry(clientOpenFromLink);linkTry(blockOpenFromLink);selBar()},1500);
 // защита витрины: без меню «сохранить фото», без перетаскивания и копирования (кроме полей ввода)
 (function(){const ed=t=>t&&t.closest&&t.closest("input,textarea,[contenteditable]");
