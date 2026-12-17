@@ -5879,12 +5879,12 @@ function famPick(l0,all,reload,F){const k0=soCliKey(l0),base=F?F.keys:[k0],sel=n
   draw();d.querySelector(".fm-q").addEventListener("input",e=>{q=e.target.value.trim();draw()});
   d.addEventListener("click",async e=>{const t=e.target;let x;if(x=t.closest("[data-fmk]")){const k=x.dataset.fmk;sel.has(k)?sel.delete(k):sel.add(k);draw();return}
     if(t.closest("[data-fmgo]")&&sel.size){GO.disabled=true;try{await soCall("famSave",{id:F&&F.id,name:d.querySelector(".fm-nm").value,keys:[...base,...sel]});await famLoad(true);toast("Готово — семья объединена");closeSheet(true);soClient(l0,all,reload)}catch(y){toast(y.message);GO.disabled=false}}})}
-function soClient(l0,all,reload){if(!CFAM){famLoad().then(()=>soClient(l0,all,reload));return}
+function soClient(l0,all,reload,pre){if(!CFAM){famLoad().then(()=>soClient(l0,all,reload,pre));return}
   const K0=soCliKey(l0),F=famOf(K0),KS=F?F.keys:[K0];let who="";
   const LA=all.filter(x=>x.status!=="cancelled"&&KS.includes(soCliKey(x))).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
   const MB=KS.map((k,i)=>{const o=LA.filter(x=>soCliKey(x)===k);return{k,l:o[0]||l0,n:o.length,sum:o.reduce((a,x)=>a+(x.total||0),0),c:FM_COL[i%FM_COL.length]}}).filter(m=>m.n||m.k===K0);
   const mOf=x=>MB.find(m=>m.k===soCliKey(x)),fnm=m=>famCap(famNm(m.l).split(/\s+/)[0]);
-  let L=LA;const sel=new Set();
+  let L=LA;const sel=new Set(pre||[]);
   const nm=soCliName(l0),tg=l0.tg&&l0.tg.username?"@"+l0.tg.username:"",ph=(L.find(x=>x.delivery&&x.delivery.phone)||{}).delivery?.phone||"";
   const sum=LA.reduce((a,x)=>a+(x.total||0),0),pr=LA.reduce((a,x)=>a+soMoney(x).p,0);
   const DN={ua:"🇺🇦 Украина",eu:"🇪🇺 Европа",dxb:"🇦🇪 Дубай"};
@@ -5915,7 +5915,10 @@ function soClient(l0,all,reload){if(!CFAM){famLoad().then(()=>soClient(l0,all,re
     if(x=t.closest("[data-fmdel]")){if(!x.dataset.ok){x.dataset.ok=1;x.textContent="Точно разъединить? Нажмите ещё раз";return}x.disabled=true;try{await soCall("famDel",{id:F.id});await famLoad(true);toast("Разъединено");closeSheet(true);soClient(l0,all,reload)}catch(y){toast(y.message);x.disabled=false}return}
     if(x=t.closest("[data-clm]")){const S=L.filter(y=>sel.has(y._id)),into=S[S.length-1];
       if(!x.dataset.ok){x.dataset.ok=1;x.textContent="Точно? Нажмите ещё раз";return}
-      x.disabled=true;try{for(const y of S)if(y!==into)await soCall("join",{id:y._id,into:into._id});toast("Готово — "+S.length+" "+plural(S.length,["посылка","посылки","посылок"])+" теперь одна: "+soNo(into));closeSheet();reload()}catch(y){toast(y.message);x.disabled=false}}})}
+      x.disabled=true;let k=0;try{for(const y of S)if(y!==into){const r=await soCall("join",{id:y._id,into:into._id});k++; // объединённую убираем сразу: после сбоя повтор — только с оставшимися
+          const i=all.indexOf(y);if(i>=0)all.splice(i,1);into.items=[...(into.items||[]),...(y.items||[])];if(r.total!==undefined)into.total=r.total}
+        toast("Готово — "+S.length+" "+plural(S.length,["посылка","посылки","посылок"])+" теперь одна: "+soNo(into));closeSheet();reload()}catch(y){if(!k){toast(y.message);x.disabled=false;return}
+        closeSheet(true);soClient(l0,all,reload,S.filter(z=>all.includes(z)).map(z=>z._id));reload();toast("Объединено "+k+" из "+(S.length-1)+" — нажмите «Объединить» ещё раз")}}})}
 
 /* водителю: что отправлено в Украину — скопировать таблицей (Excel / Telegram) */
 async function soDriver(){let days=7,rows=[];

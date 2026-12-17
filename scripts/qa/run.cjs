@@ -203,6 +203,21 @@ async function main() {
       ok("семья: «Объединить · 3 человека»", /Объединить · 3 человека/.test(await txt("[data-fmgo]")), await txt("[data-fmgo]"));
     });
 
+    // 5б. «Объединить в одну» из 3 посылок, сбой на второй: объединённая исчезает из списка, повтор — только с оставшейся (17.12, п.54)
+    await step("объединить: сбой", async () => {
+      await fresh(); await p.evaluate(() => { const _m = window.meCall; let n = 0; window.meCall = async x => { const r = await _m(x); return x.op === "fam" ? { list: [] } : x.op === "join" ? ++n === 2 ? { error: "Немає звʼязку з сервером", code: "net" } : { id: "a1", total: n === 1 ? 400 : 600 } : r; };
+        const A = [1, 2, 3].map(i => ({ _id: "a" + i, _type: "lead", number: "TB-100" + i, status: "work", createdAt: "2026-12-1" + i, cust: "c1", dest: "ua", cname: "Ольга", total: 100 * i, items: [{ brand: ["Dior", "Prada", "Celine"][i - 1], title: "Top", price: 100 * i }], delivery: { name: "Ольга", city: "Київ" } })); window.REL = 0; soClient(A[0], A, () => { REL++; }); });
+      await p.waitForTimeout(700); for (const i of [1, 2, 3]) await p.evaluate(i => document.querySelector(`[data-clk="a${i}"]`).click(), i);
+      const go = async () => { await p.evaluate(() => { document.querySelector("[data-clm]").click(); document.querySelector("[data-clm]").click(); }); await p.waitForTimeout(900); };
+      await go(); await shot("9в-объединить-сбой");
+      ok("объединить: после сбоя видно, сколько готово", /Объединено 1 из 2/.test(await txt("#toast")), await txt("#toast"));
+      ok("объединить: осталось 2 посылки, обе выбраны", (await p.$$(".sheet .cl-card")).length === 2 && (await p.$$(".sheet .cl-card.on")).length === 2 && /2 посылки/.test(await txt(".cl-stats")), await txt(".cl-stats"));
+      ok("объединить: вещи и сумма на месте", /600/.test(await txt(".cl-stats")) && /Celine/.test(await p.evaluate(() => document.querySelector('[data-clo="a1"].cl-body').innerText)), await txt(".cl-stats"));
+      await go(); const D = await p.evaluate(() => SENT.filter(s => s[0] === "join").map(s => s[1].id + ">" + s[1].into).join());
+      ok("объединить: повтор не трогает уже объединённую", D === "a3>a1,a2>a1,a2>a1", D);
+      ok("объединить: после повтора — «теперь одна», список обновлён", /теперь одна/.test(await txt("#toast")) && (await p.evaluate(() => REL)) === 2, await txt("#toast"));
+    });
+
     // 6. Подборка: «×» у вещи не стирает вписанные название и комментарий; в тексте клиенту — столько вещей, сколько он увидит (15.12)
     await step("подборка", async () => {
       await fresh();

@@ -119,6 +119,19 @@ test("новый заказ: ответ не дошёл, повтор с той 
   assert.ok(!(await mk("rabc1234", "customer.8")).body.again, "чужой заказ другому клиенту не отдаётся");
 });
 
+test("«Объединить»: ответ не дошёл, повтор не добавляет вещи и предоплату второй раз", async () => {
+  const { opJoin, opSplit } = await import("../lib/staffops.js"), store = new MemoryStore();
+  const mk = (id, price, prepaid) => ({ _id: id, _type: "lead", number: "TB-" + id, code: id, status: "work", items: [{ brand: "Dior", title: id, price }], total: price, prepaid, history: [] });
+  await store.put(mk("a", 500, 100)); await store.put(mk("b", 300, 50));
+  const go = () => opJoin(store, { id: "b", into: "a" }, "qa"), r = await go();
+  assert.equal(r.code, 200); assert.equal(r.body.total, 800); assert.equal(await store.get("b").then(x => x || null), null);
+  const r2 = await go(); assert.equal(r2.code, 200); assert.equal(r2.body.again, true);
+  await store.put(mk("b", 300, 50)); await go(); // сбой между записью и удалением: посылка осталась, вещи уже перенесены
+  const a = await store.get("a"); assert.equal(a.items.length, 2); assert.equal(a.prepaid, 150); assert.equal(a.total, 800); assert.ok(!(await store.get("b")));
+  assert.equal((await opJoin(store, { id: "нет", into: "a" }, "qa")).code, 404);
+  const s = await opSplit(store, { id: "a", idx: [1] }, "qa"); assert.equal((await store.get(s.body.id)).joined, undefined, "метка не переходит к новой посылке");
+});
+
 test("«Едет отдельно»: город сохраняется сразу, повторное нажатие не отделяет другую вещь", async () => {
   const { opManualOrder, opSplit } = await import("../lib/staffops.js"), store = new MemoryStore();
   await store.put({ _id: "customer.7", _type: "customer", tg: { id: 7, name: "Анна" } });

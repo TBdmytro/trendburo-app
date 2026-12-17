@@ -5762,7 +5762,7 @@ const soCliKey=l=>l.cust||(l.tgId?"tg"+l.tgId:"")||(l.tg&&l.tg.username?"@"+l.tg
 const soCliAll=(l,all)=>{const k=soCliKey(l);return all.filter(x=>x.status!=="cancelled"&&soCliKey(x)===k)};
 const soCliName=l=>soName(l);
 const SO_CARR={np:"Nova Post",dhl:"DHL",ups:"UPS",fedex:"FedEx",dpd:"DPD",inpost:"InPost",gls:"GLS"};
-function soClient(l0,all,reload){const L=soCliAll(l0,all).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));const sel=new Set();
+function soClient(l0,all,reload,pre){const L=soCliAll(l0,all).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));const sel=new Set(pre||[]);
   const nm=soCliName(l0),tg=l0.tg&&l0.tg.username?"@"+l0.tg.username:"",ph=(L.find(x=>x.delivery&&x.delivery.phone)||{}).delivery?.phone||"";
   const sum=L.reduce((a,x)=>a+(x.total||0),0),pr=L.reduce((a,x)=>a+soMoney(x).p,0);
   const DN={ua:"🇺🇦 Украина",eu:"🇪🇺 Европа",dxb:"🇦🇪 Дубай"};
@@ -5786,7 +5786,10 @@ function soClient(l0,all,reload){const L=soCliAll(l0,all).sort((a,b)=>String(b.c
     if(x=t.closest("[data-clo]")){soOrder(L.find(y=>y._id===x.dataset.clo),reload,all);return}
     if(x=t.closest("[data-clm]")){const S=L.filter(y=>sel.has(y._id)),into=S[S.length-1];
       if(!x.dataset.ok){x.dataset.ok=1;x.textContent="Точно? Нажмите ещё раз";return}
-      x.disabled=true;try{for(const y of S)if(y!==into)await soCall("join",{id:y._id,into:into._id});toast("Готово — "+S.length+" "+plural(S.length,["посылка","посылки","посылок"])+" теперь одна: "+soNo(into));closeSheet();reload()}catch(y){toast(y.message);x.disabled=false}}})}
+      x.disabled=true;let k=0;try{for(const y of S)if(y!==into){const r=await soCall("join",{id:y._id,into:into._id});k++; // объединённую убираем сразу: после сбоя повтор — только с оставшимися
+          const i=all.indexOf(y);if(i>=0)all.splice(i,1);into.items=[...(into.items||[]),...(y.items||[])];if(r.total!==undefined)into.total=r.total}
+        toast("Готово — "+S.length+" "+plural(S.length,["посылка","посылки","посылок"])+" теперь одна: "+soNo(into));closeSheet();reload()}catch(y){if(!k){toast(y.message);x.disabled=false;return}
+        closeSheet(true);soClient(l0,all,reload,S.filter(z=>all.includes(z)).map(z=>z._id));reload();toast("Объединено "+k+" из "+(S.length-1)+" — нажмите «Объединить» ещё раз")}}})}
 
 /* водителю: что отправлено в Украину — скопировать таблицей (Excel / Telegram) */
 async function soDriver(){let days=7,rows=[];
