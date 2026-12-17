@@ -66,6 +66,24 @@ async function main() {
       ok("адрес ушёл", S[0] && S[0].delivery && S[0].delivery.city === "Львів");
     });
 
+    // 1б. Фото вещи грузится, а вещь уже добавили: фото остаётся у своей вещи, не уходит следующей (17.12)
+    await step("фото вещи", async () => {
+      const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"), file = { name: "a.png", mimeType: "image/png", buffer: png };
+      await fresh(); await p.evaluate(() => { const _m = window.meCall; let n = 0; window.meCall = async x => { const r = await _m(x); if (x.op !== "img") return r; const k = ++n; await new Promise(f => setTimeout(f, 700)); return { url: "data:image/gif;base64,R0lGODlhAQABAAAAACw=#" + k }; }; soNew(() => {}, true); });
+      await p.waitForTimeout(500); await p.fill("#snQ", "@new.client"); await p.waitForTimeout(200); await p.click("[data-nx]"); await p.waitForTimeout(300); await p.click("[data-md=man]"); await p.waitForTimeout(200);
+      const it = async (b, t, ph) => { await p.evaluate(() => document.querySelectorAll(".snm-x").forEach(d => d.open = true)); await p.fill(".mB", b); await p.fill(".mT", t); await p.fill(".mP", "100"); if (ph) { await p.setInputFiles(".mF", file); await p.waitForTimeout(80); } await p.evaluate(() => document.querySelector("[data-madd]").click()); };
+      const phs = () => p.evaluate(() => JSON.parse(localStorage.getItem("tb_sndraft")).items.map(i => i.brand + ":" + (String(i.photo || "").split("#")[1] || "—")).join());
+      await it("Dior", "Book Tote", true); await p.waitForTimeout(1100); await it("Prada", "Cap", false); await p.waitForTimeout(300);
+      ok("фото: добавили вещь до конца загрузки — фото у своей вещи, у следующей пусто", (await phs()) === "Dior:1,Prada:—", await phs()); await shot("2б-фото-вещи");
+      await p.setInputFiles('[data-iph="1"]', file); await p.waitForTimeout(80); await p.evaluate(() => document.querySelector('[data-rm="0"]').click()); await p.waitForTimeout(1100);
+      ok("фото: убрали другую вещь во время загрузки — фото не потерялось", (await phs()) === "Prada:2", await phs());
+      await p.setInputFiles('[data-iph="0"]', file); await p.waitForTimeout(80); for (let i = 0; i < 2; i++) { await p.evaluate(() => document.querySelector("[data-nx]").click()); await p.waitForTimeout(60); }
+      const sent = () => p.evaluate(() => SENT.filter(s => s[0] === "order").length); await p.evaluate(() => document.querySelector("[data-mk]").click()); await p.waitForTimeout(100);
+      ok("фото: «Создать заказ» ждёт, пока фото загрузится", (await sent()) === 0 && /Фото ещё загружается/.test(await txt("#toast")), await txt("#toast"));
+      await p.waitForTimeout(900); await p.evaluate(() => document.querySelector("[data-mk]").click()); await p.waitForTimeout(400);
+      ok("фото: после загрузки заказ уходит с новым фото", await p.evaluate(() => { const o = SENT.filter(s => s[0] === "order"); return o.length === 1 && /#3$/.test(o[0][1].items[0].photo); }));
+    });
+
     // 2. Существующий клиент: поиск → выбор → адрес подставился сам
     await step("старый клиент", async () => {
       await fresh(); await p.evaluate(() => soNew(() => {}, true)); await p.waitForTimeout(500);
