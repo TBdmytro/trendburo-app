@@ -5073,6 +5073,9 @@ function puOpen(r,reload){const w=r.want||{},i=PU_ST.findIndex(x=>x[0]===r.stage
 /* + Заявка (вариант A): скрин первым — система читает бренд, вещь, размер, ник; остальное — нажатиями */
 async function puShrink(file){const bm=await createImageBitmap(file),k=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
   const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}
+/* поиск по телефону: «+380 67 111 22 33», «0671112233» и «67 111» — один номер, сравниваем цифры без кода страны */
+const telHit=(v,q)=>{if(!/^[\d\s+().-]+$/.test(q))return false;const dg=x=>String(x||"").replace(/\D/g,""),a=dg(v),b=dg(q);if(!a||b.length<3)return false;if(a.includes(b))return true;
+  const cut=x=>x.replace(/^(00)?380+(?=\d)|^80(?=\d{9}$)|^0/,""),c=cut(b);return c!==b&&c.length>1&&cut(a).startsWith(c)};
 let PU_CL=null;
 function puNew(reload){
   const S={want:{brand:"",type:"",model:"",color:"",size:"",budget:null},who:{nick:"",name:""},cust:null,noClient:false,q:"",note:"",img:"",data:"",guess:{},reading:false};
@@ -5080,7 +5083,7 @@ function puNew(reload){
   const sh=document.querySelector(".sheet"),B=sh.querySelector("#pq");
   if(!PU_CL)soCall("clients").then(r=>{PU_CL=r.clients||[];const c=B.querySelector("[data-pqcands]");if(c)c.innerHTML=cands()}).catch(()=>{PU_CL=[]});
   const cand=()=>{const q=S.q.trim().toLowerCase().replace(/^@/,"");const L=PU_CL||[];if(!q)return L.filter(c=>c.n>0).slice(0,3);
-    return L.filter(c=>[c.name,c.username,c.insta,c.phone].some(v=>String(v||"").toLowerCase().replace(/^@/,"").includes(q))).slice(0,4)};
+    return L.filter(c=>[c.name,c.username,c.insta,c.phone].some(v=>String(v||"").toLowerCase().replace(/^@/,"").includes(q))||telHit(c.phone,q)).slice(0,4)};
   const cl=c=>c.username?"@"+c.username:c.insta?"@"+String(c.insta).replace(/^@/,""):c.name||"клиент";
   const szs=()=>S.want.type==="shoes"?["36","37","38","39","40","41"]:S.want.type==="clothing"?["XS","S","M","L"]:S.want.type==="jewelry"?["15","16","17","18"]:[];
   const cands=()=>`${(PU_CL?cand():[]).map(c=>`<button class="pq-c" data-pqcl="${esc(c.id)}">${esc(cl(c))}${c.name&&c.username?" · "+esc(c.name):""}</button>`).join("")}${S.q.trim()?`<button class="pq-c nw" data-pqnew>+ новый: ${esc(S.q.trim().replace(/^@/,""))}</button>`:""}<button class="pq-c nw" data-pqnone>без клиента</button>`;
@@ -5533,7 +5536,7 @@ async function soNew(reload,fresh){let cl=[],step=0,link=false,hl=-1;
       <span class="st">${c.n?`${c.n} ${plural(c.n,["заказ","заказа","заказов"])} · ${eur(c.sum||0)} · последний ${soFmt(c.last)}`:"заказов ещё нет"}${c.app?" · в приложении":" · через менеджера"}</span>
       ${on&&c.lastItem?`<span class="st">Последнее: ${esc(c.lastItem)}</span>`:""}${on&&(dv.city||dv.npPoint)?`<span class="st">Доставка: ${esc([dv.name,dv.city,dv.npPoint&&"НП № "+dv.npPoint].filter(Boolean).join(" · "))}</span>`:""}</span></button>`};
   const dyn0=()=>{const k=S.kind=S.forced||kindOf(S.q),qq=S.q.trim().toLowerCase().replace(/^@/,"");
-    const fq=fz(qq),M=qq.length>1?cl.filter(c=>[c.name,c.username,c.insta,c.phone].join(" ").toLowerCase().includes(qq)||(fq.length>1&&fz([c.name,c.username,c.insta].join(" ")).includes(fq))).slice(0,4):[];
+    const fq=fz(qq),M=qq.length>1?cl.filter(c=>[c.name,c.username,c.insta,c.phone].join(" ").toLowerCase().includes(qq)||telHit(c.phone,qq)||(fq.length>1&&fz([c.name,c.username,c.insta].join(" ")).includes(fq))).slice(0,4):[];
     B.querySelector(".sn-dyn").innerHTML=`${k?`<div class="so-chs">${Object.entries(KN).map(([x,v])=>`<button class="so-ch2${x===k?" on":""}" data-kd="${x}">${v}</button>`).join("")}</div>`:`<div class="hint sn-h">Хватит одного: Instagram, Telegram или телефон. Имя — по желанию.</div>`}
       ${M.length&&!S.pick?`<div class="fl">Уже есть у нас</div>`:""}${(S.pick?[S.pick]:M).map(c=>snCli(c,S.pick&&S.pick.id===c.id)).join("")}
       ${S.pick?`<button class="so-ch2" data-cid="${esc(S.pick.id)}" style="align-self:flex-start">Это не он — новый клиент</button>`:k?`<div class="sn-new">Новый клиент · ${esc(KN[k])}: <b>${esc(k==="ig"?"@"+clean("ig",S.q):k==="tg"?"@"+clean("tg",S.q):S.q.trim())}</b></div>
@@ -5722,7 +5725,7 @@ function soOrder(l,reload,all=[]){if(!l)return;let dst=l.dest||"ua";const ua=dst
     if(t.closest("[data-mgo]")){const box=B.querySelector(".so-mg");box.innerHTML='<p class="ace">Загружаем…</p>';let cl=[];try{cl=((await soCall("clients")).clients||[]).filter(c=>c.app)}catch(y){box.innerHTML="";toast(y.message);return}
       const nm=c=>c.name||(c.username?"@"+c.username:"Клиент");
       box.innerHTML=`<input type="search" class="mgq" placeholder="Имя или @ник Telegram"><div class="mgl"></div>`;const q=box.querySelector(".mgq");
-      const dr=()=>{const v=q.value.toLowerCase().replace(/^@/,"");box.querySelector(".mgl").innerHTML=cl.filter(c=>!v||[c.name,c.username,c.phone].join(" ").toLowerCase().includes(v)).slice(0,20).map(c=>`<button class="so-ci" data-mgt="${esc(c.id)}"><b>${esc(nm(c))}</b><small>${esc([c.username&&"@"+c.username,c.phone,c.n?c.n+" заказ.":""].filter(Boolean).join(" · "))}</small></button>`).join("")||'<p class="ace">Не нашли</p>'};dr();q.oninput=dr;q.focus();return}
+      const dr=()=>{const v=q.value.toLowerCase().replace(/^@/,"");box.querySelector(".mgl").innerHTML=cl.filter(c=>!v||[c.name,c.username,c.insta,c.phone].join(" ").toLowerCase().includes(v)||telHit(c.phone,v)).slice(0,20).map(c=>`<button class="so-ci" data-mgt="${esc(c.id)}"><b>${esc(nm(c))}</b><small>${esc([c.username&&"@"+c.username,c.phone,c.n?c.n+" заказ.":""].filter(Boolean).join(" · "))}</small></button>`).join("")||'<p class="ace">Не нашли</p>'};dr();q.oninput=dr;q.focus();return}
     if(x=t.closest("[data-mgt]")){const box=B.querySelector(".so-mg"),id=x.dataset.mgt,nm=x.querySelector("b").textContent;box.innerHTML=`<div class="so-claim"><div><b>Объединить с ${esc(nm)}?</b><small>Все заказы клиента «${esc(soName(l))}» перейдут в этот аккаунт. Отменить потом нельзя.</small></div><span><button class="so-ch2" data-mgx>Отмена</button><button class="so-ch2 on" data-mgy="${esc(id)}">Объединить</button></span></div>`;return}
     if(t.closest("[data-mgx]")){B.querySelector(".so-mg").innerHTML="";return}
     if(x=t.closest("[data-mgy]")){x.disabled=true;try{const r=await soCall("merge",{off:l.cust,target:x.dataset.mgy});toast("Готово — перенесено заказов: "+r.moved);closeSheet();reload()}catch(y){toast(y.message);x.disabled=false}return}

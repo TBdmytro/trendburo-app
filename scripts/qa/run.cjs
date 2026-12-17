@@ -203,6 +203,22 @@ async function main() {
       ok("семья: «Объединить · 3 человека»", /Объединить · 3 человека/.test(await txt("[data-fmgo]")), await txt("[data-fmgo]"));
     });
 
+    // 5а. Поиск клиента по телефону: пробелы и код страны не мешают (17.12, п.57: «0671112233» не находил «+380 67 111 22 33» — заводили дубль)
+    await step("поиск по телефону", async () => {
+      await fresh(); await p.evaluate(() => { const _m = window.meCall; window.meCall = async x => x.op === "clients" ? { clients: [{ id: "c1", name: "Ольга Петренко", phone: "+380 67 111 22 33", n: 2, sum: 100, last: "2026-12-01" }, { id: "c2", name: "Мария", insta: "lena", phone: "+380501234567", n: 1, sum: 100, last: "2026-12-01" }] } : x.op === "fam" ? { list: [] } : _m(x); soNew(() => {}, true); });
+      await p.waitForTimeout(500); const found = async (inp, sel, v) => { await p.fill(inp, v); await p.waitForTimeout(150); return p.evaluate(s => [...document.querySelectorAll(s)].map(x => /Ольга/.test(x.innerText) ? "О" : /Мария|lena/.test(x.innerText) ? "М" : "?").join(""), sel); };
+      const r = []; for (const v of ["0671112233", "+380671112233", "067 111", "050 123", "0991112233"]) r.push(await found("#snQ", ".sn-cc", v));
+      ok("новый заказ: телефон находит клиента в любом виде", r.join() === "О,О,О,М,", r.join()); await found("#snQ", ".sn-cc", "0671112233"); await shot("9а-телефон");
+      await fresh(); await p.evaluate(() => { const _m = window.meCall; window.meCall = async x => x.op === "clients" ? { clients: [{ id: "c1", name: "Ольга", phone: "+380 67 111 22 33", n: 2 }] } : _m(x); PU_CL = null; puNew(() => {}); }); await p.waitForTimeout(400);
+      ok("новая заявка: телефон находит клиента", (await found("[data-pqq]", "[data-pqcl]", "0671112233")) === "О");
+      if (!(await p.evaluate(() => typeof famPick === "function"))) return;
+      await fresh(); await p.evaluate(() => { const _m = window.meCall; window.meCall = async x => x.op === "clients" ? { clients: [{ id: "c2", name: "Мария", insta: "lena", phone: "+380501234567" }] } : x.op === "fam" ? { list: [] } : _m(x);
+        const A = [["c0", "Анна", ""], ["c1", "Ольга", "+380 67 111 22 33"], ["c2", "Мария", ""]].map(([c, n, t], i) => ({ _id: "z" + i, _type: "lead", status: "work", createdAt: "2026-12-1" + i, cust: c, dest: "ua", cname: n, total: 100, items: [{ brand: "Alo", title: "Top", price: 100 }], delivery: { name: n, phone: t } })); soClient(A[0], A, () => {}); });
+      await p.waitForTimeout(600); await p.evaluate(() => document.querySelector("[data-fmadd]").click()); await p.waitForTimeout(700);
+      const f = []; for (const v of ["0671112233", "050 123", "@lena", "lena", "ольга"]) f.push(await found(".fm-q", ".fm-li", v));
+      ok("семья: находит по телефону и нику Instagram", f.join() === "О,М,М,М,О", f.join());
+    });
+
     // 5б. «Объединить в одну» из 3 посылок, сбой на второй: объединённая исчезает из списка, повтор — только с оставшейся (17.12, п.54)
     await step("объединить: сбой", async () => {
       await fresh(); await p.evaluate(() => { const _m = window.meCall; let n = 0; window.meCall = async x => { const r = await _m(x); return x.op === "fam" ? { list: [] } : x.op === "join" ? ++n === 2 ? { error: "Немає звʼязку з сервером", code: "net" } : { id: "a1", total: n === 1 ? 400 : 600 } : r; };
