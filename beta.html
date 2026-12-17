@@ -744,6 +744,10 @@ button.r2c{cursor:pointer}
 .szsys{display:inline-flex;flex:none;gap:2px;background:#eef0f2;border-radius:11px;padding:3px;margin-right:2px}.szsys button{border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:#6d7076;border-radius:9px;padding:7px 10px;white-space:nowrap}.szsys button[aria-pressed="true"]{background:#fff;color:#25272b;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .fg .chips.wrap .szc{margin:0}
 .pc .art .szt{position:absolute;left:8px;bottom:8px;z-index:2;min-width:30px;height:24px;padding:0 8px;border-radius:8px;background:#fff;color:#25272b;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 6px rgba(31,33,37,.14);letter-spacing:.2px}
+/* нажатие как у Apple: свет под пальцем (17.12) */
+.pl-light{position:fixed;z-index:9999;pointer-events:none;opacity:0;transition:opacity .35s ease;overflow:hidden;background:radial-gradient(circle 70px at var(--x) var(--y),rgba(0,0,0,.06),rgba(0,0,0,0) 70%)}
+.pl-light.dk{background:radial-gradient(circle 70px at var(--x) var(--y),rgba(255,255,255,.32),rgba(255,255,255,0) 70%)}
+.pl-light.on{opacity:1;transition:opacity .08s ease}
 </style>
 <title>Trend Büro</title>
 <script>/* каталог заранее — только при первом входе; дальше он уже есть на телефоне, и качать его вместе с фото главной не нужно */try{if(!localStorage.getItem("tb_catc")){var l=document.createElement("link");l.rel="preload";l.href="/api/catalog?v=3";l.as="fetch";l.crossOrigin="anonymous";document.head.appendChild(l)}}catch(e){}</script>
@@ -7429,5 +7433,41 @@ document.addEventListener("DOMContentLoaded",function(){
     animate(f,{transform:["scale(1)","scale(1.22)","scale(1)"]},{duration:.45,ease:EASE})});
 });
 </script>
+<script>/* Нажатие как у Apple (17.12, по видео): кнопка не проваливается, а чуть растёт — видно из-под пальца; под пальцем мягкий свет;
+   если вести палец — тянется за ним (tanh: чем дальше, тем меньше); отпустили — возвращается пружиной. Форма и цвета кнопок не меняются. */
+(function(){
+  if(!window.matchMedia||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var SEL=".btn,.press,.chip,.szc,.cs-t,.of-new,.of-exit,.of-subl button,.ob-btns button,.ob-seg button,.ot-ch button,.so-ch2,.sn-seg button,.pq-c,.rm-p button,.tabbar button,.round,.mchat";
+  var NO="input,textarea,select,[contenteditable],.fn-keys button,[data-nospring]";
+  var lt=document.createElement("div");lt.className="pl-light";lt.setAttribute("aria-hidden","true");
+  var A=new Map(),raf=0,cur=null;
+  function st(el){var s=A.get(el);if(!s){s={el:el,x:0,y:0,s:1,vx:0,vy:0,vs:0,tx:0,ty:0,ts:1};A.set(el,s)}return s}
+  function grow(el){var w=Math.max(el.offsetWidth,36),h=Math.max(el.offsetHeight,28);return 1+Math.min(0.1,Math.min(9/w,7/h)*1.6)}
+  function tick(){raf=0;var live=false;A.forEach(function(s,el){
+      s.vx=(s.vx+(s.tx-s.x)*0.16)*0.74;s.vy=(s.vy+(s.ty-s.y)*0.16)*0.74;s.vs=(s.vs+(s.ts-s.s)*0.18)*0.7; // пружина: ускорение к цели, затухание
+      s.x+=s.vx;s.y+=s.vy;s.s+=s.vs;
+      var rest=Math.abs(s.tx-s.x)<0.05&&Math.abs(s.ty-s.y)<0.05&&Math.abs(s.ts-s.s)<0.0008&&Math.abs(s.vx)+Math.abs(s.vy)+Math.abs(s.vs)<0.01;
+      if(rest&&s.ts===1&&!s.tx&&!s.ty){el.style.transform="";el.style.transition="";A.delete(el);return}
+      el.style.transition="none";el.style.transform="translate3d("+s.x.toFixed(2)+"px,"+s.y.toFixed(2)+"px,0) scale("+s.s.toFixed(4)+")";live=true});
+    if(cur)place(cur.el,cur.px,cur.py);
+    if(live)raf=requestAnimationFrame(tick)}
+  function go(){if(!raf)raf=requestAnimationFrame(tick)}
+  function dark(el){var c=getComputedStyle(el),m=(c.backgroundColor||"").match(/[\d.]+/g);if(!m||(m.length>3&&+m[3]<0.3))return /gradient/.test(c.backgroundImage)&&/rgba?\((\s*[0-6]?\d\s*,){2}/.test(c.backgroundImage);return (0.299*m[0]+0.587*m[1]+0.114*m[2])<140}
+  function place(el,px,py){var r=el.getBoundingClientRect();lt.style.left=r.left+"px";lt.style.top=r.top+"px";lt.style.width=r.width+"px";lt.style.height=r.height+"px";
+    lt.style.setProperty("--x",(px-r.left)+"px");lt.style.setProperty("--y",(py-r.top)+"px")}
+  function down(e){if(e.button>0)return;var el=e.target.closest&&e.target.closest(SEL);if(!el||el.disabled||e.target.closest(NO))return;
+    var s=st(el);s.ts=grow(el);s.tx=0;s.ty=0;
+    cur={el:el,id:e.pointerId,px:e.clientX,py:e.clientY};
+    var cs=getComputedStyle(el);lt.style.borderRadius=cs.borderRadius;lt.classList.toggle("dk",dark(el));
+    if(!lt.parentNode)document.body.appendChild(lt);place(el,e.clientX,e.clientY);lt.classList.add("on");go()}
+  function move(e){if(!cur||e.pointerId!==cur.id)return;cur.px=e.clientX;cur.py=e.clientY;
+    var r=cur.el.getBoundingClientRect(),s=st(cur.el),dx=e.clientX-(r.left+r.width/2-s.x),dy=e.clientY-(r.top+r.height/2-s.y),ox=Math.max(0,Math.abs(dx)-r.width/2),oy=Math.max(0,Math.abs(dy)-r.height/2);
+    s.tx=Math.sign(dx)*7*Math.tanh(ox/90);s.ty=Math.sign(dy)*5*Math.tanh(oy/90); // палец ушёл за край — кнопка тянется следом, но всё слабее
+    go()}
+  function up(e){if(!cur||(e&&e.pointerId!==undefined&&e.pointerId!==cur.id))return;var s=A.get(cur.el);if(s){s.ts=1;s.tx=0;s.ty=0;s.vs+=0.012}cur=null;lt.classList.remove("on");go()}
+  addEventListener("pointerdown",down,{passive:true});addEventListener("pointermove",move,{passive:true});
+  addEventListener("pointerup",up,{passive:true});addEventListener("pointercancel",up,{passive:true});addEventListener("blur",function(){up()});
+})();</script>
+
 </body>
 </html>

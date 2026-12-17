@@ -583,6 +583,18 @@ async function main() {
       ok("новая заявка: одежда → сетка размеров XS–XL / IT / FR", await p.evaluate(() => [...document.querySelectorAll(".sheet .szg button")].map(b => b.textContent).slice(0, 3).join() === "XS–XL,IT,FR"));
       await shot("13а-новая-заявка"); await p.evaluate(() => closeSheet(true));
     });
+    // 9в. Нажатие как у Apple (17.12): растёт под пальцем, свет, пружина назад
+    await step("нажатие", async () => {
+      await fresh(); if (!(await p.evaluate(() => !!document.querySelector("script") && [...document.scripts].some(s => s.textContent.includes("pl-light"))))) return;
+      const el = await p.evaluate(() => { const b = [...document.querySelectorAll(".btn,.chip,.press")].find(x => { const r = x.getBoundingClientRect(); return r.width > 30 && r.height > 20 && r.top > 80 && r.bottom < innerHeight - 120 && getComputedStyle(x).visibility !== "hidden"; }); if (!b) return null; b.setAttribute("data-qa-press", "1"); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+      if (!el) return ok("нажатие: есть кнопка", false);
+      await p.mouse.move(el.x, el.y); await p.mouse.down(); await p.waitForTimeout(220);
+      const t1 = await p.evaluate(() => document.querySelector("[data-qa-press]").style.transform), lit = await p.evaluate(() => !!document.querySelector(".pl-light.on"));
+      await p.mouse.move(el.x, el.y + 400, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(1000);
+      const t3 = await p.evaluate(() => document.querySelector("[data-qa-press]").style.transform);
+      ok("нажатие: кнопка растёт, под пальцем свет", /scale\(1\.0\d*[1-9]/.test(t1) && lit, t1);
+      ok("нажатие: отпустили — вернулась на место", t3 === "", t3);
+    });
     await step("вишлисты", async () => { await require("./wl.cjs")(b, F, ok, out); });
 
     R.ok = !R.errors.length && R.checks.every(c => c.ok);
