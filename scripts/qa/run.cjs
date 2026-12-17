@@ -312,6 +312,18 @@ async function main() {
       await add(7); await save(1); ok("расход: такой же новый расход записывается", (await sums()) === "5,7,7", await sums());
     });
 
+    // 4г. Расходы не загрузились (нет связи): «Чистыми» без них не показываем, есть повтор (17.12: расходы молча пропадали, «Чистыми» было больше настоящего)
+    await step("расходы: сбой загрузки", async () => {
+      await fresh(); await p.evaluate(() => { const _m = window.meCall; window.NET = 0; window.meCall = async x => { const r = await _m(x); return x.op !== "fin" ? r : NET === 1 ? { years: { [new Date().getFullYear()]: { list: [{ id: "e1", cat: "gift", a: 100, d: new Date().toLocaleDateString("sv") }] } } } : NET === 2 ? { error: "Финансы закрыты", code: "403" } : { error: "Немає звʼязку з сервером", code: "net" }; };
+        const t = new Date().toISOString(); window.OL = [{ _id: "o1", status: "paid", createdAt: t, paidAt: t, total: 2900, cost: 2400, items: [{ brand: "Dior", price: 2900, cost: 2400 }], history: [{ status: "paid", at: t }] }]; soFin(OL); });
+      await p.waitForTimeout(700); await shot("8д-расходы-сбой"); const tot = () => txt(".fn-row.tot");
+      ok("расходы: сбой — сказано, «Чистыми» не показано", /не загрузились/.test(await txt(".fn-body")) && /Чистыми —/.test(await tot()), await tot());
+      await p.evaluate(() => { NET = 1; document.querySelector("[data-fnre]").click(); }); await p.waitForTimeout(400);
+      ok("расходы: «ещё раз» загружает, «Чистыми» с расходами", /Чистыми 400 €/.test(await tot()) && !(await p.$("[data-fnre]")), await tot());
+      await p.evaluate(() => { NET = 2; popAll(); soFin(OL); }); await p.waitForTimeout(600);
+      ok("расходы: доступ закрыт — без повтора и без расходов", !(await p.$("[data-fnre]")) && !(await p.$("[data-fnadd]")) && /Чистыми 500 €/.test(await tot()), await tot());
+    });
+
     // 7. Финансы закрыты для сотрудника без отметки владельца (15.12)
     await step("финансы: доступ", async () => {
       await fresh(); await p.evaluate(() => { ME = { staff: true }; });

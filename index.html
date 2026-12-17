@@ -5300,7 +5300,7 @@ function soFin(all){if(!(ME&&ME.fin)){toast("Финансы закрыты — �
     L.forEach(x=>x.v=agg(x.R).p);const mx=Math.max(1,...L.map(x=>x.v));
     return`<div class="fn-bars">${L.map((x,i)=>`<button type="button" class="${x.on?"on":""}" data-fngo="${i}" aria-label="${esc(x.l)}: ${eur(x.v)}"><small>${x.v?(x.v>=1000?(Math.round(x.v/100)/10)+"k":Math.round(x.v)):"—"}</small><i style="height:${Math.max(4,Math.round(x.v/mx*84))}px;${x.v?"":"background:#e5e5ea"}"></i><small>${x.l}</small></button>`).join("")}</div>`+(bars.L=L,"")};
   const s=push("",`<div class="fn"><div class="fn-body"></div></div>`,{foot:`<div class="fn-tb"></div><div class="fn-layer"></div>`});s.classList.add("so-scr");
-  const B=s.querySelector(".fn-body"),TB=s.querySelector(".fn-tb"),LY=s.querySelector(".fn-layer"),can=()=>F&&!F.denied;
+  const B=s.querySelector(".fn-body"),TB=s.querySelector(".fn-tb"),LY=s.querySelector(".fn-layer"),can=()=>F&&!F.denied,nf=()=>!F||F.err; // nf — расходы ещё не загрузились: «Чистыми» без них не показываем
   const plus=`<button type="button" class="fn-plus" data-fnadd aria-label="Добавить расход"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
   const nav=R=>{const canPrev=R.a>first,canNext=R.b<=day(now);return`<div class="sr-seg">${[["week","Неделя"],["p4","4 недели"],["half","Полгода"],["year","Год"]].map(([k,v])=>`<button class="${k===seg?"on":""}" data-fnseg="${k}">${v}</button>`).join("")}</div>
     <div class="fn-nav"><button type="button" data-fnprev aria-label="Назад" ${canPrev?"":"disabled"}>‹</button><div><b>${R.title}</b><small>${R.sub}</small></div><button type="button" data-fnnext aria-label="Вперёд" ${canNext?"":"disabled"}>›</button></div>`};
@@ -5309,7 +5309,7 @@ function soFin(all){if(!(ME&&ME.fin)){toast("Финансы закрыты — �
       B.innerHTML=`<div class="fn-top"><h1>Финансы</h1>${can()?plus:""}</div>${nav(R)}
         <div class="fn-card"><div class="fn-big"><small>Заработок</small><b class="num">+${eur(X.p)}</b><small>${X.n?`${X.n} ${plural(X.n,["заказ","заказа","заказов"])} · ${X.u} ${plural(X.u,["вещь","вещи","вещей"])} · `:""}нажмите столбик — откроется ${seg==="week"?"другая неделя":seg==="p4"?"неделя":"период"}</small></div>${bars(R)}</div>
         <div class="fn-grid"><div><small>Оборот</small><b class="num">${eur(X.t)}</b></div><div><small>Заказов</small><b class="num">${X.n}</b></div><div><small>С одного заказа</small><b class="num">${X.pn?eur(X.p/X.pn):"—"}</b></div><div><small>Наценка</small><b class="num">${X.cost?Math.round(X.p/X.cost*1000)/10+"%":"—"}</b></div></div>
-        <div class="fn-list"><div class="fn-row"><span>Заработок</span><b class="num fn-g">+${eur(X.p)}</b></div>${can()?`<button type="button" class="fn-row" data-fntab="ex"><span>Расходы</span><b class="num fn-r">${X.sp?"−"+e2(X.sp):"0 €"} ›</b></button>`:""}<div class="fn-row tot"><b>Чистыми</b><b class="num" style="font-size:20px">${net<0?"−":""}${eur(Math.abs(net))}</b></div></div>
+        <div class="fn-list"><div class="fn-row"><span>Заработок</span><b class="num fn-g">+${eur(X.p)}</b></div>${can()?`<button type="button" class="fn-row" data-fntab="ex"><span>Расходы</span><b class="num fn-r">${X.sp?"−"+e2(X.sp):"0 €"} ›</b></button>`:nf()?`<button type="button" class="fn-row" data-fnre ${F?"":"disabled"}><span>Расходы</span><b>${F?"не загрузились · ещё раз ›":"загружаем…"}</b></button>`:""}<div class="fn-row tot"><b>Чистыми</b><b class="num" style="font-size:20px">${nf()?"—":(net<0?"−":"")+eur(Math.abs(net))}</b></div></div>
         <button type="button" class="fn-row fn-wk" data-fnweek ${seg==="week"?"":"hidden"}><span>Заказы этой недели</span><b>›</b></button>
         <p class="fn-note">Заработок — по дате оплаты, заказы и оборот — по дате приёма. Доставка, которую доплатил клиент, — водителю, в заработок не входит: ${eur(X.ship)}.${F&&F.denied?"":" Расходы видите только вы."}</p>`}
     else if(tab==="ex"){const by=FN_CATS.map(c=>({c,s:X.ex.filter(e=>e.cat===c[0]).reduce((a,e)=>a+e.a,0)})).filter(x=>x.s>0),yd=(F.years||{})[R.y]||{},gb=yd.giftBudget||0,gs=(yd.list||[]).filter(e=>e.cat==="gift").reduce((a,e)=>a+e.a,0);
@@ -5321,7 +5321,7 @@ function soFin(all){if(!(ME&&ME.fin)){toast("Финансы закрыты — �
     else{const ys=[...new Set([...L0.map(l=>soAt(l).getFullYear()),...Object.keys((F&&F.years)||{}).map(Number),now.getFullYear()])].sort((a,b)=>b-a);
       B.innerHTML=`<div class="fn-top"><h1>Годы</h1></div>${ys.map(y=>{const Y=agg({a:new Date(y,0,1),b:new Date(y+1,0,1)}),net=Y.p-(can()?Y.sp:0),live=y===now.getFullYear(),f0=live?L0.filter(l=>soAt(l).getFullYear()===y).reduce((m,l)=>{const a=soAt(l);return!m||a<m?a:m},null):null;
         return`<button type="button" class="fn-yr${live?"":" old"}" data-fnyear="${y}"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:28px">${y}</b><em>${live?"идёт"+(f0&&f0.getFullYear()===y&&f0.getMonth()>0?" · с "+f0.getDate()+" "+SO_MON[f0.getMonth()]:""):"закрыт"}</em></div>
-          <div><small>Чистыми</small><b class="num" style="font-size:34px;display:block">${net<0?"−":""}${eur(Math.abs(net))}</b></div>
+          <div><small>Чистыми</small><b class="num" style="font-size:34px;display:block">${nf()?"—":(net<0?"−":"")+eur(Math.abs(net))}</b></div>
           <div class="fn-y3"><span><small>Заработок</small><b class="num">${eur(Y.p)}</b></span><span><small>Расходы</small><b class="num">${can()?"−"+eur(Y.sp):"—"}</b></span><span><small>Оборот</small><b class="num">${eur(Y.t)}</b></span></div></button>`}).join("")}
         <div class="fn-card"><b>1 января — новый год</b><p class="fn-note" style="margin:6px 0 0">Год закрывается сам: итоги остаются здесь, финансы начинаются с нуля — недели, периоды и бюджет на подарки.</p></div>`}
     TB.style.setProperty("--n",can()?3:2);
@@ -5334,7 +5334,7 @@ function soFin(all){if(!(ME&&ME.fin)){toast("Финансы закрыты — �
       <div class="fn-in"><input id="fnNote" placeholder="Комментарий (кому, что)" value="${esc(S.note||"")}" maxlength="120"><input id="fnDate" type="date" value="${S.d}" max="${ymd(now)}" aria-label="Дата"></div>`}
       <div class="fn-keys">${["1","2","3","4","5","6","7","8","9",",","0","del"].map(k=>`<button type="button" class="${k==="del"||k===","?"k2":""}" data-fnkey="${k}" aria-label="${k==="del"?"Стереть":k}">${k==="del"?"⌫":k}</button>`).join("")}</div></div></div>`};
   const toastUndo=t=>{LY.insertAdjacentHTML("beforeend",`<div class="fn-toast"><span>${t}</span><button type="button" data-fnundo>Вернуть</button></div>`);clearTimeout(undoT);undoT=setTimeout(()=>{const x=LY.querySelector(".fn-toast");if(x)x.remove();undoIt=null},5000)};
-  const reload=async()=>{try{F=await soCall("fin")}catch(e){F={denied:true}}draw()};
+  const reload=async()=>{try{F=await soCall("fin")}catch(e){if(e.code==="net"||+e.code>=500){if(can())toast("Расходы не обновились — нет связи");else F={denied:true,err:true}}else F={denied:true}}draw()};
   const keep=()=>{if(!sheet)return;const nt=LY.querySelector("#fnNote"),dt=LY.querySelector("#fnDate");if(nt)sheet.note=nt.value;if(dt&&dt.value)sheet.d=dt.value};
   s.addEventListener("click",async e=>{const t=e.target;let x;
     if(x=t.closest("[data-fnseg]")){seg=x.dataset.fnseg;hap();draw();return}
@@ -5342,6 +5342,7 @@ function soFin(all){if(!(ME&&ME.fin)){toast("Финансы закрыты — �
     if(t.closest("[data-fnnext]")){at=range().b;hap();draw();return}
     if(x=t.closest("[data-fngo]")){const g=(bars.L||[])[+x.dataset.fngo];if(g){seg=g.go.seg;at=g.go.at;hap();draw()}return}
     if(x=t.closest("[data-fntab]")){tab=x.dataset.fntab;hap();draw();s.querySelector(".scroll").scrollTop=0;return}
+    if(t.closest("[data-fnre]")){F=null;draw();reload();return}
     if(t.closest("[data-fnweek]")){const w=soIsoW(at);soWeek(all,w.y,w.w);return}
     if(x=t.closest("[data-fnyear]")){seg="year";at=new Date(+x.dataset.fnyear,5,15);tab="ov";hap();draw();return}
     if(t.closest("[data-fnadd]")){sheet={mode:"exp",amt:"",cat:"driver",note:"",d:ymd(now)};hap("light");drawSheet();return}
