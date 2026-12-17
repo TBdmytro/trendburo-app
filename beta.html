@@ -5477,7 +5477,8 @@ function soFin(all){if(!(ME&&ME.fin)){toast("Финансы закрыты — �
   const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,day=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
   const wks=y=>soIsoW(new Date(y,11,28)).w,pOf=w=>Math.min(13,Math.ceil(w/4)),addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
   const catOf=k=>FN_CATS.find(c=>c[0]===k)||FN_CATS[5],e2=n=>{const r=Math.round(n*100)/100;return r%1?r.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})+" €":eur(r)};
-  let seg="week",at=day(now),tab="ov",F=null,sheet=null,undoIt=null,undoT=0,saving=false;
+  let seg="week",at=day(now),tab="ov",F=null,sheet=null,undoIt=null,undoT=0,saving=false;const delB=new Set(); // какие расходы удаляются: второе нажатие «×» не отправляем, иначе пропадало «Вернуть»
+ 
   const first=(()=>{let m=day(now);L0.forEach(l=>{const a=soAt(l);if(a<m)m=day(a)});return m})();
   const range=()=>{const w=soIsoW(at);
     if(seg==="week"){const a=soWkMon(w.y,w.w);return{a,b:addD(a,7),title:"Неделя "+w.w,sub:soWkRange(w.y,w.w)+" "+w.y,y:w.y}}
@@ -5558,7 +5559,7 @@ function soFin(all){if(!(ME&&ME.fin)){toast("Финансы закрыты — �
       ${isB?"":`<div class="fn-cats">${FN_CATS.map(c=>`<button type="button" class="${c[0]===S.cat?"on":""}" data-fncat="${c[0]}"><i class="fn-dot" style="background:${c[2]}"></i>${c[1]}</button>`).join("")}</div>
       <div class="fn-in"><input id="fnNote" placeholder="Комментарий (кому, что)" value="${esc(S.note||"")}" maxlength="120"><input id="fnDate" type="date" value="${S.d}" max="${ymd(now)}" aria-label="Дата"></div>`}
       <div class="fn-keys">${["1","2","3","4","5","6","7","8","9",",","0","del"].map(k=>`<button type="button" class="${k==="del"||k===","?"k2":""}" data-fnkey="${k}" aria-label="${k==="del"?"Стереть":k}">${k==="del"?"⌫":k}</button>`).join("")}</div></div></div>`};
-  const toastUndo=t=>{LY.insertAdjacentHTML("beforeend",`<div class="fn-toast"><span>${t}</span><button type="button" data-fnundo>Вернуть</button></div>`);clearTimeout(undoT);undoT=setTimeout(()=>{const x=LY.querySelector(".fn-toast");if(x)x.remove();undoIt=null},5000)};
+  const toastUndo=t=>{LY.querySelector(".fn-toast")?.remove();LY.insertAdjacentHTML("beforeend",`<div class="fn-toast"><span>${t}</span><button type="button" data-fnundo>Вернуть</button></div>`);clearTimeout(undoT);undoT=setTimeout(()=>{const x=LY.querySelector(".fn-toast");if(x)x.remove();undoIt=null},5000)};
   const reload=async()=>{try{F=await soCall("fin")}catch(e){if(e.code==="net"||+e.code>=500){if(can())toast("Расходы не обновились — нет связи");else F={denied:true,err:true}}else F={denied:true}}draw()};
   const keep=()=>{if(!sheet)return;const nt=LY.querySelector("#fnNote"),dt=LY.querySelector("#fnDate");if(nt)sheet.note=nt.value;if(dt&&dt.value)sheet.d=dt.value};
   s.addEventListener("click",async e=>{const t=e.target;let x;
@@ -5581,8 +5582,8 @@ function soFin(all){if(!(ME&&ME.fin)){toast("Финансы закрыты — �
     if(t.closest("[data-fnsave]")){if(saving)return;keep();const S=sheet,n=parseFloat(String(S.amt).replace(",","."))||0;saving=true; // двойное нажатие — один запрос
       try{if(S.mode==="goal"){await soCall("finSet",{y:S.y,m:S.m,goal:Math.round(n)});toast("Цель сохранена")}else if(S.mode==="budget"){await soCall("finSet",{y:S.y,giftBudget:Math.round(n)});toast("Бюджет сохранён")}else{if(!(n>0))return;S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);const r=await soCall("finAdd",{id:S.id,cat:S.cat,a:n,d:S.d,note:S.note}),it=r.item; // повтор после обрыва — с той же меткой, сервер второй раз не запишет
         toast(it&&it.a!==n?"Этот расход уже записан: "+e2(it.a):"Расход добавлен");at=new Date(S.d+"T12:00:00");tab="ex"}hap("light");if(sheet===S){sheet=null;drawSheet()}await reload()}catch(err){toast(err.code==="net"&&S.mode!=="budget"&&S.mode!=="goal"?"Нет ответа от сервера. Нажмите «Добавить» ещё раз — дубля не будет":err.message||"Не сохранилось")}finally{saving=false}return}
-    if(x=t.closest("[data-fndel]")){try{const r=await soCall("finDel",{id:x.dataset.fndel,y:+x.dataset.y});undoIt=r.item||null;hap("light");await reload();if(undoIt)toastUndo("Расход удалён")}catch(err){toast(err.message||"Не удалилось")}return}
-    if(t.closest("[data-fnundo]")){const it=undoIt;undoIt=null;LY.querySelector(".fn-toast")?.remove();if(it){try{await soCall("finAdd",it);await reload()}catch(err){toast(err.message||"Не вернулось")}}return}
+    if(x=t.closest("[data-fndel]")){const id=x.dataset.fndel;if(delB.has(id))return;delB.add(id);try{const r=await soCall("finDel",{id:x.dataset.fndel,y:+x.dataset.y});if(r.item)undoIt=r.item;hap("light");await reload();if(r.item)toastUndo("Расход удалён")}catch(err){toast(err.message||"Не удалилось")}finally{delB.delete(id)}return}
+    if(t.closest("[data-fnundo]")){const it=undoIt;undoIt=null;LY.querySelector(".fn-toast")?.remove();if(it){try{await soCall("finAdd",it);await reload()}catch(err){undoIt=it;toastUndo("Не вернулось — нет связи")}}return}
   });
   draw();reload();
 }
