@@ -443,6 +443,20 @@ async function main() {
       ok("таблицы без доступа: нет закупки и заработка", await p.evaluate(() => !/Закупка|Заработок/.test([...document.querySelectorAll(".ot-t th")].map(x => x.textContent).join(" "))));
       ok("офис: по-русски", (await uaWords("#ofHome", "Марія")) === "", await uaWords("#ofHome", "Марія"));
     });
+    // 9-1. Офис: заказы ещё грузятся или нет связи — не «0 заказов» и не пустые таблицы; после правки заказа таблица свежая (17.12)
+    await step("офис: загрузка", async () => {
+      await fresh(); if (!(await p.evaluate(() => typeof ofOpen === "function"))) return;
+      await p.evaluate(() => { ME = { staff: true, fin: true }; window.T0 = 585; window.meCall = async x => { if (x.op === "leads") { await new Promise(r => setTimeout(r, 900)); return { leads: [{ _id: "a", status: "work", createdAt: new Date().toISOString(), cust: "c1", cname: "Ольга", total: T0, cost: 400, items: [{ brand: "Dior", title: "Lady Dior", price: T0 }], dest: "ua", delivery: { city: "Київ" } }] }; }
+          if (x.op === "save") { T0 = 777; return { lead: {} }; } return x.op === "pult" ? { counts: { reqs: 2 } } : {}; }; ofOpen(); });
+      await p.waitForTimeout(200); ok("офис: пока грузится — «—», а не нули", !/0/.test(await txt(".of-kpi")) && /—/.test(await txt(".of-kpi")), await txt(".of-kpi"));
+      await p.evaluate(() => { const b = document.querySelector('.of-tiles [data-ofgo="table"]'); b.click(); b.click(); }); await p.waitForTimeout(1500);
+      ok("офис: «Таблицы» во время загрузки — открылись один раз и с заказами", await p.evaluate(() => document.querySelectorAll(".ot-t").length === 1 && document.querySelectorAll(".ot-t tbody tr[data-ofo]").length === 1));
+      await p.evaluate(() => document.querySelector(".ot-t [data-ofo]").click()); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('[data-qp="0"]').click()); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector("[data-sosave]").click()); await p.waitForTimeout(1600);
+      ok("офис: после правки заказа таблица показывает новую сумму", /777/.test(await txt(".ot-sum")), await txt(".ot-sum"));
+      await fresh(); await p.evaluate(() => { ME = { staff: true, fin: true }; window.meCall = async () => ({ error: "нет связи", code: "net" }); ofOpen(); }); await p.waitForTimeout(300);
+      await p.evaluate(() => document.querySelector('.of-tiles [data-ofgo="clients"]').click()); await p.waitForTimeout(400);
+      ok("офис: нет связи — «не загрузились», а не «Никого не нашли»", /не загрузились/.test(await txt("#toast")) && await p.evaluate(() => !document.querySelector(".ocl")), await txt("#toast"));
+    });
     // 9а. Быстрый ввод вещи (17.12): категория → бренд → размер → цена; спорт пачкой
     await step("быстрый ввод", async () => {
       await fresh(); if (!(await p.evaluate(() => typeof snManAdd === "function"))) return;

@@ -6777,7 +6777,7 @@ function selSheet(keep){const items=[...SEL].map(findItem).filter(Boolean);
 /* ===== ОФИС (17.12): всё для команды — отдельный раздел со своей панелью, как OPTIX.
    Главная (цифры дня, + новый заказ, плитки) → Пульт · Заказы · Финансы · Таблицы · Диаграммы · Клиенты.
    Свой значок «TB Офис»: /beta.html?go=office или t.me/…?startapp=office. Только сотрудники; деньги — только владелец и отмеченные (ME.fin), сервер всё равно проверяет. */
-let OFC={leads:null,pult:null,at:0,busy:false};
+let OFC={leads:null,pult:null,at:0,busy:null};
 const ofFin=()=>!!(ME&&ME.fin);
 const ofLive=l=>!l.test&&l.status!=="cancelled";
 const ofOwe=l=>l.payLater&&!l.paidAt&&l.status!=="cancelled"&&!l.test;
@@ -6787,9 +6787,11 @@ const OF_MON=["янв","фев","мар","апр","май","июн","июл","а
 const OF_TONE={bag:"#d9b9b2",shoes:"#cdbb9c",clothes:"#b9b2cf",sport:"#a9bfd3",acc:"#a8c1ad",jewelry:"#e2c3a6",watch:"#bfc3c9",eyewear:"#b4c6d8",beauty:"#e4c4cc","":"#d6d7da"};
 const OF_IC={pult:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13v7M13 16.5h7"/>',orders:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',fin:'<path d="M4 20h16"/><rect x="5" y="12" width="3" height="6" rx="1"/><rect x="10.5" y="8" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="14" rx="1"/>',table:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M4 15h16M10 5v14"/>',chart:'<path d="M12 4a8 8 0 1 0 8 8h-8z"/><path d="M15 3.5A6 6 0 0 1 20.5 9H15z"/>',clients:'<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="17" cy="8" r="2.4"/><path d="M16 13.2c2.4 0 4 1.3 4.5 3.8"/>'};
 const ofI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${OF_IC[k]}</svg>`;
-async function ofLoad(force){if(OFC.busy)return;if(!force&&OFC.leads&&Date.now()-OFC.at<60e3){ofRender();return}OFC.busy=true;
-  try{const [a,b]=await Promise.allSettled([soCall("leads"),soCall("pult")]);if(a.status==="fulfilled")OFC.leads=a.value.leads||[];if(b.status==="fulfilled")OFC.pult=b.value;OFC.at=Date.now();OFC.err=a.status==="rejected"?(a.reason&&a.reason.message)||"Нет связи":""}
-  finally{OFC.busy=false}ofRender()}
+function ofLoad(force){if(!force&&!OFC.busy&&OFC.leads&&Date.now()-OFC.at<60e3){ofRender();return Promise.resolve()}
+  if(OFC.busy)return force&&OFC.leads?OFC.busy.then(()=>ofLoad(true)):OFC.busy; // уже грузится: ждём; после правки заказа — ещё раз, чтобы не показать старое
+  return OFC.busy=(async()=>{const [a,b]=await Promise.allSettled([soCall("leads"),soCall("pult")]);if(a.status==="fulfilled")OFC.leads=a.value.leads||[];if(b.status==="fulfilled")OFC.pult=b.value;OFC.at=Date.now();OFC.err=a.status==="rejected"?(a.reason&&a.reason.message)||"Нет связи":"";OFC.busy=null;ofRender()})()}
+/* таблицы, диаграммы, клиенты и финансы открываются только с загруженными заказами — иначе показывали «0 заказов» (17.12) */
+async function ofReady(){if(OFC.leads)return true;const me=OFC.go=(OFC.go||0)+1;toast("Загружаем заказы…");await ofLoad(true);if(me!==OFC.go||!$("#t-office").classList.contains("on"))return false;if(!OFC.leads){toast("Заказы не загрузились — нажмите ещё раз");return false}return true}
 const ofAll=()=>OFC.leads||[];
 function ofKpi(){const L=ofAll().filter(ofLive),c=(OFC.pult&&OFC.pult.counts)||{},now=new Date(),w=soIsoW(now);
   const act=L.filter(l=>!["delivered"].includes(l.status)),noAddr=act.filter(l=>!l.handover&&(l.noAddress||!(l.delivery&&(l.delivery.city||l.delivery.address)))),unpaid=L.filter(l=>["new","work"].includes(l.status)||ofOwe(l));
@@ -6818,26 +6820,27 @@ function ofPushCard(){let hid=false;try{hid=localStorage.getItem("tb_ofpush_hide
   if(!ofStandalone()&&!hid)return `<div class="of-pn"><span>🔔 Уведомления на телефон — поставьте значок «TB Офис» на экран</span><button data-ofhow>Как</button><button data-ofphide aria-label="Скрыть">✕</button></div>`;
   return ""}
 function ofRender(){const h=$("#ofHome");if(!h)return;if(!isStaff()){h.innerHTML=`<div class="of-lock"><b>Офис — для команды</b><p>Войдите как сотрудник Trend Büro.</p><button class="btn" data-ofin>Войти</button></div>`;return}
-  const k=ofKpi(),fin=ofFin(),nm=(ME&&(ME.name||ME.first_name))||"",d=new Date();
+  const k=ofKpi(),nl=!OFC.leads,np=!OFC.pult,fin=ofFin(),nm=(ME&&(ME.name||ME.first_name))||"",d=new Date();
   const rec=ofAll().filter(ofLive).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,4);
   const tiles=[["pult","Пульт","заявки, одобрить, агенты","p1"],["orders","Заказы","этапы, водитель, посылки","p2"],...(fin?[["fin","Финансы","заработок, деньги, план","p3"]]:[]),["table","Таблицы","все заказы строками","p4"],["chart","Диаграммы","месяцы, бренды, категории","p5"],["clients","Клиенты","история, семьи, суммы","p6"]];
   h.innerHTML=`<div class="of-hd"><div><small>${esc((x=>x[0].toUpperCase()+x.slice(1))(d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"})))}</small><h1>Офис</h1></div>${nm?`<span class="of-me">${esc((nm[0]||"").toUpperCase())}</span>`:""}</div>
     ${OFC.err&&!OFC.leads?`<div class="of-err">${esc(OFC.err)} <button data-ofre>Повторить</button></div>`:""}
     <button class="of-new press" data-ofnew><span>+</span><b>Новый заказ</b><small>со скриншотов или вручную</small></button>
     <div class="of-kpi">
-      <button class="press" data-ofgo="pult"><b class="num">${k.reqs}</b><span>${plural(k.reqs,["заявка","заявки","заявок"])}${k.urgent?` · <em>${k.urgent} срочно</em>`:""}</span></button>
-      <button class="press" data-ofgo="orders"><b class="num">${k.act}</b><span>в работе${k.noAddr?` · <em>${k.noAddr} без адреса</em>`:""}</span></button>
-      ${fin?`<button class="press" data-ofgo="fin"><b class="num g">${k.earn?"+"+eur(k.earn):"0 €"}</b><span>заработок · неделя</span></button><button class="press" data-ofgo="owe"><b class="num${k.owe?" r":""}">${eur(k.owe)}</b><span>${k.oweN?`нам должны · ${k.oweN} ${plural(k.oweN,["заказ","заказа","заказов"])}`:"нам должны"}</span></button>`
-        :`<button class="press" data-ofgo="table"><b class="num">${k.unpaid}</b><span>ждём оплату</span></button><button class="press" data-ofgo="orders"><b class="num">${k.noAddr}</b><span>без адреса</span></button>`}
+      <button class="press" data-ofgo="pult"><b class="num">${np?"—":k.reqs}</b><span>${plural(k.reqs,["заявка","заявки","заявок"])}${k.urgent?` · <em>${k.urgent} срочно</em>`:""}</span></button>
+      <button class="press" data-ofgo="orders"><b class="num">${nl?"—":k.act}</b><span>в работе${k.noAddr?` · <em>${k.noAddr} без адреса</em>`:""}</span></button>
+      ${fin?`<button class="press" data-ofgo="fin"><b class="num g">${nl?"—":k.earn?"+"+eur(k.earn):"0 €"}</b><span>заработок · неделя</span></button><button class="press" data-ofgo="owe"><b class="num${k.owe?" r":""}">${nl?"—":eur(k.owe)}</b><span>${k.oweN?`нам должны · ${k.oweN} ${plural(k.oweN,["заказ","заказа","заказов"])}`:"нам должны"}</span></button>`
+        :`<button class="press" data-ofgo="table"><b class="num">${nl?"—":k.unpaid}</b><span>ждём оплату</span></button><button class="press" data-ofgo="orders"><b class="num">${nl?"—":k.noAddr}</b><span>без адреса</span></button>`}
     </div>
     ${k.urgent?`<button class="of-alert press" data-ofgo="pult"><i>!</i>${k.urgent} ${plural(k.urgent,["заявка ждёт","заявки ждут","заявок ждут"])} больше 2 часов — никто не взял</button>`:""}
     ${ofPushCard()}
     <div class="of-tiles">${tiles.map(([id,t,s,c])=>`<button class="of-t ${c} press" data-ofgo="${id}">${ofI(id)}<b>${t}</b><small>${s}</small></button>`).join("")}</div>
-    ${rec.length?`<div class="of-sh"><b>Последние заказы</b><button data-ofgo="orders">Все</button></div><div class="of-rec">${rec.map(l=>{const it=(l.items||[])[0]||{},ph=soPh(it);return `<button class="press" data-ofo="${esc(l._id)}"><span class="th">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:itIco(itCat(it))||`<b>${esc((it.brand||"?")[0])}</b>`}</span><span class="tx"><b>${esc(soName(l))}</b><small>${esc((l.items||[]).map(itNm).join(", ")||"Заказ")}</small></span><span class="rr"><b class="num">${l.total?eur(l.total):""}</b><small>${esc(SO_ST[l.status]||"")}</small></span></button>`}).join("")}</div>`:OFC.leads?"":`<div class="of-sk"></div><div class="of-sk"></div>`}`}
-async function ofGo(id){const all=ofAll(),re=()=>ofLoad(true);
+    ${rec.length?`<div class="of-sh"><b>Последние заказы</b><button data-ofgo="orders">Все</button></div><div class="of-rec">${rec.map(l=>{const it=(l.items||[])[0]||{},ph=soPh(it);return `<button class="press" data-ofo="${esc(l._id)}"><span class="th">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:itIco(itCat(it))||`<b>${esc((it.brand||"?")[0])}</b>`}</span><span class="tx"><b>${esc(soName(l))}</b><small>${esc((l.items||[]).map(itNm).join(", ")||"Заказ")}</small></span><span class="rr"><b class="num">${l.total?eur(l.total):""}</b><small>${esc(SO_ST[l.status]||"")}</small></span></button>`}).join("")}</div>`:OFC.leads||OFC.err?"":`<div class="of-sk"></div><div class="of-sk"></div>`}`}
+async function ofGo(id){const re=()=>ofLoad(true);
+  if(["fin","owe","table","chart","clients"].includes(id)&&OFC.leads===null&&(ofFin()||!["fin","owe"].includes(id))){if(!(await ofReady()))return}else OFC.go=(OFC.go||0)+1; // нажали другое, пока грузилось, — первое не открываем
   if(id==="pult")return openPult();
   if(id==="orders")return openStaffOrders();
-  if(id==="fin"||id==="owe"){if(!ofFin())return toast("Финансы закрыты — доступ выдаёт владелец");let L=all;if(!OFC.leads){try{L=(await soCall("leads")).leads||[]}catch(e){return toast(e.message)}}soFin(L);if(id==="owe")setTimeout(()=>{const b=document.querySelector('[data-fntab="money"]');b&&b.click()},60);return}
+  if(id==="fin"||id==="owe"){if(!ofFin())return toast("Финансы закрыты — доступ выдаёт владелец");soFin(ofAll());if(id==="owe")setTimeout(()=>{const b=document.querySelector('[data-fntab="money"]');b&&b.click()},60);return}
   if(id==="table")return ofTable();
   if(id==="chart")return ofCharts();
   if(id==="clients")return ofClients();
@@ -6846,7 +6849,7 @@ async function ofGo(id){const all=ofAll(),re=()=>ofLoad(true);
 function ofRows(L){const fin=ofFin();return L.map(l=>{const d=soAt(l),m=soMoney(l),its=l.items||[],dv=l.delivery||{};
   return{l,id:l._id,date:`${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getFullYear()).slice(2)}`,ts:+d,who:soName(l),items:its.map(i=>itNm(i)+(i.size&&!itNm(i).includes(i.size)?" · "+i.size:"")+(+i.qty>1?" ×"+i.qty:"")).join(", "),cat:[...new Set(its.map(i=>IT_CATL[itCat(i)]||""))].filter(Boolean).join(", "),
     n:its.reduce((a,i)=>a+(+i.qty||1),0),sum:m.t,cost:fin?m.c:0,prof:fin?m.p:0,pay:l.status==="cancelled"?"—":ofOwe(l)?(+l.prepaid?"передоплата":"нет"):soPaidAt(l)?"да":"нет",st:SO_ST[l.status]||"",org:l.origin||"",dlv:l.handover?"в руки":[({ua:"UA",eu:"EU",dxb:"UAE"})[l.dest]||"",dv.city,dv.npPoint?"НП "+dv.npPoint:"",l.ttn||""].filter(Boolean).join(" · ")}})}
-function ofTable(){let mon="",pf="",q="";const all=ofAll().filter(l=>!l.test),fin=ofFin();
+function ofTable(){let mon="",pf="",q="",all=ofAll().filter(l=>!l.test);const fin=ofFin(),re=async()=>{await ofLoad(true);all=ofAll().filter(l=>!l.test);draw()};
   const months=[...new Set(all.map(l=>ofMonth(soAt(l))))].sort((a,b)=>b-a).slice(0,8);mon=months[0]!=null?String(months[0]):"";
   const s=push("Таблицы",`<div class="ot"><div class="ot-hd"><h1>Таблицы</h1><div class="ot-x"><button class="press" data-otcp>Копия для Excel</button><button class="press" data-otcsv>CSV</button></div></div>
     <input type="search" class="ot-q" placeholder="Клиент, бренд, город" autocomplete="off">
@@ -6868,7 +6871,7 @@ function ofTable(){let mon="",pf="",q="";const all=ofAll().filter(l=>!l.test),fi
     if(b&&b.parentElement.matches("[data-otp]")){pf=b.dataset.v;draw();return}
     if(t.closest("[data-otcp]")){try{await navigator.clipboard.writeText(tsv("\t"));toast("Скопировано: "+R.length+" строк — вставьте в Excel или Google Таблицы")}catch(err){toast("Не скопировалось — нажмите «CSV»")}return}
     if(t.closest("[data-otcsv]")){const bl=new Blob(["\ufeff"+tsv(";")],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="trendburo-zakazy-"+(mon||"vse")+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4e3);return}
-    if(x=t.closest("[data-ofo]")){const l=all.find(y=>y._id===x.dataset.ofo);l&&soOrder(l,()=>ofLoad(true),all)}});
+    if(x=t.closest("[data-ofo]")){const l=all.find(y=>y._id===x.dataset.ofo);l&&soOrder(l,re,all)}});
   s.querySelector(".ot-q").addEventListener("input",e=>{q=e.target.value;clearTimeout(ofTable.t);ofTable.t=setTimeout(draw,150)});
   draw()}
 /* --- Диаграммы: месяцы, категории, бренды, откуда --- */
@@ -6891,13 +6894,12 @@ function ofCharts(){const all=ofAll().filter(ofLive),fin=ofFin();const years=[..
   s.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.parentElement.matches("[data-ocy]")){yr=+b.dataset.v;selM=-1;draw();return}if(b.dataset.ocm!==undefined){const m=+b.dataset.ocm;selM=m===selM?-1:m;hap("light");draw()}});
   draw()}
 /* --- Клиенты: из заказов, с суммой и последним заказом --- */
-function ofClients(){const all=ofAll().filter(ofLive),fin=ofFin();let q="";
-  const G=new Map();all.forEach(l=>{const k=soCliKey(l),g=G.get(k)||{k,l,n:0,sum:0,last:0};g.n++;g.sum+=soMoney(l).t;const t=+soAt(l);if(t>g.last){g.last=t;g.l=l}G.set(k,g)});
-  const list=[...G.values()].sort((a,b)=>b.last-a.last);
+function ofClients(){const fin=ofFin();let q="",G,list;
+  const calc=()=>{G=new Map();ofAll().filter(ofLive).forEach(l=>{const k=soCliKey(l),g=G.get(k)||{k,l,n:0,sum:0,last:0};g.n++;g.sum+=soMoney(l).t;const t=+soAt(l);if(t>g.last){g.last=t;g.l=l}G.set(k,g)});list=[...G.values()].sort((a,b)=>b.last-a.last)};calc();const re=async()=>{await ofLoad(true);calc();s.querySelector(".ot-n").textContent=list.length;draw()};
   const s=push("Клиенты",`<div class="ot"><div class="ot-hd"><h1>Клиенты</h1><span class="ot-n num">${list.length}</span></div><input type="search" class="ot-q" placeholder="Имя, ник" autocomplete="off"><div class="ocl"></div></div>`,{foot:"<span></span>"});
   const draw=()=>{const qq=q.trim().toLowerCase().replace(/^@/,"");const L=list.filter(g=>!qq||soName(g.l).toLowerCase().includes(qq)||String(g.l.tg&&g.l.tg.username||"").toLowerCase().includes(qq)).slice(0,200);
     s.querySelector(".ocl").innerHTML=L.length?L.map(g=>{const nm=soName(g.l),u=g.l.tg&&g.l.tg.username;return `<button class="press" data-ocl="${esc(g.k)}"><span class="av">${esc((nm.replace(/^@/,"")[0]||"?").toUpperCase())}</span><span class="tx"><b>${esc(nm)}</b><small>${[u&&nm!=="@"+u?"@"+u:"",g.n+" "+plural(g.n,["заказ","заказа","заказов"]),"последний "+soFmt(new Date(g.last).toISOString())].filter(Boolean).map(esc).join(" · ")}</small></span>${fin?`<b class="num">${eur(g.sum)}</b>`:""}<em>›</em></button>`}).join(""):`<p class="oc-e">Никого не нашли</p>`};
-  s.addEventListener("click",e=>{const x=e.target.closest("[data-ocl]");if(!x)return;const g=G.get(x.dataset.ocl);g&&soClient(g.l,ofAll(),()=>ofLoad(true))});
+  s.addEventListener("click",e=>{const x=e.target.closest("[data-ocl]");if(!x)return;const g=G.get(x.dataset.ocl);g&&soClient(g.l,ofAll(),re)});
   s.querySelector(".ot-q").addEventListener("input",e=>{q=e.target.value;draw()});draw()}
 function ofOpen(){if(!isStaff()){toast("Офис — только для команды");return}tab("office");ofLoad();ofPushState().then(()=>ofRender())}
 $("#fTabbar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const n=b.dataset.f;
