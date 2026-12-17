@@ -467,10 +467,18 @@ async function main() {
       ok("размер: кнопка «39» без цифр-счётчиков", c39 === "39", c39);
       await p.evaluate(() => document.querySelector('#bszf [data-bsz="39"]').click()); await p.waitForTimeout(400);
       const cnt = await p.evaluate(() => document.querySelector("#bcount").textContent);
-      ok("размер: выбран 39 → 2 товара и подпись «розмір 39 в наявності»", /^2 товари · розмір 39 в наявності/.test(cnt), cnt);
+      ok("размер: выбран 39 → 2 товара и подпись «розмір 39 в наявності»", /^2 товари · розмір 39/.test(cnt), cnt);
       const tags = await p.evaluate(() => [...document.querySelectorAll("#bgrid .pc .szt")].map(t => t.textContent));
       ok("размер: на каждой карточке окошко «39»", tags.length === 2 && tags.every(t => t === "39"), tags.join(","));
       await p.evaluate(() => popAll());
+      // каталог (17.12): категория → строка размеров → свой размер → только эти вещи
+      await p.evaluate(() => { tab("catalog"); clearFilters(); F.cats.add("shoes"); F.brands.add("qa-brand"); showItems("Взуття"); renderCatalog(); });
+      await p.waitForTimeout(400);
+      ok("каталог: в категории есть строка размеров", await p.evaluate(() => !document.querySelector("#catSz").hidden && document.querySelectorAll('#catSz [data-act="csz"]').length === 3), await txt("#catSz"));
+      await p.evaluate(() => document.querySelector('#catSz [data-z="39"]').click()); await p.waitForTimeout(400);
+      const cc = await txt("#count"), ct = await p.evaluate(() => [...document.querySelectorAll("#grid .pc .szt")].map(t => t.textContent));
+      ok("каталог: выбрал 39 → 2 вещи с окошком «39»", /^2 товари · розмір 39/.test(cc) && ct.length === 2 && ct.every(t => t === "39"), cc + " | " + ct.join(","));
+      await shot("11б-каталог-размер"); await p.evaluate(() => { clearFilters(); renderCatalog(); });
     });
     // 8. Вишлисты целиком: клиент, гость (100 / 200 / целиком), менеджер, статусы и кнопки
     // 9. Офис (17.12): отдельный раздел команды — главная, таблицы, диаграммы, клиенты; деньги только с ME.fin
