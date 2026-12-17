@@ -5921,14 +5921,16 @@ function soClient(l0,all,reload,pre){if(!CFAM){famLoad().then(()=>soClient(l0,al
         closeSheet(true);soClient(l0,all,reload,S.filter(z=>all.includes(z)).map(z=>z._id));reload();toast("Объединено "+k+" из "+(S.length-1)+" — нажмите «Объединить» ещё раз")}}})}
 
 /* водителю: что отправлено в Украину — скопировать таблицей (Excel / Telegram) */
-async function soDriver(){let days=7,rows=[];
+async function soDriver(){let days=7,rows=[],bad=false,q=0;
   const d=openSheet("Список для водителя",`<div class="so-f"><div class="so-chs">${[[3,"3 дня"],[7,"Неделя"],[14,"2 недели"]].map(([k,v])=>`<button class="so-ch2${k===days?" on":""}" data-dd="${k}">${v}</button>`).join("")}</div><div class="so-dl"><p class="ace">Загружаем…</p></div></div>`,`<button class="btn" data-dcp style="flex:1">Копировать таблицу</button>`);
   const tsv=()=>["№\tКлиент\tТелефон\tГород\tНП / адрес\tТовар\tЗаказ",...rows.map((r,i)=>[i+1,r.client,r.phone,r.city,r.place,r.items,r.number+(r.payLater?" (ждём оплату)":"")].join("\t"))].join("\n");
-  const load=async()=>{try{rows=(await soCall("driver",{days})).rows||[]}catch(e){rows=[];toast(e.message)}
+  const load=async()=>{const me=++q;let R=[],er=false;try{R=(await soCall("driver",{days})).rows||[]}catch(e){er=true}if(me!==q)return;rows=R;bad=er; // нажали другой срок, пока грузилось, — старый ответ не показываем
+    if(bad){d.querySelector(".so-dl").innerHTML=`<p class="ace">Список не загрузился</p><button class="btn soft" data-dre style="margin-top:12px">Загрузить ещё раз</button>`;return}
     const by={};rows.forEach(r=>{const c=r.city||"без города";by[c]=(by[c]||0)+1});
     d.querySelector(".so-dl").innerHTML=rows.length?`<p class="fl">Посылок: ${rows.length} · ${Object.entries(by).map(([c,n])=>esc(c)+" "+n).join(" · ")}</p>`+rows.map((r,i)=>`<div class="so-ci"><b>${i+1}. ${esc(r.items||"—")}</b><small>${esc([r.client,r.phone].filter(Boolean).join(" · "))}</small><small>${esc(r.place||"адрес не указан")}${r.payLater?" · ждём оплату":""}</small></div>`).join(""):'<p class="ace">За этот период в Украину ничего не отправлено</p>'};
   d.addEventListener("click",e=>{const b=e.target.closest("[data-dd]");if(b){days=+b.dataset.dd;d.querySelectorAll("[data-dd]").forEach(x=>x.classList.toggle("on",x===b));load();return}
-    if(e.target.closest("[data-dcp]"))copy(tsv())});
+    if(e.target.closest("[data-dre]")){e.target.closest("[data-dre]").disabled=true;load();return}
+    if(e.target.closest("[data-dcp]")){if(bad)return toast("Список не загрузился");copy(tsv())}});
   load()}
 
 /* доставка: форма (профиль и оформление заказа) */

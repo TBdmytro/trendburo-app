@@ -218,6 +218,19 @@ async function main() {
       ok("объединить: после повтора — «теперь одна», список обновлён", /теперь одна/.test(await txt("#toast")) && (await p.evaluate(() => REL)) === 2, await txt("#toast"));
     });
 
+    // 5в. Водителю: нет связи — «не загрузился», а не «ничего не отправлено»; быстрые нажатия сроков не путают список (17.12, п.53)
+    await step("водителю: сбой", async () => {
+      await fresh(); await p.evaluate(() => { const _m = window.meCall; let n = 0; window.meCall = async x => { const r = await _m(x); if (x.op !== "driver") return r; if (++n === 1) return { error: "Немає звʼязку з сервером", code: "net" };
+          if (n === 3) await new Promise(f => setTimeout(f, 600)); return { rows: x.d.days === 3 ? [] : [{ client: "Ольга", city: "Київ", place: "НП 12", items: "Dior Bag " + x.d.days, number: "1001" }] }; }; window.CP = []; window.copy = t => CP.push(t); soDriver(); });
+      await p.waitForTimeout(500); await shot("9г-водителю-сбой");
+      ok("водителю: сбой — «Список не загрузился»", /не загрузился/.test(await txt(".so-dl")) && !/ничего не отправлено/.test(await txt(".so-dl")), await txt(".so-dl"));
+      await p.evaluate(() => document.querySelector("[data-dcp]").click()); ok("водителю: пустая таблица после сбоя не копируется", (await p.evaluate(() => CP.length)) === 0);
+      await p.evaluate(() => document.querySelector("[data-dre]").click()); await p.waitForTimeout(300);
+      ok("водителю: «Загрузить ещё раз» загружает", /Dior Bag 7/.test(await txt(".so-dl")), await txt(".so-dl"));
+      await p.evaluate(() => { document.querySelector('[data-dd="14"]').click(); document.querySelector('[data-dd="3"]').click(); }); await p.waitForTimeout(900);
+      ok("водителю: список — за выбранный срок", /ничего не отправлено/.test(await txt(".so-dl")), await txt(".so-dl"));
+    });
+
     // 6. Подборка: «×» у вещи не стирает вписанные название и комментарий; в тексте клиенту — столько вещей, сколько он увидит (15.12)
     await step("подборка", async () => {
       await fresh();
