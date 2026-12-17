@@ -491,6 +491,7 @@ async function main() {
         window.meCall = async x => x.op === "leads" ? { leads: L } : x.op === "pult" ? { counts: { reqs: 2, urgent: 1 } } : {}; ofOpen(); });
       await p.waitForTimeout(700); await shot("12-офис");
       ok("офис: открыт свой раздел, клиентская панель спрятана", await p.evaluate(() => document.querySelector("#t-office").classList.contains("on") && document.getElementById("app").classList.contains("in-office")));
+      ok("офис: карточка месяца — заработали 855 €, выполнено, средний чек", /855/.test(await txt(".of-mon")) && /средний чек/.test(await txt(".of-mon")), await txt(".of-mon"));
       ok("офис: «Сводка», «Новый заказ», 3 плитки и «Требует внимания»", await p.evaluate(() => /Сводка/.test(document.querySelector("#ofHome h1").textContent) && !!document.querySelector("[data-ofnew]") && document.querySelectorAll(".of-t").length === 3 && !!document.querySelector(".of-att")), await txt("#ofHome"));
       ok("офис: панель внизу — Сводка, Заказы, Пульт, Финансы, Бухучёт", await p.evaluate(() => [...document.querySelectorAll("#fTabbar button")].map(b => b.textContent.trim()).join() === "Сводка,Заказы,Пульт,Финансы,Бухучёт" && getComputedStyle(document.querySelector("#fTabbar")).display !== "none"));
       ok("офис: нам должны 485 € (585 − передоплата 100)", /485/.test(await txt(".of-kpi")), await txt(".of-kpi"));
@@ -510,9 +511,13 @@ async function main() {
       ok("таблицы: 2 заказа (отменённый не в «Все»)", await p.evaluate(() => document.querySelectorAll(".ot-t tbody tr[data-ofo]").length === 2), await txt(".ot-sum"));
       ok("таблицы: категория из названия — Обувь", /Обувь/.test(await txt(".ot-t tbody")), await txt(".ot-t tbody"));
       await p.evaluate(() => pop()); await p.evaluate(() => ofCharts()); await p.waitForTimeout(500); await shot("12б-диаграммы");
-      ok("диаграммы: 12 месяцев и категории", await p.evaluate(() => document.querySelectorAll(".oc-bars button").length === 12 && document.querySelectorAll(".oc-row").length >= 2));
+      ok("статистика: 12 месяцев и категории", await p.evaluate(() => document.querySelectorAll(".oc-bars:not(.two) button").length === 12 && document.querySelectorAll(".oc-row").length >= 2));
+      ok("статистика: итоги — заработали 855 €, выполнено, средний чек", await p.evaluate(() => { const t = document.querySelector(".oc-kp"); return !!t && /855/.test(t.innerText) && /выполнено/.test(t.innerText) && /средний чек/.test(t.innerText) && /заработок с заказа/.test(t.innerText); }), await txt(".oc-kp"));
+      ok("статистика: выполнено по месяцам и постоянные клиенты", await p.evaluate(() => document.querySelectorAll(".oc-bars.two button").length === 12 && /Постоянные клиенты/.test(document.querySelector(".oc-b").innerText)));
+      ok("статистика: цвета — зелёный и графит, без бордового", await p.evaluate(() => { const on = document.querySelector(".oc-bars:not(.two) .on i"); return getComputedStyle(on).backgroundColor === "rgb(52, 199, 89)" && getComputedStyle(document.querySelector('#fTabbar [aria-current="page"]') || document.body).color !== "rgb(243, 201, 209)"; }));
       await p.evaluate(() => pop()); await p.evaluate(() => { ME = { staff: true }; ofRender(); }); await p.waitForTimeout(200);
       ok("офис без доступа к деньгам: нет «Финансы» и заработка", await p.evaluate(() => !document.querySelector('[data-ofgo="fin"]') && !/заработок/.test(document.querySelector(".of-kpi").innerText)));
+      ok("офис без доступа: в карточке месяца нет заработка", await p.evaluate(() => { const m = document.querySelector(".of-mon"); return !!m && !/заработ/.test(m.innerText) && /выполнено/.test(m.innerText); }), await txt(".of-mon"));
       await p.evaluate(() => ofTable()); await p.waitForTimeout(300);
       ok("таблицы без доступа: нет закупки и заработка", await p.evaluate(() => !/Закупка|Заработок/.test([...document.querySelectorAll(".ot-t th")].map(x => x.textContent).join(" "))));
       ok("офис: по-русски", (await uaWords("#ofHome", "Марія")) === "", await uaWords("#ofHome", "Марія"));

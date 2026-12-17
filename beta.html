@@ -2406,6 +2406,14 @@ div.done{margin:10px 18px;padding:22px 18px;border-radius:20px;background:var(--
 .oc-row{display:grid;grid-template-columns:12px 1fr auto 70px;gap:10px;align-items:center;font-size:14px;padding:5px 0}.oc-row .dot{width:10px;height:10px;border-radius:50%}.oc-row b{font-size:14px}.oc-row small{font-size:12.5px;color:#8e8e93;text-align:right}
 .oc-hb{display:grid;grid-template-columns:104px 1fr 28px auto;gap:10px;align-items:center;font-size:13.5px;padding:5px 0}.oc-hb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oc-hb i{display:block;height:10px;border-radius:5px;background:#ececef;overflow:hidden}.oc-hb u{display:block;height:100%;border-radius:5px;background:#a8c1ad}.oc-hb.s u{background:#a9bfd3}.oc-hb b{text-align:right}.oc-hb small{font-size:12px;color:#8e8e93;min-width:62px;text-align:right}
 .oc-e{color:#8e8e93;font-size:13.5px;margin:4px 0}
+/* 17.12 статистика: итоги, выполнено по месяцам, постоянные клиенты */
+.oc-kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.oc-kp div{background:#fff;border-radius:14px;padding:10px 12px;min-width:0}.oc-kp b{display:block;font-size:20px;line-height:26px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.oc-kp b.g{color:#2f8a4e}.oc-kp span{display:block;font-size:12.5px;color:#6d7076}.oc-kp em{display:block;font-style:normal;font-size:11.5px;color:#8e8e93;margin-top:2px}.oc-kp em.up{color:#2f8a4e}
+.oc-dl{font-size:12.5px;font-weight:600;color:#8e8e93;margin-left:6px}.oc-dl.up{color:#2f8a4e}
+.oc-bars.two button{flex-direction:column;justify-content:flex-end;align-items:stretch}.oc-bars.two i{border-radius:0;transition:none}.oc-bars.two i.w{background:#e1e2e5;border-radius:6px 6px 0 0}.oc-bars.two i.d{background:var(--ofgl);border-radius:0 0 3px 3px}.oc-bars.two i.d:first-child{border-radius:6px 6px 3px 3px}.oc-bars.two .on i.d{background:var(--ofg)}.oc-bars.two .on i.w{background:#c7c8cc}
+.oc-lg{display:flex;gap:14px;font-size:12px;color:#6d7076;margin-top:6px}.oc-lg span{display:flex;align-items:center;gap:5px}.oc-lg i{width:9px;height:9px;border-radius:3px;display:block}
+.oc-rep{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px;margin:8px 0 6px}.oc-rep i{display:block;min-width:4px}
+.of-card .oc-h button{background:#f2f3f4;color:#26282c}
+.of-mon{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.of-mon div{background:#f2f3f4;border-radius:13px;padding:9px 10px;min-width:0}.of-mon b{display:block;font-size:17px;line-height:23px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.of-mon b.g{color:#2f8a4e}.of-mon span{display:block;font-size:11.5px;color:#6d7076;line-height:15px}.of-mon em{display:block;font-style:normal;font-size:11px;color:#8e8e93}.of-mon em.up{color:#2f8a4e}
 /* полоски категорий и размеров — листаются вправо-влево (17.12) */
 .cstrip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 2px 4px;-webkit-overflow-scrolling:touch}.cstrip::-webkit-scrollbar{display:none}
 .cs-t{flex:0 0 78px;scroll-snap-align:start;border:2px solid transparent;font:inherit;border-radius:16px;padding:11px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
@@ -2430,36 +2438,29 @@ div.done{margin:10px 18px;padding:22px 18px;border-radius:20px;background:var(--
 .of-link{display:flex;align-items:center;gap:8px;background:#f2f3f4;border-radius:12px;padding:8px 8px 8px 12px}.of-link span{flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.of-link button{border:0;background:#26282c;color:#fff;border-radius:9px;font:inherit;font-size:13px;font-weight:600;padding:7px 11px;cursor:pointer}
 .pu-rmal{display:flex;align-items:center;gap:10px;background:#f8ebe0;color:#7d5e45;border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:600;margin:0 0 10px}
 /* ===== ОФИС v2 (17.12): отдельное приложение, панели, бордовый акцент ===== */
-:root{--ofa:#6e2737;--ofa2:#9c5a66;--ofal:#f4e9eb;--ofam:#d9bfc4}
+:root{--ofa:#26282c;--ofa2:#8e8e93;--ofal:#eef0f2;--ofam:#d9dadd;--ofg:#34c759;--ofgl:#bfe9cb} /* 17.12: бордовый убран — графит и яркий зелёный, как в финансах */
 html.office-boot #splash,html.office-boot #tabbar,html.office-boot .gate{display:none!important}
-html.office-boot body::after{content:"TB";position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:#f2f3f4;color:#6e2737;font:800 34px/1 Onest,system-ui,sans-serif;letter-spacing:.08em}
+html.office-boot body::after{content:"TB";position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:#f2f3f4;color:#26282c;font:800 34px/1 Onest,system-ui,sans-serif;letter-spacing:.08em}
 #app:not(.in-office) #fTabbar{display:none}
 #app.in-office>#fTabbar{z-index:60}
 #app.in-office>.screen.pushed .scroll{padding-bottom:calc(104px + var(--sb))}
-#app.in-office .f-tabbar button[aria-current="page"]{color:#f3c9d1}
-#app.in-office .f-tabbar button[aria-current="page"]::after{background:#f3c9d1}
-.of-new{background:var(--ofa);box-shadow:0 6px 18px rgba(110,39,55,.22)}
-.of-kpi b.r,.of-kpi em{color:var(--ofa)}
-.of-alert{background:var(--ofal);color:var(--ofa)}.of-alert i{background:var(--ofa)}
-.oc-bars i{background:var(--ofam)}.oc-bars .on i{background:var(--ofa)}
-.ot-ch button.on{background:var(--ofa);border-color:var(--ofa)}
-.of-hd .of-r{display:flex;align-items:center;gap:8px}.of-exit{border:0;background:#fff;color:var(--ofa);font:inherit;font-size:13px;font-weight:600;border-radius:12px;padding:8px 11px;cursor:pointer}
-.of-me{background:var(--ofa)}
+.oc-bars i{background:var(--ofgl)}.oc-bars .on i{background:var(--ofg)}
+.of-hd .of-r{display:flex;align-items:center;gap:8px}.of-exit{border:0;background:#fff;color:#26282c;font:inherit;font-size:13px;font-weight:600;border-radius:12px;padding:8px 11px;cursor:pointer}
 .of-tiles.c3{grid-template-columns:repeat(3,1fr)}.of-tiles.c3 .of-t{min-height:96px;padding:12px}.of-tiles.c3 .of-t b{font-size:15px}.of-tiles.c3 .of-t small{font-size:11.5px}
-.of-wk{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:96px;margin-top:8px}.of-wk div{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px}.of-wk i{display:block;border-radius:5px 5px 2px 2px;background:var(--ofam);min-height:3px}.of-wk .on i{background:var(--ofa)}.of-wk em{font-style:normal;font-size:10px;color:#8e8e93;text-align:center}
+.of-wk{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:96px;margin-top:8px}.of-wk div{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px}.of-wk i{display:block;border-radius:5px 5px 2px 2px;background:var(--ofgl);min-height:3px}.of-wk .on i{background:var(--ofg)}.of-wk em{font-style:normal;font-size:10px;color:#8e8e93;text-align:center}
 .of-card{background:#fff;border-radius:18px;padding:13px 14px}.of-card .oc-h{margin-bottom:2px}
-.of-att{display:flex;flex-direction:column}.of-att button{border:0;background:none;font:inherit;color:inherit;display:flex;align-items:center;gap:10px;padding:9px 0;text-align:left;cursor:pointer;font-size:14px}.of-att button+button{border-top:.5px solid #ececf0}.of-att i{width:8px;height:8px;border-radius:50%;background:var(--ofa);flex:none}.of-att b{margin-left:auto;font-size:14px}.of-att .ok i{background:#2f8a4e}
+.of-att{display:flex;flex-direction:column}.of-att button{border:0;background:none;font:inherit;color:inherit;display:flex;align-items:center;gap:10px;padding:9px 0;text-align:left;cursor:pointer;font-size:14px}.of-att button+button{border-top:.5px solid #ececf0}.of-att i{width:8px;height:8px;border-radius:50%;background:#e0a526;flex:none}.of-att b{margin-left:auto;font-size:14px}.of-att .ok i{background:#2f8a4e}
 .navbar .of-subl{display:flex;gap:6px;margin-left:auto;flex:none}.of-subl button{border:0;background:var(--ofal);color:var(--ofa);font:inherit;font-size:12.5px;font-weight:600;border-radius:11px;padding:7px 10px;white-space:nowrap;cursor:pointer}
 .of-subs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 16px 2px}.of-subs::-webkit-scrollbar{display:none}
 #app.in-office .fn-tb{top:calc(52px + var(--st));bottom:auto;border-top:0;border-bottom:1px solid #d1d1d6;padding:4px 8px 5px}
 #app.in-office .so-scr .fn-body{padding-top:58px}
 .ob{padding:4px 16px 30px;display:flex;flex-direction:column;gap:10px;font-family:Onest,system-ui,sans-serif;color:#1c1c1e}
-.ob-seg{display:flex;gap:3px;background:#eef0f2;border-radius:12px;padding:3px}.ob-seg button{flex:1;border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:#6d7076;border-radius:10px;padding:8px 0;cursor:pointer}.ob-seg button[aria-selected="true"]{background:#fff;color:var(--ofa);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ob-seg{display:flex;gap:3px;background:#eef0f2;border-radius:12px;padding:3px}.ob-seg button{flex:1;border:0;background:none;font:inherit;font-size:13.5px;font-weight:600;color:#6d7076;border-radius:10px;padding:8px 0;cursor:pointer}.ob-seg button[aria-selected="true"]{background:#fff;color:#26282c;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .ob-mon{display:flex;align-items:center;justify-content:space-between}.ob-mon b{font-size:17px}.ob-mon button{border:0;background:#f2f3f4;width:36px;height:36px;border-radius:11px;font-size:20px;color:#26282c;cursor:pointer}
 .ob-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ob-kpi div{background:#f7f7f8;border-radius:16px;padding:11px 13px}.ob-kpi .w{grid-column:1/-1}.ob-kpi small{display:block;font-size:12px;color:#6d7076}.ob-kpi b{font-size:21px;font-weight:800}
-.ob .ok{color:#2f7a4a}.ob .neg{color:var(--ofa)}
-.ob-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:120px;margin-top:10px}.ob-bars>div{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}.ob-bars span{flex:1;display:flex;align-items:flex-end;gap:3px}.ob-bars i{flex:1;border-radius:4px 4px 2px 2px;min-height:2px;display:block}.ob-bars i.in{background:#a8c1ad}.ob-bars i.out{background:var(--ofam)}.ob-bars .on i.out{background:var(--ofa)}.ob-bars .on i.in{background:#2f7a4a}.ob-bars em{font-style:normal;font-size:10.5px;color:#8e8e93;text-align:center}.ob-bars .on em{color:#26282c;font-weight:700}
-.ob-k{display:inline-block;width:8px;height:8px;border-radius:2px;margin:0 3px 0 6px}.ob-k.in{background:#a8c1ad}.ob-k.out{background:var(--ofa)}
+.ob .ok{color:#2f8a4e}.ob .neg{color:#b4561f}
+.ob-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:120px;margin-top:10px}.ob-bars>div{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}.ob-bars span{flex:1;display:flex;align-items:flex-end;gap:3px}.ob-bars i{flex:1;border-radius:4px 4px 2px 2px;min-height:2px;display:block}.ob-bars i.in{background:var(--ofgl)}.ob-bars i.out{background:#e1e2e5}.ob-bars .on i.out{background:#8e8e93}.ob-bars .on i.in{background:var(--ofg)}.ob-bars em{font-style:normal;font-size:10.5px;color:#8e8e93;text-align:center}.ob-bars .on em{color:#26282c;font-weight:700}
+.ob-k{display:inline-block;width:8px;height:8px;border-radius:2px;margin:0 3px 0 6px}.ob-k.in{background:var(--ofg)}.ob-k.out{background:#8e8e93}
 .ob-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-bottom:.5px solid #ececf0}.ob-row:last-child{border-bottom:0}.ob-row small{color:#8e8e93;margin-right:4px}
 .ob-note{font-size:12.5px;color:#8e8e93;margin:0;line-height:1.45}
 .ob-btns{display:flex;gap:8px}.ob-btns button{flex:1;border:0;background:var(--ofa);color:#fff;font:inherit;font-size:14px;font-weight:600;border-radius:14px;padding:13px 10px;cursor:pointer}.ob-btns button+button{flex:0 0 auto;background:var(--ofal);color:var(--ofa)}
@@ -6889,9 +6890,9 @@ const ofTop=()=>[...document.querySelectorAll("#app > .screen.pushed")].pop();
 /* панель = корневой экран Офиса: при переключении прошлые экраны закрываются */
 async function ofPanel(k){hap&&hap("light");closeSheet&&closeSheet(true);popAll();ofSetCur(k);
   if(k==="home"){const sc=$("#t-office .scroll");sc&&sc.scrollTo({top:0,behavior:"smooth"});ofLoad(true);return}
-  if(k==="orders"){await openStaffOrders();ofSub(ofTop(),[["table","Таблица · Excel"],["clients","Клиенты"],["chart","Диаграммы"]]);return}
+  if(k==="orders"){await openStaffOrders();ofSub(ofTop(),[["table","Таблица · Excel"],["clients","Клиенты"],["chart","Статистика"]]);return}
   if(k==="pult")return openPult();
-  if(k==="fin"){if(OFC.leads===null&&!(await ofReady()))return;soFin(ofAll());ofSub(ofTop(),[["chart","Диаграммы"],["books","Бухучёт"]],true);return}
+  if(k==="fin"){if(OFC.leads===null&&!(await ofReady()))return;soFin(ofAll());ofSub(ofTop(),[["chart","Статистика"],["books","Бухучёт"]],true);return}
   if(k==="books"){if(OFC.leads===null&&!(await ofReady()))return;return ofBooks()}
   if(k==="table"){if(OFC.leads===null&&!(await ofReady()))return;return ofTable()}}
 /* ссылки-ярлыки под заголовком панели: Заказы → Таблица, Клиенты, Диаграммы */
@@ -6955,10 +6956,20 @@ function ofPushCard(){let hid=false;try{hid=localStorage.getItem("tb_ofpush_hide
   if(ofStandalone()&&OF_PUSH==="denied")return `<div class="of-pn"><span>🔕 Уведомления запрещены — Настройки телефона → TB Офис → Уведомления</span></div>`;
   if(!ofStandalone()&&!hid)return `<div class="of-pn"><span>🔔 Уведомления на телефон — поставьте значок «TB Офис» на экран</span><button data-ofhow>Как</button><button data-ofphide aria-label="Скрыть">✕</button></div>`;
   return ""}
+/* итоги за период: заработок, выполнено, средний чек, заработок с заказа (17.12) */
+function ofStat(L){const t=L.reduce((a,l)=>a+soMoney(l).t,0),wc=L.filter(l=>soMoney(l).c),p=L.reduce((a,l)=>a+soMoney(l).p,0),done=L.filter(l=>l.status==="delivered").length;
+  return{n:L.length,done,t,p,avg:L.length?Math.round(t/L.length):0,pAvg:wc.length?Math.round(p/wc.length):0}}
+const ofDelta=(a,b)=>{if(!b)return "";const d=Math.round((a-b)/b*100);return d?`<em class="${d>0?"up":""}">${d>0?"+":"−"}${Math.abs(d)}% к прошлому</em>`:`<em>как в прошлом</em>`};
+function ofMonCard(){const fin=ofFin(),d=new Date(),L=ofAll().filter(ofLive),inM=(y,m)=>L.filter(l=>{const t=soAt(l);return t.getFullYear()===y&&t.getMonth()===m});
+  const pm=new Date(d.getFullYear(),d.getMonth()-1,1),A=ofStat(inM(d.getFullYear(),d.getMonth())),B=ofStat(inM(pm.getFullYear(),pm.getMonth()));
+  return `<div class="of-card"><div class="oc-h"><b>${OF_MONF[d.getMonth()]}</b><button data-ofgo="chart">Статистика</button></div><div class="of-mon">
+    ${fin?`<div><b class="num g">${eurS(A.p)}</b><span>заработали</span>${ofDelta(A.p,B.p)}</div>`:`<div><b class="num">${A.n}</b><span>${plural(A.n,["заказ","заказа","заказов"])}</span>${ofDelta(A.n,B.n)}</div>`}
+    <div><b class="num">${A.done}</b><span>выполнено</span><em>из ${A.n} ${plural(A.n,["заказа","заказов","заказов"])}</em></div>
+    <div><b class="num">${A.avg?eur(A.avg):"—"}</b><span>средний чек</span>${ofDelta(A.avg,B.avg)}</div></div></div>`}
 function ofRender(){const h=$("#ofHome");if(!h)return;if(!isStaff()){h.innerHTML=`<div class="of-lock"><b>Офис — для команды</b><p>Войдите как сотрудник Trend Büro.</p><button class="btn" data-ofin>Войти</button></div>`;return}
   const k=ofKpi(),nl=!OFC.leads,np=!OFC.pult,fin=ofFin(),nm=(ME&&(ME.name||ME.first_name))||"",d=new Date();
   const rec=ofAll().filter(ofLive).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,4);
-  const tiles=[["table","Таблицы","все заказы, Excel","p4"],["chart","Диаграммы","месяцы, бренды","p5"],["clients","Клиенты","история, суммы","p6"]];
+  const tiles=[["table","Таблицы","все заказы, Excel","p4"],["chart","Статистика","заработок, заказы","p5"],["clients","Клиенты","история, суммы","p6"]];
   const wk=(()=>{const r=[];for(let i=7;i>=0;i--){const d=new Date(Date.now()-i*7*864e5),w=soIsoW(d);r.push({w:w.w,on:!i,v:ofAll().filter(ofLive).filter(l=>{const t=fin?soPaidAt(l):soAt(l);if(!t)return false;const x=soIsoW(t);return x.y===w.y&&x.w===w.w}).reduce((a,l)=>a+(fin?soMoney(l).p:1),0)})}return r})(),wmx=Math.max(1,...wk.map(x=>x.v));
   const preqs=(OFC.pult&&OFC.pult.reqs)||[],att=[["pult",preqs.filter(r=>rmDue(r)).length,"Напоминания на сейчас"],["pult",preqs.filter(r=>wsLate(r)).length,"Бутик молчит больше 4 ч"],["pult",k.urgent,"Заявки, которые никто не взял"],["orders",k.noAddr,"Заказы без адреса"],...(fin?[["owe",ofAll().filter(l=>ofOwe(l)&&Date.now()-Date.parse(l.createdAt||0)>3*864e5).length,"Ждём оплату больше 3 дней"]]:[])].filter(x=>x[1]);
   h.innerHTML=`<div class="of-hd"><div><small>TB Офис · ${esc(d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"}))}</small><h1>Сводка</h1></div><div class="of-r">${OF_BOOT?"":`<button class="of-exit press" data-ofexit>Витрина</button>`}${nm?`<span class="of-me">${esc((nm[0]||"").toUpperCase())}</span>`:""}</div></div>
@@ -6972,6 +6983,7 @@ function ofRender(){const h=$("#ofHome");if(!h)return;if(!isStaff()){h.innerHTML
     </div>
     <div class="of-card"><div class="oc-h"><b>Требует внимания</b><span>${att.length?"":"всё спокойно"}</span></div>${att.length?`<div class="of-att">${att.map(([g,n,t])=>`<button class="press" data-ofgo="${g}"><i></i>${t}<b class="num">${n}</b></button>`).join("")}</div>`:`<div class="of-att"><button class="ok" data-ofgo="pult"><i></i>Срочного нет<b>✓</b></button></div>`}</div>
     ${nl?"":`<div class="of-card"><div class="oc-h"><b>${fin?"Заработок":"Заказы"} по неделям</b><span>8 недель</span></div><div class="of-wk">${wk.map(x=>`<div class="${x.on?"on":""}"><i style="height:${Math.max(3,Math.round(x.v/wmx*70))}px"></i><em>${x.w}</em></div>`).join("")}</div></div>`}
+    ${nl?"":ofMonCard()}
     ${ofPushCard()}
     <div class="of-tiles c3">${tiles.map(([id,t,s,c])=>`<button class="of-t ${c} press" data-ofgo="${id}">${ofI(id)}<b>${t}</b><small>${s}</small></button>`).join("")}</div>
     ${rec.length?`<div class="of-sh"><b>Последние заказы</b><button data-ofgo="orders">Все</button></div><div class="of-rec">${rec.map(l=>{const it=(l.items||[])[0]||{},ph=soPh(it);return `<button class="press" data-ofo="${esc(l._id)}"><span class="th">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:itIco(itCat(it))||`<b>${esc((it.brand||"?")[0])}</b>`}</span><span class="tx"><b>${esc(soName(l))}</b><small>${esc((l.items||[]).map(itNm).join(", ")||"Заказ")}</small></span><span class="rr"><b class="num">${l.total?eur(l.total):""}</b><small>${esc(SO_ST[l.status]||"")}</small></span></button>`}).join("")}</div>`:OFC.leads||OFC.err?"":`<div class="of-sk"></div><div class="of-sk"></div>`}`}
@@ -7014,7 +7026,7 @@ function ofTable(){let mon="",pf="",q="",all=ofAll().filter(l=>!l.test);const fi
   draw()}
 /* --- Диаграммы: месяцы, категории, бренды, откуда --- */
 function ofCharts(){const all=ofAll().filter(ofLive),fin=ofFin();const years=[...new Set(all.map(l=>soAt(l).getFullYear()))].sort((a,b)=>b-a);let yr=years[0]||new Date().getFullYear(),selM=-1;
-  const s=push("Диаграммы",`<div class="oc"><div class="ot-hd"><h1>Диаграммы</h1></div><div class="ot-ch" data-ocy>${(years.length?years:[yr]).map(y=>`<button data-v="${y}">${y}</button>`).join("")}</div><div class="oc-b"></div></div>`,{foot:"<span></span>"});
+  const s=push("Статистика",`<div class="oc"><div class="ot-hd"><h1>Статистика</h1></div><div class="ot-ch" data-ocy>${(years.length?years:[yr]).map(y=>`<button data-v="${y}">${y}</button>`).join("")}</div><div class="oc-b"></div></div>`,{foot:"<span></span>"});
   const val=l=>fin?soMoney(l).p:1;
   const draw=()=>{s.querySelectorAll("[data-ocy] button").forEach(b=>b.classList.toggle("on",+b.dataset.v===yr));
     const L=all.filter(l=>soAt(l).getFullYear()===yr),M=Array.from({length:12},(_,m)=>L.filter(l=>soAt(l).getMonth()===m)),V=M.map(x=>x.reduce((a,l)=>a+val(l),0)),mx=Math.max(1,...V),cur=new Date().getFullYear()===yr?new Date().getMonth():11,sel=selM>=0?selM:cur;
@@ -7023,9 +7035,22 @@ function ofCharts(){const all=ofAll().filter(ofLive),fin=ofFin();const years=[..
     (selM>=0?M[selM]:L).forEach(l=>{const o=(l.origin||"не указано").trim();byOr[o]=(byOr[o]||0)+1});
     const cT=Object.values(byCat).reduce((a,b)=>a+b,0)||1,cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]),brs=Object.entries(byBr).sort((a,b)=>b[1].n-a[1].n).slice(0,6),bm=Math.max(1,...brs.map(b=>b[1].n)),ors=Object.entries(byOr).sort((a,b)=>b[1]-a[1]).slice(0,5),om=Math.max(1,...ors.map(o=>o[1]));
     const per=selM>=0?OF_MONF[selM].toLowerCase():"год";
+    const P=selM>=0?M[selM]:L,S=ofStat(P),prevL=selM>=0?(selM?M[selM-1]:all.filter(l=>{const t=soAt(l);return t.getFullYear()===yr-1&&t.getMonth()===11})):all.filter(l=>soAt(l).getFullYear()===yr-1),S0=ofStat(prevL);
+    const D=M.map(x=>x.filter(l=>l.status==="delivered").length),W=M.map((x,m)=>x.length-D[m]),dmx=Math.max(1,...M.map(x=>x.length));
+    const first=new Map();all.forEach(l=>{const k=soCliKey(l),t=+soAt(l);if(!first.has(k)||t<first.get(k))first.set(k,t)});const rep=P.filter(l=>first.get(soCliKey(l))<+soAt(l)).length,cl=new Set(P.map(soCliKey)).size;
+    const vs=selM>=0?"к прошлому месяцу":"к прошлому году",dl=(a,b)=>{if(!b)return "";const d=Math.round((a-b)/b*100);return d?`<em class="${d>0?"up":""}">${d>0?"+":"−"}${Math.abs(d)}% ${vs}</em>`:`<em>как ${selM>=0?"в прошлом месяце":"в прошлом году"}</em>`};
     s.querySelector(".oc-b").innerHTML=`<section class="oc-c"><div class="oc-h"><b>${fin?"Заработок":"Заказы"} по месяцам</b><span>${selM>=0?`<button data-ocm="-1">весь год ×</button>`:"нажмите месяц"}</span></div>
-      <div class="oc-big"><b class="num${fin?" g":""}">${fin?eurS(V[sel]):V[sel]}</b><small>${OF_MONF[sel]} · ${M[sel].length} ${plural(M[sel].length,["заказ","заказа","заказов"])}${fin?" · оборот "+eur(M[sel].reduce((a,l)=>a+soMoney(l).t,0)):""}</small></div>
+      <div class="oc-big"><b class="num${fin?" g":""}">${fin?eurS(V[sel]):V[sel]}</b>${(()=>{const pv=sel?V[sel-1]:0;if(!pv)return "";const d=Math.round((V[sel]-pv)/pv*100);return d?`<span class="oc-dl${d>0?" up":""}">${d>0?"+":"−"}${Math.abs(d)}% к ${OF_MON[sel-1]}</span>`:""})()}<small>${OF_MONF[sel]} · ${M[sel].length} ${plural(M[sel].length,["заказ","заказа","заказов"])}${fin?" · оборот "+eur(M[sel].reduce((a,l)=>a+soMoney(l).t,0)):""}</small></div>
       <div class="oc-bars">${V.map((v,m)=>`<button class="${m===sel?"on":""}${m>cur&&new Date().getFullYear()===yr?" fut":""}" data-ocm="${m}" aria-label="${OF_MONF[m]}"><i style="height:${Math.max(3,Math.round(v/mx*100))}%"></i><em>${OF_MON[m]}</em></button>`).join("")}</div></section>
+      <section class="oc-c"><div class="oc-h"><b>Итоги</b><span>${selM>=0?OF_MONF[selM]:yr}</span></div><div class="oc-kp">
+        ${fin?`<div><b class="num g">${eurS(S.p)}</b><span>заработали</span>${dl(S.p,S0.p)}</div>`:`<div><b class="num">${S.n}</b><span>${plural(S.n,["заказ","заказа","заказов"])}</span>${dl(S.n,S0.n)}</div>`}
+        <div><b class="num">${S.done}</b><span>выполнено</span><em>из ${S.n} ${plural(S.n,["заказа","заказов","заказов"])}</em></div>
+        <div><b class="num">${S.avg?eur(S.avg):"—"}</b><span>средний чек</span>${dl(S.avg,S0.avg)}</div>
+        ${fin?`<div><b class="num g">${S.pAvg?eurS(S.pAvg):"—"}</b><span>заработок с заказа</span>${dl(S.pAvg,S0.pAvg)}</div>`:`<div><b class="num">${cl}</b><span>${plural(cl,["клиент","клиента","клиентов"])}</span></div>`}</div></section>
+      <section class="oc-c"><div class="oc-h"><b>Выполнено заказов</b><span>${yr}</span></div>
+        <div class="oc-bars two">${M.map((x,m)=>`<button class="${m===sel?"on":""}" data-ocm="${m}" aria-label="${OF_MONF[m]}: выполнено ${D[m]} из ${x.length}">${W[m]?`<i class="w" style="height:${Math.round(W[m]/dmx*100)}%"></i>`:""}<i class="d" style="height:${Math.max(D[m]||!x.length?3:0,Math.round(D[m]/dmx*100))}%"></i><em>${OF_MON[m]}</em></button>`).join("")}</div>
+        <div class="oc-lg"><span><i style="background:var(--ofg)"></i>выполнено</span><span><i style="background:#c7c8cc"></i>ещё в работе</span></div></section>
+      <section class="oc-c"><div class="oc-h"><b>Постоянные клиенты</b><span>${per}</span></div>${P.length?`<div class="oc-big"><b class="num">${Math.round(rep/P.length*100)}%</b><small>заказов от тех, кто уже заказывал · ${rep} из ${P.length}</small></div><div class="oc-rep"><i style="flex:${rep||0.001};background:var(--ofg)"></i><i style="flex:${P.length-rep||0.001};background:#e1e2e5"></i></div>`:`<p class="oc-e">Нет заказов за этот период</p>`}</section>
       <section class="oc-c"><div class="oc-h"><b>Категории</b><span>${per}${fin?" · по сумме":" · по вещам"}</span></div>${cats.length?`<div class="oc-stack">${cats.map(([k,v])=>`<i style="flex:${v};background:${OF_TONE[k]||OF_TONE[""]}"></i>`).join("")}</div>${cats.map(([k,v])=>`<div class="oc-row"><span class="dot" style="background:${OF_TONE[k]||OF_TONE[""]}"></span><span>${esc(IT_CATL[k]||"Без категории")}</span><b class="num">${Math.round(v/cT*100)}%</b><small class="num">${fin?eur(v):v+" шт"}</small></div>`).join("")}`:`<p class="oc-e">Нет вещей за этот период</p>`}</section>
       <section class="oc-c"><div class="oc-h"><b>Бренды</b><span>${per} · вещей</span></div>${brs.length?brs.map(([b,o])=>`<div class="oc-hb"><span>${esc(b)}</span><i><u style="width:${Math.round(o.n/bm*100)}%"></u></i><b class="num">${o.n}</b>${fin?`<small class="num">${eur(o.s)}</small>`:""}</div>`).join(""):`<p class="oc-e">Нет данных</p>`}</section>
       <section class="oc-c"><div class="oc-h"><b>Откуда едут</b><span>${per} · заказов</span></div>${ors.length?ors.map(([o,n])=>`<div class="oc-hb s"><span>${esc(o)}</span><i><u style="width:${Math.round(n/om*100)}%"></u></i><b class="num">${n}</b></div>`).join(""):`<p class="oc-e">Нет данных</p>`}</section>`};
