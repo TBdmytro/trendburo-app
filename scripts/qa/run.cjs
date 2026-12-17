@@ -318,6 +318,19 @@ async function main() {
       const g = await p.evaluate(() => SENT.filter(s => s[0] === "reqSave").map(s => s[1].stage).join(">"));
       ok("пульт: этап не идёт назад", g === "offered>order", g);
     });
+    // 7б-1. «+ Заявка»: фото не загрузилось — загружаем ещё раз при сохранении, без фото молча не сохраняем (17.12, п.36)
+    await step("заявка: фото не загрузилось", async () => {
+      await fresh(); await p.evaluate(() => { const _m = window.meCall; let n = 0; window.meCall = async x => { const r = await _m(x); return x.op === "img" ? ++n <= 2 ? { error: "Немає звʼязку з сервером", code: "net" } : { url: "https://x/y.jpg" } : x.op === "reqParse" ? { guess: { brand: "Dior", type: "bag", sure: {} } } : r; }; puNew(() => {}); });
+      await p.waitForTimeout(400); const img = await p.evaluate(() => { const c = document.createElement("canvas"); c.width = c.height = 60; return c.toDataURL("image/png").split(",")[1]; });
+      const pick = () => p.setInputFiles("[data-pqf]:not([capture])", { name: "a.png", mimeType: "image/png", buffer: Buffer.from(img, "base64") }), save = async () => { await p.evaluate(() => document.querySelector("[data-pqsave]").click()); await p.waitForTimeout(400); };
+      const sent = () => p.evaluate(() => SENT.filter(s => s[0] === "reqNew").map(s => s[1].img));
+      await pick(); await p.waitForTimeout(600); await save(); await shot("12б-заявка-фото");
+      ok("заявка: без фото молча не сохраняется", (await sent()).length === 0 && /Фото не загрузилось/.test(await txt("#toast")), await txt("#toast"));
+      await save(); ok("заявка: повтор загружает фото и сохраняет с ним", (await sent()).join() === "https://x/y.jpg", (await sent()).join());
+      await fresh(); await p.evaluate(() => { const _m = window.meCall; window.meCall = async x => { const r = await _m(x); if (x.op === "img" || x.op === "reqParse") await new Promise(f => setTimeout(f, 700)); return x.op === "img" ? { url: "https://x/old.jpg" } : x.op === "reqParse" ? { guess: { brand: "Dior", sure: {} } } : r; }; puNew(() => {}); });
+      await p.waitForTimeout(400); await pick(); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector("[data-pqx]").click()); await p.waitForTimeout(1200); await save();
+      ok("заявка: убранное фото не возвращается", (await sent()).length === 1 && !(await sent())[0], JSON.stringify(await sent()));
+    });
     // 7б-2. Пульт и «Вишлисты» в ширину экрана: длинное название заявки не растягивает экран (16.12, п.37, 33)
     await step("пульт: ширина", async () => {
       await fresh();

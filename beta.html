@@ -5151,8 +5151,9 @@ function puNew(reload){
       <input class="pq-in" data-pqn placeholder="заметка (по желанию)" value="${esc(S.note)}">`}
   const refreshM=()=>{const m=B.querySelector("[data-pqmt]");if(m)m.innerHTML=puMatchHTML(puMatch(S.want))};
   async function take(file){if(!file)return;try{S.data=await puShrink(file);S.reading=true;S.img="";draw();
-    const b64=S.data.split(",")[1];
+    const my=S.data,b64=my.split(",")[1];
     const [p,u]=await Promise.allSettled([soCall("reqParse",{data:b64}),soCall("img",{data:b64})]);
+    if(S.data!==my){if(!S.data){S.reading=false;draw()}return} // фото убрали или сменили, пока читали, — старое не возвращаем
     if(u.status==="fulfilled"&&u.value.url)S.img=u.value.url;
     const g=p.status==="fulfilled"&&p.value.guess;S.reading=false;
     if(g){const su=g.sure||{},w=S.want;
@@ -5186,6 +5187,8 @@ function puNew(reload){
     if(x=t.closest("[data-pqbu]")){const v=+x.dataset.pqbu;w.budget=w.budget===v?null:v;draw();return}
     if(x=t.closest("[data-pumi]")){closeSheet();openProduct(x.dataset.pumi);return}
     if(x=t.closest("[data-pqsave]")){if(S.reading)return toast("Секунду — дочитываю скрин");x.disabled=true;
+      if(S.data&&!S.img){try{S.img=(await soCall("img",{data:S.data.split(",")[1]})).url||""}catch(err){} // фото не загрузилось при чтении — ещё раз, без него молча не сохраняем
+        if(!S.img){x.disabled=false;return toast("Фото не загрузилось — нажмите ещё раз или уберите его ✕")}}
       const note=S.note,typed=S.q.trim().replace(/^@/,"");if(!S.cust&&!S.noClient&&typed)S.who={nick:typed,name:""}; // ник вписан, но «+ новый» не нажали — не теряем клиента
       try{await soCall("reqNew",{want:{...w,budget:w.budget||null},img:S.img,cust:S.cust,who:S.cust?null:(S.noClient?{}:S.who),note,guess:Object.fromEntries(Object.keys(S.guess).map(k=>[k,true])),matches:puMatch(w).map(p=>p.id),source:"pult"});
         closeSheet();toast("Заявка создана");reload&&reload()}catch(err){x.disabled=false;toast(err.message)}}});
