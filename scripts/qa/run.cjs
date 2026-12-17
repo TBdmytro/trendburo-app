@@ -24,7 +24,7 @@ async function main() {
     const out = path.join(ROOT, "qa-out", F.replace(".html", "")); fs.mkdirSync(out, { recursive: true });
     const R = { file: F, at: new Date().toISOString(), checks: [], errors: [], shots: [] };
     const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
-    p.on("pageerror", e => R.errors.push(e.message.slice(0, 300)));
+    p.on("pageerror", e => R.errors.push(((R.cur ? "[" + R.cur + "] " : "") + (e.stack || e.message)).slice(0, 500)));
     await p.route("**/*", r => r.request().url().startsWith("file:") ? r.continue() : r.abort());
     const ok = (name, cond, info = "") => R.checks.push({ name, ok: !!cond, info: String(info).slice(0, 300) });
     const shot = async n => { const f = path.join(out, n + ".png"); await p.screenshot({ path: f }); R.shots.push(n + ".png"); };
@@ -35,7 +35,7 @@ async function main() {
     const uaWords = (sel, allow = "") => p.evaluate(([s, al]) => { const e = [...document.querySelectorAll(s)].pop(); if (!e) return "нет экрана";
       const t = [e.innerText, ...[...e.querySelectorAll("[placeholder],[aria-label]")].map(x => (x.placeholder || "") + " " + (x.getAttribute("aria-label") || ""))].join("\n");
       return (t.match(/[а-яё'’ʼіїєґ]*[іїєґ][а-яё'’ʼіїєґ]*/gi) || []).filter(w => !al.split(" ").includes(w)).join(" "); }, [sel, allow]);
-    const step = async (name, fn) => { try { await fn(); } catch (e) { ok(name, false, "сценарий упал: " + e.message.split("\n")[0]); } };
+    const step = async (name, fn) => { R.cur = name; try { await fn(); } catch (e) { ok(name, false, "сценарий упал: " + e.message.split("\n")[0]); } };
 
     // 1. Новый заказ: новый клиент → вещь вручную ×4 → доставка → итог → создать
     await step("новый заказ", async () => {
@@ -431,6 +431,7 @@ async function main() {
       ok("офис: «Новый заказ» и 6 плиток", await p.evaluate(() => !!document.querySelector("[data-ofnew]") && document.querySelectorAll(".of-t").length === 6), await txt("#ofHome"));
       ok("офис: нам должны 485 € (585 − передоплата 100)", /485/.test(await txt(".of-kpi")), await txt(".of-kpi"));
       ok("офис: нет «Ми на зв'язку» внутри", await p.evaluate(() => !document.querySelector("#t-office footer.cft")));
+      ok("офис: подсказка про уведомления (не со значка) и инструкция", await p.evaluate(() => { const b = document.querySelector("[data-ofhow]"); if (!b) return false; b.click(); const ok = /На экран Домой/.test(document.querySelector(".sheet").innerText); closeSheet(true); return ok; }));
       await p.evaluate(() => ofTable()); await p.waitForTimeout(500); await shot("12а-таблицы");
       ok("таблицы: 2 заказа (отменённый не в «Все»)", await p.evaluate(() => document.querySelectorAll(".ot-t tbody tr[data-ofo]").length === 2), await txt(".ot-sum"));
       ok("таблицы: категория из названия — Обувь", /Обувь/.test(await txt(".ot-t tbody")), await txt(".ot-t tbody"));
@@ -470,6 +471,8 @@ async function main() {
       const sv = await p.evaluate(() => SAVED[0]);
       ok("напоминание «Пн 10:00»: понедельник, 10:00 по Германии", !!sv && (() => { const d = new Date(sv.remindAt), f = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(d); return /^Mon,? 10:00$/.test(f); })(), JSON.stringify(sv));
       ok("заявка: время напоминания видно", /пн|сегодня|завтра/.test(await txt(".sheet .rm-h")), await txt(".sheet .rm-h"));
+      await p.evaluate(() => { window.meCall = async x => x.op === "reqSave" ? { req: { waitShop: x.d.waitShop ? { at: new Date(Date.now() - 5 * 36e5).toISOString() } : null } } : {}; document.querySelector('.sheet [data-puws="1"]').click(); }); await p.waitForTimeout(400);
+      ok("ждём бутик: таймер и кнопка «Бутик ответил»", /Ждём ответ бутика/.test(await txt(".sheet .ws")) && await p.evaluate(() => !!document.querySelector('.sheet [data-puws="0"]') && document.querySelector(".sheet .ws").classList.contains("late")), await txt(".sheet .ws"));
       await p.evaluate(() => closeSheet(true)); await p.evaluate(() => puNew(() => {})); await p.waitForTimeout(300);
       ok("новая заявка: категории полоской и блок напоминания", await p.evaluate(() => !!document.querySelector(".sheet .cstrip") && !!document.querySelector(".sheet [data-pqr]")));
       await p.evaluate(() => document.querySelector('.sheet [data-pqt="clothes"]').click()); await p.waitForTimeout(200);

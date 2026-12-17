@@ -49,3 +49,28 @@ test("напоминания: выходные → понедельник 10:00 
   const s2 = await opReqSave(st, { id: r._id, remindAt: "2026-12-28T09:00:00Z" }, "Д"); assert.equal(s2.body.req.remindSent, null, "новое время — снова отправится");
   assert.equal((await opReqSave(st, { id: r._id, remindAt: "вчера" }, "Д")).code, 400);
 });
+
+test("уведомления: пуш тем, у кого значок, Telegram — остальным; ждём бутик 4 ч; застрявшие заказы пачкой (17.12)", async () => {
+  const { runReminders } = await import("../lib/pult.js"), { opPushSub, pushTeam } = await import("../lib/push.js");
+  const st = new MemoryStore(), tgTo = [], pushed = [];
+  assert.equal((await opPushSub(st, { sub: { endpoint: "https://evil.example.com/x", keys: { p256dh: "a".repeat(80), auth: "b".repeat(20) } } }, "1", "Д")).code, 400, "чужой адрес — нет");
+  assert.equal((await opPushSub(st, { sub: { endpoint: "https://web.push.apple.com/QQ123", keys: { p256dh: "a".repeat(80), auth: "b".repeat(20) } } }, "111", "Дмитрий")).code, 200);
+  const toAdmins = async (s, b, send, key, m, only) => { tgTo.push([...(only || [])]); return (only || []).size || 0; }, adminChats = async () => ["111", "222"];
+  const sendImpl = async (sub, body) => { pushed.push(JSON.parse(body)); };
+  const r = (await opReqNew(st, { who: { nick: "olga" }, want: { brand: "Loro Piana", type: "shoes" }, remindAt: "2026-12-21T09:00:00Z" }, "Д")).body.req;
+  await opReqSave(st, { id: r._id, waitShop: true }, "Д");
+  const w = await st.get(r._id); w.waitShop.at = "2026-12-21T04:00:00Z"; await st.put(w);
+  await st.put({ _id: "lead.a", _type: "lead", kind: "order", status: "work", createdAt: "2026-12-17T09:00:00Z", cname: "Ольга", delivery: {} });
+  const x = await runReminders(st, { toAdmins, adminChats, sendImpl, now: Date.parse("2026-12-21T09:05:00Z") });
+  assert.equal(x.sent, 2, "напоминание + бутик молчит");
+  assert.ok(pushed.some(p => /Loro Piana/.test(p.title) && /req=/.test(p.url)), "пуш ведёт на заявку");
+  assert.ok(pushed.some(p => /Бутик молчит 5 ч/.test(p.title)));
+  assert.ok(pushed.some(p => /Нет адреса/.test(p.title) && /Ольга/.test(p.body)), "заказ без адреса пачкой");
+  assert.ok(tgTo.filter(t => t.length).every(t => t.join() === "222"), "Telegram только тому, у кого нет значка");
+  const y = await runReminders(st, { toAdmins, adminChats, sendImpl, now: Date.parse("2026-12-21T10:00:00Z") });
+  assert.equal(y.orders, 0, "тот же заказ — не раньше чем через 3 дня");
+  const z = await runReminders(st, { toAdmins, adminChats, sendImpl, now: Date.parse("2026-12-21T14:00:00Z") }); assert.equal(z.sent, 1, "бутик — второй раз через 4 ч");
+  await opReqSave(st, { id: r._id, waitShop: false }, "Д"); assert.equal((await st.get(r._id)).waitShop, null);
+  assert.equal((await pushTeam(st, { title: "t" }, { sendImpl: async () => { const e = new Error("gone"); e.statusCode = 410; throw e; } })).n, 0);
+  assert.equal((await st.list("pushsub", {})).length, 0, "мёртвая подписка удалена");
+});

@@ -2417,6 +2417,11 @@ div.done{margin:10px 18px;padding:22px 18px;border-radius:20px;background:var(--
 .rm-p button{flex:none;border:1px solid #e1ddd5;background:#fff;border-radius:14px;padding:7px 11px;font:inherit;font-size:13px;color:#26282c;cursor:pointer;white-space:nowrap}.rm-w button{font-size:12.5px;padding:5px 10px;color:#6d6252}.rm-w button.on{background:#26282c;border-color:#26282c;color:#fff}
 .rm-d{flex:none;display:flex;align-items:center;gap:6px;border:1px solid #e1ddd5;background:#fff;border-radius:14px;padding:0 4px 0 11px;font-size:13px;color:#6d7076}.rm-d input{border:0;background:none;font:inherit;font-size:12.5px;max-width:150px;padding:6px 2px}
 .pu-tag.rm{background:#f8ebe0;color:#7d5e45}
+.ws{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f2f3f4;border-radius:14px;padding:9px 12px;margin:4px 0}.ws small{font-size:12px;color:#8e8e93}.ws span{font-size:13.5px;flex:1;min-width:0}.ws.on{background:#e2eaf3;color:#3d5a76}.ws.late{background:#f8ebe0;color:#8a5a2c}
+.of-pn{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:11px 14px;font-size:13.5px;color:#4a4c51}.of-pn span{flex:1;min-width:0}.of-pn button{border:0;background:#f2f3f4;border-radius:10px;font:inherit;font-size:13px;font-weight:600;padding:6px 10px;cursor:pointer;color:#26282c}.of-pn button[data-ofphide]{background:none;color:#8e8e93;padding:6px}
+.of-pn.on{background:#e3ece4;color:#2f6b45}.of-pn.big{border:0;font:inherit;text-align:left;cursor:pointer;background:#e2eaf3;color:#3d5a76;padding:14px 16px}.of-pn.big i{font-style:normal;font-size:24px}.of-pn.big b{display:block;font-size:16px;color:#26282c}.of-pn.big small{font-size:12.5px}
+.of-how{display:flex;flex-direction:column;gap:10px;font-size:14.5px;line-height:1.45}.of-how p{margin:0;color:#4a4c51}.of-how h4{margin:8px 0 0;font-size:16px}.of-how ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}.of-how .of-sm{font-size:12.5px;color:#8e8e93}
+.of-link{display:flex;align-items:center;gap:8px;background:#f2f3f4;border-radius:12px;padding:8px 8px 8px 12px}.of-link span{flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.of-link button{border:0;background:#26282c;color:#fff;border-radius:9px;font:inherit;font-size:13px;font-weight:600;padding:7px 11px;cursor:pointer}
 .pu-rmal{display:flex;align-items:center;gap:10px;background:#f8ebe0;color:#7d5e45;border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:600;margin:0 0 10px}
 /* быстрый ввод вещи: категория первой, бренд, размер, цена (17.12) */
 .snm{display:flex;flex-direction:column;gap:8px}
@@ -3207,7 +3212,7 @@ function openSheet(title,body,foot){closeSheet(true);
   sheetEl.querySelector(".sh-h").addEventListener("pointerdown",e=>{y0=e.clientY;sheetEl.style.transition="none"});
   window.addEventListener("pointermove",sheetEl._mv=e=>{if(y0===null)return;const d=Math.max(0,e.clientY-y0);sheetEl.style.transform=`translateY(${d}px)`});
   window.addEventListener("pointerup",sheetEl._up=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;sheetEl.style.transition="";sheetEl.style.transform="";if(d>90)closeSheet()});
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{scrimEl.classList.add("in");sheetEl.classList.add("in")}));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{scrimEl&&scrimEl.classList.add("in");sheetEl&&sheetEl.classList.add("in")})); // закрыли сразу — не падаем
   return sheetEl;
 }
 function closeSheet(instant){if(!sheetEl)return;const s=sheetEl,c=scrimEl;sheetEl=scrimEl=null;window.removeEventListener("pointermove",s._mv);window.removeEventListener("pointerup",s._up);
@@ -5184,9 +5189,12 @@ const puLate=r=>r.stage==="new"&&Date.now()-Date.parse(r.createdAt)>2*3600e3;
 function puTrack(r){const i=Math.max(0,PU_ST.findIndex(x=>x[0]===r.stage)),c=r.stage==="new"?(puLate(r)?"ca":"cb"):r.stage==="offered"?"cv":"cg";
   return `<div class="pu-tr ${c}"><span class="pu-fill" style="width:${i*20}%"></span>${PU_ST.map(([,l],j)=>`<div class="${j<i?"d":j===i?"now":""}">${l==="Предложили"?"Предло-<br>жили":l}</div>`).join("")}</div>`}
 function puTag(r){return r.stage==="new"?(puLate(r)?`<span class="pu-tag a">не взята</span>`:`<span class="pu-tag b">новая</span>`):r.stage==="offered"?`<span class="pu-tag v">ждём ответ</span>`:r.stage==="order"?`<span class="pu-tag g">заказ</span>`:r.stage==="closed"?`<span class="pu-tag">закрыта</span>`:""}
+/* «ждём бутик» (17.12): написали консультанту — таймер; через 4 ч без ответа — уведомление команде */
+const wsLate=r=>r.waitShop&&Date.now()-Date.parse(r.waitShop.at)>4*36e5;
+function wsHTML(r){return `<div class="ws${r.waitShop?" on":""}${wsLate(r)?" late":""}">${r.waitShop?`<span>🏬 Ждём ответ бутика · <b>${esc(puAgo(r.waitShop.at))}</b></span><button class="pq-c" data-puws="0">Бутик ответил</button>`:`<button class="pq-c" data-puws="1">🏬 Написали бутику — ждём ответ</button><small>через 4 ч без ответа придёт уведомление</small>`}</div>`}
 function puRow(r){return `<button class="pu-req press" data-pureq="${esc(r._id)}"><span class="ph"${r.img?` style="background-image:url('${esc(r.img)}')"`:""}>${r.img?"":PU_I.gal}</span>
   <div class="pu-r1"><b>${esc(puTitle(r))}</b><small>${puHM(r.createdAt)} · ${puAgo(r.createdAt)}</small></div>
-  <div class="pu-r2">${esc(puWho(r))}${r.want&&r.want.budget?" · до "+eur(r.want.budget):""} ${puTag(r)}${r.remindAt&&!["order","closed"].includes(r.stage)?` <span class="pu-tag ${rmDue(r)?"a":"rm"}">⏰ ${esc(rmFmt(r.remindAt))}</span>`:""}</div>${puTrack(r)}</button>`}
+  <div class="pu-r2">${esc(puWho(r))}${r.want&&r.want.budget?" · до "+eur(r.want.budget):""} ${puTag(r)}${r.waitShop&&!["order","closed"].includes(r.stage)?` <span class="pu-tag ${wsLate(r)?"a":"rm"}">🏬 ${esc(puAgo(r.waitShop.at))}</span>`:""}${r.remindAt&&!["order","closed"].includes(r.stage)?` <span class="pu-tag ${rmDue(r)?"a":"rm"}">⏰ ${esc(rmFmt(r.remindAt))}</span>`:""}</div>${puTrack(r)}</button>`}
 /* похожее в каталоге: бренд + тип, есть нужный размер, ближе к бюджету («до 2000» — не дешёвое, а около суммы) */
 function puMatch(w){if(!w||!(w.brand||w.type))return [];const b=String(w.brand||"").toLowerCase(),cat=PU_CAT[w.type],sz=String(w.size||"").trim(),md=String(w.model||"").toLowerCase();
   const L=P.filter(p=>(!b||String(p.brand||"").toLowerCase()===b||String(p.brand||"").toLowerCase().startsWith(b))&&(!cat||p.cat===cat));
@@ -5228,7 +5236,7 @@ function puOpen(r,reload){const w=r.want||{},i=PU_ST.findIndex(x=>x[0]===r.stage
   openSheet(puTitle(r),`<div class="pq">${r.img?`<div class="pq-big" style="background-image:url('${esc(r.img)}')"></div>`:""}
     <div class="pq-kv"><span>Клиент</span><b>${esc(puWho(r))}${r.who&&r.who.name&&r.who.nick?" · "+esc(r.who.name):""}</b>${w.brand?`<span>Бренд</span><b>${esc(w.brand)}</b>`:""}${w.type||w.model?`<span>Что</span><b>${esc([w.model,PU_T[w.type]].filter(Boolean).join(" · "))}</b>`:""}${w.color?`<span>Цвет</span><b>${esc(w.color)}</b>`:""}${w.size?`<span>Размер</span><b>${esc(w.size)}</b>`:""}${w.budget?`<span>Бюджет</span><b>до ${eur(w.budget)}</b>`:""}${r.note?`<span>Заметка</span><b>${esc(r.note)}</b>`:""}<span>Создана</span><b>${fmtD?esc(fmtD(r.createdAt)):""} ${puHM(r.createdAt)} · ${esc(r.by||"")}</b></div>
     ${puTrack(r)}
-    ${r.stage!=="closed"&&r.stage!=="order"?rmBlockHTML(r.remindAt,r.remindNote,"pur"):""}
+    ${r.stage!=="closed"&&r.stage!=="order"?wsHTML(r)+rmBlockHTML(r.remindAt,r.remindNote,"pur"):""}
     <div class="pq-l"><span>Похоже в каталоге</span></div>${puMatchHTML(m)}
     <div class="pq-st">${m.length?`<button class="pq-c press" data-pusel>📎 Подборка клиенту</button>`:""}${r.stage!=="closed"&&r.stage!=="order"?`<button class="pq-c press" data-puclose>Закрыть</button>`:""}${r.stage==="closed"?`<button class="pq-c press" data-pureopen>Вернуть в работу</button>`:""}</div></div>`,
     nx&&r.stage!=="closed"?`<button class="btn block" data-punext>${nx[0]==="taken"?"Взял в работу":nx[0]==="found"?"Нашли вещь":nx[0]==="offered"?"Предложили клиенту":"Клиент купил → заказ"}</button>`:"");
@@ -5237,6 +5245,7 @@ function puOpen(r,reload){const w=r.want||{},i=PU_ST.findIndex(x=>x[0]===r.stage
   const rmSet=async(at,note)=>{try{const j=await soCall("reqSave",{id:r._id,remindAt:at||null,remindNote:note});r={...r,...j.req};const b=sh.querySelector(".rm");if(b)b.outerHTML=rmBlockHTML(r.remindAt,r.remindNote,"pur");hap("light");toast(r.remindAt?"Напомню "+rmFmt(r.remindAt):"Напоминание убрано");reload&&reload()}catch(err){toast(err.message)}};
   sh.addEventListener("change",e=>{if(e.target.matches("[data-purdt]")&&e.target.value){const d=new Date(e.target.value);if(!isNaN(d))rmSet(d.toISOString(),r.remindNote||"")}});
   sh.addEventListener("click",async e=>{const t=e.target,x=t.closest("[data-pumi]");if(x){closeSheet();openProduct(x.dataset.pumi);return}
+    {const y=t.closest("[data-puws]");if(y){y.disabled=true;try{const j=await soCall("reqSave",{id:r._id,waitShop:y.dataset.puws==="1"});r={...r,...j.req,waitShop:j.req.waitShop||null};const b=sh.querySelector(".ws");if(b)b.outerHTML=wsHTML(r);hap("light");toast(r.waitShop?"Ждём бутик — через 4 ч без ответа напомню":"Отмечено: бутик ответил");reload&&reload()}catch(err){y.disabled=false;toast(err.message)}return}}
     {let y;if(t.closest("[data-purx]"))return rmSet(null,"");if(y=t.closest("[data-purw]")){const w=r.remindNote===y.dataset.purw?"":y.dataset.purw;return rmSet(r.remindAt||rmWork(1),w)}if(y=t.closest("[data-pur]")){const f=RM_PICK.find(p=>p[0]===y.dataset.pur);if(f)return rmSet(f[2](),r.remindNote||"")}}
     if(t.closest("[data-punext]")){if(nx[0]==="order"){await save({stage:"order"});try{openStaffOrders()}catch(e){}return}return save({stage:nx[0]})}
     if(t.closest("[data-puclose]"))return save({stage:"closed"});
@@ -6786,6 +6795,28 @@ function ofKpi(){const L=ofAll().filter(ofLive),c=(OFC.pult&&OFC.pult.counts)||{
   const act=L.filter(l=>!["delivered"].includes(l.status)),noAddr=act.filter(l=>!l.handover&&(l.noAddress||!(l.delivery&&(l.delivery.city||l.delivery.address)))),unpaid=L.filter(l=>["new","work"].includes(l.status)||ofOwe(l));
   const wk=L.filter(l=>{const p=soPaidAt(l);if(!p)return false;const x=soIsoW(p);return x.y===w.y&&x.w===w.w}),earn=wk.reduce((a,l)=>a+soMoney(l).p,0),owe=L.filter(ofOwe);
   return{reqs:c.reqs||0,urgent:c.urgent||0,act:act.length,noAddr:noAddr.length,unpaid:unpaid.length,earn,wkN:wk.length,oweN:owe.length,owe:owe.reduce((a,l)=>a+ofLeft(l),0)}}
+/* уведомления на телефон (17.12): только со значка «TB Офис» на экране; в Telegram — подсказка, как поставить значок */
+const ofStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+const ofPushOk=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+let OF_PUSH="";
+async function ofPushState(){if(!ofPushOk())return OF_PUSH="na";if(Notification.permission==="denied")return OF_PUSH="denied";try{const r=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(0),4000))]);return OF_PUSH=(await r.pushManager.getSubscription())?"on":"off"}catch(e){return OF_PUSH="off"}}
+const b64u=s=>{const b=atob((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
+async function ofPushOn(btn){if(btn)btn.disabled=true;try{const perm=await Notification.requestPermission();if(perm!=="granted"){OF_PUSH=perm==="denied"?"denied":"off";ofRender();return toast("Уведомления не разрешены")}
+    const {key}=await soCall("pushKey"),reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+    await soCall("pushSub",{sub:sub.toJSON(),ua:navigator.userAgent.slice(0,140)});OF_PUSH="on";ofRender();await soCall("pushTest");toast("Включено — сейчас придёт проверочное уведомление")}catch(e){toast(e.message||"Не получилось включить")}finally{if(btn)btn.disabled=false}}
+const OF_URL="https://trendburo.com.ua/beta.html?go=office";
+function ofHowIcon(){openSheet("Значок «TB Офис» на телефон",`<div class="of-how"><p>Уведомления приходят только со значка на экране телефона — внутри Telegram их не бывает.</p>
+  <div class="of-link"><span>${OF_URL.replace("https://","")}</span><button class="press" data-ofcp>Копировать</button></div>${TGW?`<button class="btn soft block" data-ofext>Открыть в браузере</button>`:""}
+  <h4>iPhone</h4><ol><li>Откройте ссылку в <b>Safari</b>.</li><li>Нажмите «Поделиться» ⬆︎ → <b>«На экран Домой»</b> → «Добавить».</li><li>Откройте значок <b>TB Офис</b> и войдите.</li><li>Нажмите <b>«Включить уведомления»</b> → «Разрешить».</li></ol>
+  <h4>Android</h4><ol><li>Откройте ссылку в <b>Chrome</b>.</li><li>Меню ⋮ → <b>«Установить приложение»</b> или «Добавить на главный экран».</li><li>Откройте значок <b>TB Офис</b>, войдите и нажмите «Включить уведомления».</li></ol>
+  <p class="of-sm">iPhone — с iOS 16.4 и новее. Значок «TB Финансы» ставится так же — по ссылке из финансов.</p></div>`);
+  const sh=document.querySelector(".sheet");sh&&sh.addEventListener("click",e=>{if(e.target.closest("[data-ofcp]"))copy(OF_URL,e.target.closest("[data-ofcp]"));if(e.target.closest("[data-ofext]"))try{TGW.openLink(OF_URL,{try_instant_view:false})}catch(x){location.href=OF_URL}})}
+function ofPushCard(){let hid=false;try{hid=localStorage.getItem("tb_ofpush_hide")==="1"}catch(e){}
+  if(OF_PUSH==="on")return `<div class="of-pn on"><span>🔔 Уведомления на этот телефон включены</span><button data-ofptest>Проверить</button></div>`;
+  if(ofStandalone()&&OF_PUSH==="off")return `<button class="of-pn big press" data-ofpon><i>🔔</i><span><b>Включить уведомления</b><small>напоминания по заявкам и заказам — сюда, а не в Telegram</small></span></button>`;
+  if(ofStandalone()&&OF_PUSH==="denied")return `<div class="of-pn"><span>🔕 Уведомления запрещены — Настройки телефона → TB Офис → Уведомления</span></div>`;
+  if(!ofStandalone()&&!hid)return `<div class="of-pn"><span>🔔 Уведомления на телефон — поставьте значок «TB Офис» на экран</span><button data-ofhow>Как</button><button data-ofphide aria-label="Скрыть">✕</button></div>`;
+  return ""}
 function ofRender(){const h=$("#ofHome");if(!h)return;if(!isStaff()){h.innerHTML=`<div class="of-lock"><b>Офис — для команды</b><p>Войдите как сотрудник Trend Büro.</p><button class="btn" data-ofin>Войти</button></div>`;return}
   const k=ofKpi(),fin=ofFin(),nm=(ME&&(ME.name||ME.first_name))||"",d=new Date();
   const rec=ofAll().filter(ofLive).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,4);
@@ -6800,6 +6831,7 @@ function ofRender(){const h=$("#ofHome");if(!h)return;if(!isStaff()){h.innerHTML
         :`<button class="press" data-ofgo="table"><b class="num">${k.unpaid}</b><span>ждём оплату</span></button><button class="press" data-ofgo="orders"><b class="num">${k.noAddr}</b><span>без адреса</span></button>`}
     </div>
     ${k.urgent?`<button class="of-alert press" data-ofgo="pult"><i>!</i>${k.urgent} ${plural(k.urgent,["заявка ждёт","заявки ждут","заявок ждут"])} больше 2 часов — никто не взял</button>`:""}
+    ${ofPushCard()}
     <div class="of-tiles">${tiles.map(([id,t,s,c])=>`<button class="of-t ${c} press" data-ofgo="${id}">${ofI(id)}<b>${t}</b><small>${s}</small></button>`).join("")}</div>
     ${rec.length?`<div class="of-sh"><b>Последние заказы</b><button data-ofgo="orders">Все</button></div><div class="of-rec">${rec.map(l=>{const it=(l.items||[])[0]||{},ph=soPh(it);return `<button class="press" data-ofo="${esc(l._id)}"><span class="th">${ph?`<img src="${esc(ph)}" alt="" loading="lazy">`:itIco(itCat(it))||`<b>${esc((it.brand||"?")[0])}</b>`}</span><span class="tx"><b>${esc(soName(l))}</b><small>${esc((l.items||[]).map(itNm).join(", ")||"Заказ")}</small></span><span class="rr"><b class="num">${l.total?eur(l.total):""}</b><small>${esc(SO_ST[l.status]||"")}</small></span></button>`}).join("")}</div>`:OFC.leads?"":`<div class="of-sk"></div><div class="of-sk"></div>`}`}
 async function ofGo(id){const all=ofAll(),re=()=>ofLoad(true);
@@ -6867,7 +6899,7 @@ function ofClients(){const all=ofAll().filter(ofLive),fin=ofFin();let q="";
     s.querySelector(".ocl").innerHTML=L.length?L.map(g=>{const nm=soName(g.l),u=g.l.tg&&g.l.tg.username;return `<button class="press" data-ocl="${esc(g.k)}"><span class="av">${esc((nm.replace(/^@/,"")[0]||"?").toUpperCase())}</span><span class="tx"><b>${esc(nm)}</b><small>${[u&&nm!=="@"+u?"@"+u:"",g.n+" "+plural(g.n,["заказ","заказа","заказов"]),"последний "+soFmt(new Date(g.last).toISOString())].filter(Boolean).map(esc).join(" · ")}</small></span>${fin?`<b class="num">${eur(g.sum)}</b>`:""}<em>›</em></button>`}).join(""):`<p class="oc-e">Никого не нашли</p>`};
   s.addEventListener("click",e=>{const x=e.target.closest("[data-ocl]");if(!x)return;const g=G.get(x.dataset.ocl);g&&soClient(g.l,ofAll(),()=>ofLoad(true))});
   s.querySelector(".ot-q").addEventListener("input",e=>{q=e.target.value;draw()});draw()}
-function ofOpen(){if(!isStaff()){toast("Офис — только для команды");return}tab("office");ofLoad()}
+function ofOpen(){if(!isStaff()){toast("Офис — только для команды");return}tab("office");ofLoad();ofPushState().then(()=>ofRender())}
 $("#fTabbar").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const n=b.dataset.f;
   if(n==="exit"){playIntro("trend",lastMain,e);return}
   if(n==="home"){const sc=$("#t-office .scroll");sc&&sc.scrollTo({top:0,behavior:"smooth"});ofLoad(true);return}
@@ -6876,6 +6908,10 @@ $("#ofHome").addEventListener("click",e=>{const t=e.target;let x;
   if(t.closest("[data-ofnew]"))return ofGo("new");
   if(t.closest("[data-ofre]"))return ofLoad(true);
   if(t.closest("[data-ofin]"))return authGate(true);
+  {const b=t.closest("[data-ofpon]");if(b)return ofPushOn(b)}
+  if(t.closest("[data-ofhow]"))return ofHowIcon();
+  if(t.closest("[data-ofphide]")){try{localStorage.setItem("tb_ofpush_hide","1")}catch(e){}return ofRender()}
+  if(t.closest("[data-ofptest]"))return soCall("pushTest").then(r=>toast(r.n?"Отправил — проверьте экран телефона":"Подписка не найдена — включите заново")).catch(e=>toast(e.message));
   if(x=t.closest("[data-ofo]")){const l=ofAll().find(y=>y._id===x.dataset.ofo);l&&soOrder(l,()=>ofLoad(true),ofAll());return}
   if(x=t.closest("[data-ofgo]"))ofGo(x.dataset.ofgo)});
 /* /beta.html?go=office или t.me/…?startapp=office — сразу Офис */
@@ -6883,6 +6919,7 @@ $("#ofHome").addEventListener("click",e=>{const t=e.target;let x;
 async function officeOpenFromLink(){let sp="";try{sp=(TGW&&TGW.initDataUnsafe&&TGW.initDataUnsafe.start_param)||new URLSearchParams(location.search).get("tgWebAppStartParam")||""}catch(e){}
   const rq=(sp.match(/^rq_([0-9a-f]{6,24})$/)||[])[1]||(new URLSearchParams(location.search).get("req")||"").replace(/^req\./,"").replace(/[^0-9a-f]/g,"");
   if(!(/[?&]go=office(&|$)/.test(location.search)||sp==="office"||rq))return;if(!authBody())return authGate(true);if(!ME)throw 0;if(!isStaff())return toast("Офис — только для команды");ofOpen();
+  if(new URLSearchParams(location.search).get("tab")==="orders")openStaffOrders();
   if(rq){try{const D=await soCall("pult"),r=(D.reqs||[]).find(x=>x._id==="req."+rq);await openPult();if(r)setTimeout(()=>puOpen(r,()=>{}),350);else toast("Заявка уже закрыта или удалена")}catch(e){toast(e.message)}}}
 
 /* /beta.html?go=fin или t.me/…?startapp=fin — сразу финансы (только владелец и отмеченные; сервер всё равно проверяет) */
