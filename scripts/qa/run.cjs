@@ -300,6 +300,18 @@ async function main() {
       ok("должны: подпись «передоплата 1 000 €», не «остаток … 1 000»", /передоплата 1\s?000/.test(r) && !/остаток[^·]*1\s?000/.test(r), r);
     });
 
+    // 4в. Расход: двойное нажатие и повтор после обрыва — одна запись (17.12: «Добавить» дважды записывало расход дважды)
+    await step("расход без дублей", async () => {
+      await fresh(); await p.evaluate(() => { const _m = window.meCall, D = new Map(); let n = 0; window.DB = D; window.meCall = async x => { const r = await _m(x); await new Promise(f => setTimeout(f, 120));
+          if (x.op === "fin") return { years: { [new Date().getFullYear()]: { list: [...D.values()] } } };
+          if (x.op === "finAdd") { if (!D.has(x.d.id)) D.set(x.d.id, { ...x.d }); return ++n === 2 ? { error: "Немає звʼязку з сервером", code: "net" } : { item: D.get(x.d.id) }; } return r; }; soFin([]); });
+      await p.waitForTimeout(700); const add = k => p.evaluate(k => { document.querySelector("[data-fnadd]").click(); document.querySelector(`[data-fnkey="${k}"]`).click(); }, k), save = async n => { await p.evaluate(n => { for (let i = 0; i < n; i++) document.querySelector("[data-fnsave]").click(); }, n); await p.waitForTimeout(700); }, sums = () => p.evaluate(() => [...DB.values()].map(x => x.a).join());
+      await add(5); await save(2); ok("расход: двойное нажатие — одна запись", (await sums()) === "5", await sums());
+      await add(7); await save(1); ok("расход: нет ответа — сказано, что дубля не будет", /дубля не будет/.test(await txt("#toast")) && !!(await p.$("[data-fnsave]")), await txt("#toast")); await shot("8г-расход-сбой");
+      await save(1); ok("расход: повтор не записывает второй раз", (await sums()) === "5,7" && !(await p.$("[data-fnsave]")), await sums());
+      await add(7); await save(1); ok("расход: такой же новый расход записывается", (await sums()) === "5,7,7", await sums());
+    });
+
     // 7. Финансы закрыты для сотрудника без отметки владельца (15.12)
     await step("финансы: доступ", async () => {
       await fresh(); await p.evaluate(() => { ME = { staff: true }; });

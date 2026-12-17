@@ -19,3 +19,10 @@ test("expenses: add, list by year, delete and budget", async () => {
   // «Вернуть»: тот же id добавляется обратно
   await opFinAdd(st, del.body.item, "Дмитрий"); assert.equal((await opFin(st)).body.years[2026].list[0].id, a.body.item.id);
 });
+
+test("расход: повтор с той же меткой не записывается второй раз", async () => {
+  const st = mem(), d = { id: "mabc123xyz", cat: "gift", a: 50, d: "2026-12-17" };
+  await opFinAdd(st, d, "Дмитрий"); const r = await opFinAdd(st, { ...d, a: 70 }, "Дмитрий");
+  assert.equal(r.body.item.a, 50); assert.equal((await opFin(st)).body.years[2026].list.length, 1);
+  await opFinAdd(st, { ...d, id: "mabc124xyz" }, "Дмитрий"); assert.equal((await opFin(st)).body.years[2026].list.length, 2);
+});

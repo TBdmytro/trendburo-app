@@ -5041,7 +5041,7 @@ const SO_ORIG=["Франція","Італія","Німеччина","Австр�
 const soFlow=l=>["new","work",...(l.payLater?[]:["paid"]),"bought",...(l.buyMode==="online"?["received"]:[]),"packed",...(l.handover?[...((l.dest||"ua")==="ua"?["shipping"]:[]),"ready"]:["shipping",...((l.dest||"ua")==="ua"?["np"]:[])]),"delivered"];
 /* дата на экранах команды — по-русски (fmtD — для клиентов, украинский) */
 const soFmt=s=>s?new Date(String(s).length===10?s+"T12:00":s).toLocaleDateString("ru-RU",{day:"numeric",month:"long"}):"";
-const soCall=async(op,d)=>{const r=await meCall({a:"st",op,d:d||{}});if(r.error)throw new Error(r.error);return r};
+const soCall=async(op,d)=>{const r=await meCall({a:"st",op,d:d||{}});if(r.error)throw Object.assign(new Error(r.error),{code:r.code});return r};
 /* ===== Пульт сотрудника: заявки схемой этапов, «Одобрить», поручения, агенты — отдельный экран-отчёт, заказы не трогает ===== */
 const PU_ST=[["new","Новая"],["taken","Взял"],["found","Нашли"],["offered","Предложили"],["order","Заказ"]];
 const PU_T={bag:"сумка",shoes:"обувь",clothing:"одежда",jewelry:"украшение",accessory:"аксессуар",watch:"часы",other:"другое"};
@@ -5332,7 +5332,7 @@ function soFin(all){if(!(ME&&ME.fin)){toast("Финансы закрыты — �
   const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,day=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
   const wks=y=>soIsoW(new Date(y,11,28)).w,pOf=w=>Math.min(13,Math.ceil(w/4)),addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
   const catOf=k=>FN_CATS.find(c=>c[0]===k)||FN_CATS[5],e2=n=>{const r=Math.round(n*100)/100;return r%1?r.toLocaleString("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2})+" €":eur(r)};
-  let seg="week",at=day(now),tab="ov",F=null,sheet=null,undoIt=null,undoT=0;
+  let seg="week",at=day(now),tab="ov",F=null,sheet=null,undoIt=null,undoT=0,saving=false;
   const first=(()=>{let m=day(now);L0.forEach(l=>{const a=soAt(l);if(a<m)m=day(a)});return m})();
   const range=()=>{const w=soIsoW(at);
     if(seg==="week"){const a=soWkMon(w.y,w.w);return{a,b:addD(a,7),title:"Неделя "+w.w,sub:soWkRange(w.y,w.w)+" "+w.y,y:w.y}}
@@ -5432,8 +5432,9 @@ function soFin(all){if(!(ME&&ME.fin)){toast("Финансы закрыты — �
     if(t.closest("[data-fnclose]")||(t.matches&&t.matches("[data-fnshbg]"))){sheet=null;drawSheet();return}
     if(x=t.closest("[data-fncat]")){keep();sheet.cat=x.dataset.fncat;hap();drawSheet();return}
     if(x=t.closest("[data-fnkey]")){keep();const k=x.dataset.fnkey;let v=sheet.amt;if(k==="del")v=v.slice(0,-1);else if(k===","){if(sheet.mode!=="budget"&&!v.includes(","))v=(v||"0")+","}else if(v.length<8&&!(/,\d\d$/.test(v)))v=v==="0"?k:v+k;sheet.amt=v;hap();drawSheet();return}
-    if(t.closest("[data-fnsave]")){keep();const S=sheet,n=parseFloat(String(S.amt).replace(",","."))||0;
-      try{if(S.mode==="goal"){await soCall("finSet",{y:S.y,m:S.m,goal:Math.round(n)});toast("Цель сохранена")}else if(S.mode==="budget"){await soCall("finSet",{y:S.y,giftBudget:Math.round(n)});toast("Бюджет сохранён")}else{if(!(n>0))return;await soCall("finAdd",{cat:S.cat,a:n,d:S.d,note:S.note});toast("Расход добавлен");at=new Date(S.d+"T12:00:00");tab="ex"}hap("light");sheet=null;drawSheet();await reload()}catch(err){toast(err.message||"Не сохранилось")}return}
+    if(t.closest("[data-fnsave]")){if(saving)return;keep();const S=sheet,n=parseFloat(String(S.amt).replace(",","."))||0;saving=true; // двойное нажатие — один запрос
+      try{if(S.mode==="goal"){await soCall("finSet",{y:S.y,m:S.m,goal:Math.round(n)});toast("Цель сохранена")}else if(S.mode==="budget"){await soCall("finSet",{y:S.y,giftBudget:Math.round(n)});toast("Бюджет сохранён")}else{if(!(n>0))return;S.id=S.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);const r=await soCall("finAdd",{id:S.id,cat:S.cat,a:n,d:S.d,note:S.note}),it=r.item; // повтор после обрыва — с той же меткой, сервер второй раз не запишет
+        toast(it&&it.a!==n?"Этот расход уже записан: "+e2(it.a):"Расход добавлен");at=new Date(S.d+"T12:00:00");tab="ex"}hap("light");if(sheet===S){sheet=null;drawSheet()}await reload()}catch(err){toast(err.code==="net"&&S.mode!=="budget"&&S.mode!=="goal"?"Нет ответа от сервера. Нажмите «Добавить» ещё раз — дубля не будет":err.message||"Не сохранилось")}finally{saving=false}return}
     if(x=t.closest("[data-fndel]")){try{const r=await soCall("finDel",{id:x.dataset.fndel,y:+x.dataset.y});undoIt=r.item||null;hap("light");await reload();if(undoIt)toastUndo("Расход удалён")}catch(err){toast(err.message||"Не удалилось")}return}
     if(t.closest("[data-fnundo]")){const it=undoIt;undoIt=null;LY.querySelector(".fn-toast")?.remove();if(it){try{await soCall("finAdd",it);await reload()}catch(err){toast(err.message||"Не вернулось")}}return}
   });
