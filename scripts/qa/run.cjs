@@ -185,6 +185,19 @@ async function main() {
       ok("заказ: после повтора — «Заказ создан»", /1 заказ/.test(await txt(".sn-done")), await txt(".sn-done"));
     });
 
+    // 4-9. Заработок в минусе — «−500 €», а не «+-500 €»; нет расходов — «0 €», а не «−0 €» (17.12, п.60)
+    await step("минус", async () => {
+      await fresh(); await p.evaluate(() => { const at = new Date().toISOString(); window.LM = [{ _id: "m1", number: "TB-9", _type: "lead", status: "paid", createdAt: at, paidAt: at, cust: "c1", dest: "ua", cname: "Ольга", total: 500, cost: 1000, items: [{ brand: "Dior", title: "Bag", price: 500, cost: 1000 }], delivery: { city: "Київ" } }];
+        ME = { staff: true, fin: true }; window.meCall = async x => x.op === "leads" ? { leads: LM } : x.op === "fin" ? { years: {} } : x.op === "fam" ? { list: [] } : x.op === "pult" ? { counts: {} } : {}; });
+      const bad = [], seen = [], look = async n => { const t = await p.evaluate(() => document.body.innerText); if (/\+\s*[-−]\s*\d|[-−]\s*0 €/.test(t.replace(/\u00a0/g, " "))) bad.push(n); if (/−500 €/.test(t.replace(/\u00a0/g, " "))) seen.push(n); };
+      await p.evaluate(() => openStaffOrders()); await p.waitForTimeout(700); await look("заказы"); await p.evaluate(() => popAll()); await p.waitForTimeout(400);
+      await p.evaluate(() => soFin(LM)); await p.waitForTimeout(600); await look("финансы"); await shot("8-минус"); await p.evaluate(() => document.querySelector('[data-fntab="yr"]').click()); await p.waitForTimeout(200); await look("годы"); await p.evaluate(() => popAll()); await p.waitForTimeout(400);
+      await p.evaluate(() => soReport(LM)); await p.waitForTimeout(500); await look("отчёт"); await p.evaluate(() => popAll()); await p.waitForTimeout(400);
+      await p.evaluate(() => soClient(LM[0], LM, () => {})); await p.waitForTimeout(500); await look("клиент"); await p.evaluate(() => closeSheet(true));
+      if (await p.evaluate(() => typeof ofOpen === "function")) { await p.evaluate(() => ofOpen()); await p.waitForTimeout(400); await look("офис"); for (const f of ["ofTable", "ofCharts"]) { await p.evaluate(f => window.eval(f + "()"), f); await p.waitForTimeout(400); await look(f); await p.evaluate(() => popAll()); await p.waitForTimeout(400); } }
+      ok("минус: один знак на всех экранах, без «−0 €»", !bad.length, bad.join(", ")); ok("минус: «−500 €» видно в заказах, финансах, отчёте и у клиента", ["заказы", "финансы", "отчёт", "клиент"].every(x => seen.includes(x)), seen.join(", "));
+    });
+
     // 5-0. «Клиент»: большие суммы и код заказа видны целиком (17.12, п.56, 58, 59)
     await step("клиент: ширина", async () => {
       await fresh(); for (const [t, c] of [[219999, 96944], [1250000, 90000]]) {
