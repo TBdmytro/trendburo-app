@@ -508,6 +508,22 @@ async function main() {
       ok("вручную: «Dior · Одежда», размер M, цена и закупка", r.nm === "Dior · Одежда" && r.icon === "clothes" && r.size === "M" && r.price === "1450" && r.cost === "1300", JSON.stringify(r));
       ok("спорт пачкой: по строке на модель с размерами и штуками", JSON.stringify(r.pack) === JSON.stringify(["Leggings|S×2 · M|3|128", "Top|S×2|2|78"]), JSON.stringify(r.pack));
     });
+    // 9а. Карточка заказа: вписали вещь и сразу «Сохранить» — размер, закупка, категория и пачка не теряются, бренд от прошлой вещи сам вещью не становится (17.12)
+    await step("вещь и сразу сохранить", async () => {
+      await fresh(); if (!(await p.evaluate(() => typeof snManAdd === "function"))) return;
+      const open = async () => { await p.evaluate(() => { closeSheet(true); SENT.length = 0; const l = { _id: "l1", _type: "lead", status: "work", createdAt: "2026-12-10", total: 120, cust: "c1", dest: "ua", items: [{ brand: "Alo Yoga", title: "Legging", qty: 1, price: 120, cost: 80 }], delivery: { name: "Оля", city: "Київ", npType: "branch", npPoint: "1" } }; soOrder(l, () => {}, [l]); }); await p.waitForTimeout(600); await add(); };
+      const add = async () => { await p.evaluate(() => document.querySelector("[data-addo]").click()); await p.waitForTimeout(150); await p.evaluate(() => { const m = document.querySelector('.sn-add [data-md="man"]'); m && m.click(); }); await p.waitForTimeout(150); };
+      const cl = s => p.evaluate(s => document.querySelector(".sn-add " + s).click(), s), save = async () => { await p.evaluate(() => document.querySelector("[data-sosave]").click()); await p.waitForTimeout(300); return p.evaluate(() => { const s = SENT.filter(x => x[0] === "save").pop(); return s ? s[1].items.slice(1).map(i => [i.brand, i.title, i.size, i.price, i.cost || "", i.qty || 1, i.icon || ""].join("|")) : null; }); };
+      await open(); await cl('[data-mc="clothes"]'); await cl('[data-msz="M"]'); await p.fill(".mB", "Dior"); await p.fill(".mP", "1450"); await p.fill(".mK", "1300"); let r = await save();
+      ok("сразу «Сохранить»: размер, закупка и категория на месте", JSON.stringify(r) === '["Dior||M|1450|1300|1|clothes"]', JSON.stringify(r));
+      await open(); await cl('[data-mc="sport"]'); await cl('[data-spk="1"]'); await p.fill(".mB", "Alo Yoga"); for (const z of ["S", "S", "M"]) await cl(`[data-pkz="Leggings"][data-v="${z}"]`); await p.fill('[data-pkp="Leggings"]', "128"); r = await save();
+      ok("сразу «Сохранить»: спорт пачкой со штуками и ценой", JSON.stringify(r) === '["Alo Yoga|Leggings|S×2 · M|128||3|sport"]', JSON.stringify(r));
+      await open(); await p.fill(".mB", "Prada"); await p.fill(".mP", "500"); await cl("[data-madd]"); await p.waitForTimeout(200); await add(); r = await save();
+      ok("бренд от прошлой вещи не становится лишней вещью", JSON.stringify(r) === '["Prada|||500||1|"]', JSON.stringify(r));
+      await open(); await p.fill(".mP", "500"); r = await save();
+      ok("цена без бренда — просим бренд, а не теряем вещь", r === null && /Укажите бренд/.test(await txt("#toast")), JSON.stringify(r) + " " + await txt("#toast"));
+      await p.evaluate(() => closeSheet(true));
+    });
     // 9б. Категории полоской и размерные сетки; напоминание по заявке (17.12)
     await step("сетки и напоминания", async () => {
       await fresh(); if (!(await p.evaluate(() => typeof szStripHTML === "function"))) return;
