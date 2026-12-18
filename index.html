@@ -5446,12 +5446,22 @@ const snModelOf=p=>(SN_MODELS[snBk(p)]||[]).find(m=>snMdl(m,p))||"";
 /* другие цвета той же модели: та же «семья» товара, а если её нет — та же модель бренда того же раздела */
 function snSibs(p){let L=p.fam?P.filter(x=>x.fam===p.fam):[];if(L.length<2){const m=snModelOf(p);L=m?P.filter(x=>snBk(x)===snBk(p)&&x.cat===p.cat&&(x.g===p.g||!p.g||x.g==="u")&&snMdl(m,x)):[p]}
   const seen=new Set();return L.filter(x=>{const k=(x.col||"")+"|"+(x.imgs&&x.imgs[0]&&x.imgs[0].src||x.id);if(seen.has(k))return false;seen.add(k);return true}).slice(0,30)}
-function snDetail(C,dest){const p=P.find(y=>y.id===C.pid);if(!p)return "";const im=p.imgs&&p.imgs[0],sib=snSibs(p),SZS={online:"",boutique:"",preorder:" · під замовлення",ask:" · уточнити",none:" · немає",out:" · немає"};
+function snDetail(C,dest){const p=P.find(y=>y.id===C.pid);if(!p)return "";const im=p.imgs&&p.imgs[0],sib=snSibs(p),SZS={online:"",boutique:"",preorder:" · под заказ",ask:" · уточнить",none:" · нет",out:" · нет"};
   return `<div class="sn-dt"><button class="so-ch2" data-pidback>← К списку</button>
     <div class="sn-dtt"><span class="im">${im?`<img src="${esc(im.src||im.thumb)}" alt="">`:shapeSVG(p.shape,p.c,"")}</span><div><b>${esc(p.brand)}</b><span>${esc(p.name)}</span>${p.col?`<small>Цвет: ${esc(p.col)}</small>`:""}<em class="num">${isPor(p)?"по запросу":eur(priceFor(p,dest))}</em></div></div>
     ${sib.length>1?`<div class="sn-dth">Другие цвета · ${sib.length}</div><div class="sn-dtc">${sib.map(x=>{const i2=x.imgs&&x.imgs[0];return `<button class="${x.id===p.id?"on":""}" data-pidc="${esc(x.id)}"><span>${i2?`<img src="${esc(i2.thumb||i2.src)}" alt="" loading="lazy">`:""}</span><small>${esc(x.col||"")}</small></button>`}).join("")}</div>`:""}
     ${(p.sizes||[]).length?`<div class="sn-dth">Размер</div><div class="sn-dts">${p.sizes.map(z=>`<button class="${C.psz===z.size?"on":""}${["none","out"].includes(z.status)?" na":""}" data-psz="${esc(z.size)}">${esc(z.size)}</button>`).join("")}</div>`:""}
     <button class="btn block" data-pidadd>Добавить в заказ${C.psz?" · "+esc(C.psz):""}</button></div>`}
+/* «Из каталога» — экран команды: разделы и виды вещей по-русски (общий словарь CATS/SUBCATS — украинский, для клиентов) */
+const SN_CAT_RU={bags:"Сумки",shoes:"Обувь",clothing:"Одежда",eyewear:"Очки",accessories:"Аксессуары",jewelry:"Украшения",watches:"Часы",home:"Для дома"};
+const SN_SUB_RU={outer:"Верхняя одежда",blazer:"Пиджаки и костюмы",hood:"Худи и свитшоты",knit:"Трикотаж",shirt:"Рубашки",tee:"Футболки и топы",dress:"Платья",skirt:"Юбки",pants:"Брюки и джинсы",shorts:"Шорты",under:"Бельё и купальники",
+ sneak:"Кроссовки",boot:"Ботинки и сапоги",loaf:"Лоферы и дерби",pump:"Туфли",ballet:"Балетки",sand:"Сандалии и мюли",
+ back:"Рюкзаки",travel:"Дорожные",brief:"Портфели",beltb:"Поясные",tote:"Тоуты и шоперы",cross:"Через плечо",mini:"Мини и клатчи",shoulder:"На плечо",top:"С ручками",
+ cup:"Чашки и кружки",pot:"Чайники и кофейники",plate:"Тарелки",bowl:"Пиалы и салатники",tray:"Блюда и подносы",glass:"Бокалы и стаканы",cut:"Столовые приборы",textile:"Пледы и подушки",decor:"Вазы, шкатулки, текстиль",
+ ring:"Кольца",earr:"Серьги",brac:"Браслеты",neck:"Колье и подвески",brooch:"Броши и клипсы",
+ strap:"Ремни для сумок",cosm:"Косметички",belt:"Ремни",scarf:"Шарфы и платки",glove:"Перчатки",hat:"Головные уборы",slg:"Кошельки и картхолдеры",jew:"Украшения",eye:"Очки",sock:"Носки"};
+const snCatN=c=>SN_CAT_RU[c]||(CATS[c]==="Інше"?"Другое":CATS[c]||c);
+const snSubN=(c,k)=>String(k).startsWith("m:")?subName(c,k):k==="other"?(c==="bags"?"Другие модели":"Другое"):(SN_SUB_RU[k]||subName(c,k));
 function snCatRes(C,dest){if(C.pid&&P.some(y=>y.id===C.pid))return snDetail(C,dest);const q=C.cq.trim();let R,head="";
   if(q){const m=qMatcher(q);R=P.filter(p=>m.test(p)).slice(0,80)}
   else if(C.br){/* бренд → для кого → раздел → вид вещи (Аксессуары: кепки, шарфы…) */
@@ -5463,8 +5473,8 @@ function snCatRes(C,dest){if(C.pid&&P.some(y=>y.id===C.pid))return snDetail(C,de
     head=`<div class="sn-bh"><button class="so-ch2" data-br="">← Бренды</button><b>${esc((A0[0]||{}).brand||"")}</b><span>${A.length}</span></div>`
       +(gs.length>1?`<div class="sn-cs"><button class="so-ch2${!C.g?" on":""}" data-sng="">Все</button>${gs.map(([g,n])=>`<button class="so-ch2${C.g===g?" on":""}" data-sng="${g}">${n} · ${A0.filter(p=>p.g===g||(p.g==="u"&&g!=="k")).length}</button>`).join("")}</div>`:"")
       +(MD.length>1?`<div class="sn-cs"><button class="so-ch2${!C.mdl?" on":""}" data-snmd="">Все модели</button>${MD.map(([m,n])=>`<button class="so-ch2${C.mdl===m?" on":""}" data-snmd="${esc(m)}">${esc(m)} · ${n}</button>`).join("")}</div>`:"")
-      +(cats.length>1?`<div class="sn-cs">${cats.map(c=>`<button class="so-ch2${C.ct===c?" on":""}" data-ct="${c}">${CATS[c]} · ${A.filter(p=>p.cat===c).length}</button>`).join("")}</div>`:"")
-      +(subs.length>1?`<div class="sn-cs">${subs.map(([k,n])=>`<button class="so-ch2${C.sc===k?" on":""}" data-snsc="${esc(k)}">${esc(subName(C.ct,k))} · ${n}</button>`).join("")}</div>`:"")}
+      +(cats.length>1?`<div class="sn-cs">${cats.map(c=>`<button class="so-ch2${C.ct===c?" on":""}" data-ct="${c}">${esc(snCatN(c))} · ${A.filter(p=>p.cat===c).length}</button>`).join("")}</div>`:"")
+      +(subs.length>1?`<div class="sn-cs">${subs.map(([k,n])=>`<button class="so-ch2${C.sc===k?" on":""}" data-snsc="${esc(k)}">${esc(snSubN(C.ct,k))} · ${n}</button>`).join("")}</div>`:"")}
   else{const by={};P.forEach(p=>{const k=p.bk||p.brand;if(!by[k])by[k]={n:0,name:p.brand};by[k].n++});
     return `<div class="sn-brs">${Object.entries(by).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<button class="sn-br" data-br="${esc(k)}"><b>${esc(v.name)}</b><span>${v.n}</span></button>`).join("")}</div>`}
   return head+`<div class="sn-g">${R.map(p=>`<button class="sn-pc" data-pid="${esc(p.id)}"><span class="im">${snImg(p)}</span><b>${esc(p.brand)}</b><small>${esc(p.name)}</small><span class="pr">${isPor(p)?"по запросу":eur(priceFor(p,dest))}</span><i>+</i></button>`).join("")||'<p class="ace">Не нашли — добавьте вручную</p>'}</div>`}

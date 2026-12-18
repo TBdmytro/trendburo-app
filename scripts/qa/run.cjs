@@ -585,6 +585,29 @@ async function main() {
       ok("офис: нет связи — «не загрузились», а не «Никого не нашли»", /не загрузились/.test(await txt("#toast")) && await p.evaluate(() => !document.querySelector(".ocl")), await txt("#toast"));
     });
     // 9а. Быстрый ввод вещи (17.12): категория → бренд → размер → цена; спорт пачкой
+    // п.52: «Из каталога» в «Новом заказе» — разделы, виды вещей и наличие размеров по-русски (общий словарь CATS/SUBCATS — украинский, для клиентов)
+    await step("из каталога по-русски", async () => {
+      await fresh(); await p.evaluate(() => { [["bags", "Tote bag"], ["bags", "Mini backpack"], ["bags", "Crossbody bag"], ["shoes", "Sneaker"], ["clothing", "Wool coat"]].forEach(([cat, name], i) =>
+        P.push({ id: "qa.cat" + i, bk: "qa-cat", brand: "QA Maison", name, g: "w", cat, price: 1000 + i, c: "#ccc", shape: "bag", imgs: [], sizes: [] })); soNew(() => {}, true); }); await p.waitForTimeout(500);
+      await p.fill("#snQ", "@cat.client"); await p.waitForTimeout(200); await p.click("[data-nx]"); await p.waitForTimeout(300);
+      await p.evaluate(() => { const b = document.querySelector('.sn [data-md="cat"]'); b && b.click(); }); await p.waitForTimeout(200);
+      // бренд, у которого несколько разделов и в разделе несколько видов вещей
+      const pick = await p.evaluate(() => { const by = {}; P.forEach(x => { const k = x.bk || x.brand; (by[k] = by[k] || []).push(x); });
+        let best = null; for (const [k, L] of Object.entries(by)) { const cats = [...new Set(L.map(x => x.cat))].filter(c => CATS[c]); for (const c of cats) { const s = new Set(L.filter(x => x.cat === c).map(subOf).filter(z => z && z !== "other")); if (cats.length > 1 && (!best || s.size > best.n)) best = { k, c, n: s.size }; } } return best; });
+      ok("из каталога: есть бренд с разделами", !!pick, JSON.stringify(pick));
+      if (!pick) return;
+      await p.evaluate(k => [...document.querySelectorAll(".sn [data-br]")].find(b => b.dataset.br === k).click(), pick.k); await p.waitForTimeout(200);
+      await p.evaluate(c => document.querySelector(`.sn [data-ct="${c}"]`).click(), pick.c); await p.waitForTimeout(200); await shot("из-каталога");
+      { const w = await uaWords(".sn"); ok("из каталога: разделы по-русски", w === "", w); }
+      if (pick.n > 1) ok("из каталога: виды вещей показаны", await p.evaluate(() => document.querySelectorAll(".sn [data-snsc]").length > 1));
+      // все разделы и виды вещей словаря — с русским названием
+      { const w = await p.evaluate(() => { const L = []; Object.keys(CATS).forEach(c => L.push(snCatN(c))); Object.entries(SUBCATS).forEach(([c, a]) => { a.forEach(([k]) => L.push(snSubN(c, k))); L.push(snSubN(c, "other")); });
+          return (L.join(" ").match(/[а-яё'’ʼіїєґ]*[іїєґ][а-яё'’ʼіїєґ]*/gi) || []).join(" "); }); ok("из каталога: весь словарь по-русски", w === "", w); }
+      // наличие размеров в карточке вещи: «под заказ / уточнить / нет» вместо «під замовлення / уточнити / немає»
+      const w2 = await p.evaluate(() => { const x = P.find(q => (q.sizes || []).length > 1) || P[0]; const keep = x.sizes; x.sizes = [{ size: "S", status: "preorder" }, { size: "M", status: "ask" }, { size: "L", status: "out" }];
+        const h = snDetail({ pid: x.id, psz: "", cq: "" }, "ua"); x.sizes = keep; return (h.replace(/<[^>]+>/g, " ").match(/[а-яё'’ʼіїєґ]*[іїєґ][а-яё'’ʼіїєґ]*/gi) || []).join(" "); });
+      ok("из каталога: карточка вещи по-русски", w2 === "", w2);
+    });
     await step("быстрый ввод", async () => {
       await fresh(); if (!(await p.evaluate(() => typeof snManAdd === "function"))) return;
       const r = await p.evaluate(() => { const box = document.createElement("div"); document.body.append(box); const C = { mode: "man", mc: "clothes", mb: "Dior", msz: "M", mp: "1450", mk: "1300" };
