@@ -5034,7 +5034,9 @@ const SO_ORIG=["Франція","Італія","Німеччина","Австр�
 const soFlow=l=>["new","work",...(l.payLater?[]:["paid"]),"bought",...(l.buyMode==="online"?["received"]:[]),"packed",...(l.handover?[...((l.dest||"ua")==="ua"?["shipping"]:[]),"ready"]:["shipping",...((l.dest||"ua")==="ua"?["np"]:[])]),"delivered"];
 /* дата на экранах команды — по-русски (fmtD — для клиентов, украинский) */
 const soFmt=s=>s?new Date(String(s).length===10?s+"T12:00":s).toLocaleDateString("ru-RU",{day:"numeric",month:"long"}):"";
-const soCall=async(op,d)=>{const r=await meCall({a:"st",op,d:d||{}});if(r.error)throw Object.assign(new Error(r.error),{code:r.code});return r};
+/* экраны команды — по-русски: общие с клиентами ошибки связи и входа переводим (п.52) */
+const soErr=r=>({net:"Нет связи с сервером",no_auth:"Нет входа"})[r.code]||String(r.error).replace(/^Помилка (\d)/,"Ошибка $1");
+const soCall=async(op,d)=>{const r=await meCall({a:"st",op,d:d||{}});if(r.error)throw Object.assign(new Error(soErr(r)),{code:r.code});return r};
 /* ===== Пульт сотрудника: заявки схемой этапов, «Одобрить», поручения, агенты — отдельный экран-отчёт, заказы не трогает ===== */
 const PU_ST=[["new","Новая"],["taken","Взял"],["found","Нашли"],["offered","Предложили"],["order","Заказ"]];
 const PU_T={bag:"сумка",shoes:"обувь",clothing:"одежда",jewelry:"украшение",accessory:"аксессуар",watch:"часы",other:"другое"};
@@ -5645,7 +5647,7 @@ async function soNew(reload,fresh){let cl=[],step=0,link=false,hl=-1;
       B.innerHTML=`<div class="sn-done"><b>${esc(who())}</b><small>${S.split&&S.items.length>1?S.items.length+" "+plural(S.items.length,["отдельный заказ","отдельных заказа","отдельных заказов"]):"1 заказ"} · ${units()} ${plural(units(),["вещь","вещи","вещей"])} · ${eur(total())}</small><small>${esc(dlv())}</small></div>
         ${link?`<div class="fl">Ссылка для клиента — отправьте в Instagram или Telegram, по ней он увидит свой заказ с маршрутом</div><div class="msg" id="snL">${esc(r.link||"")}</div>`:""}`;
       FT.innerHTML=`${link?`<button class="btn" data-cpl>Скопировать ссылку</button>`:""}<button class="btn soft" data-again>Ещё заказ этому клиенту</button><button class="btn soft" data-close2>Готово</button>`}catch(x){btn.disabled=false;
-      if(!+S.sent&&!/звʼязку|Помилка 5/.test(x.message)){delete S.group;delete S.rid;save()} // сервер отказал на первой же посылке — ничего не создано, можно исправлять
+      if(!+S.sent&&!/звʼязку|связи|Помилка 5|Ошибка 5/.test(x.message)){delete S.group;delete S.rid;save()} // сервер отказал на первой же посылке — ничего не создано, можно исправлять
       S.group||S.rid?part():toast(x.message)}};
   d.addEventListener("click",e=>{const t=e.target;let x;
     if(x=t.closest("[data-go]")){if(!x.disabled)go(+x.dataset.go);return}

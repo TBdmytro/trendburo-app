@@ -453,6 +453,16 @@ async function main() {
       const e = await p.evaluate(() => ["[data-pqb]", "[data-pqn]"].map(s => (document.querySelector(s) || {}).value).join(""));
       ok("заявка: после сохранения следующая — пустая", e === "", e); await p.evaluate(() => closeSheet()); await p.waitForTimeout(300);
     });
+    // 7б-1б. Экраны команды: ошибка связи — по-русски, а не «Немає звʼязку з сервером» (18.12, п.52)
+    await step("команда: ошибки по-русски", async () => {
+      await fresh();
+      const m = await p.evaluate(async () => { ME = { staff: true }; const _m = window.meCall;
+        window.meCall = async x => x.op === "clients" ? { error: "Немає звʼязку з сервером", code: "net" } : x.op === "pult" ? { error: "Помилка 502", code: "502" } : x.op === "order" ? { error: "Заказ не найден", code: "404" } : _m(x);
+        const r = []; for (const op of ["clients", "pult", "order"]) try { await soCall(op); } catch (e) { r.push(e.message + "/" + e.code); } return r.join("|"); });
+      ok("команда: «Нет связи», «Ошибка 502», русские ошибки сервера как есть", m === "Нет связи с сервером/net|Ошибка 502/502|Заказ не найден/404", m);
+      await p.evaluate(() => { window.meCall = async x => x.op === "pult" ? { error: "Немає звʼязку з сервером", code: "net" } : {}; openPult(); }); await p.waitForTimeout(700);
+      ok("пульт без связи: «Нет связи с сервером»", /Нет связи с сервером/.test(await txt(".pu-list")), await txt(".pu-list"));
+    });
     // 7б-2. Пульт и «Вишлисты» в ширину экрана: длинное название заявки не растягивает экран (16.12, п.37, 33)
     await step("пульт: ширина", async () => {
       await fresh();
