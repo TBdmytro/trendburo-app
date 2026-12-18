@@ -168,6 +168,7 @@ async function main() {
       ok("отделить: сбой — кнопка снова работает", await p.evaluate(() => { const b = document.querySelector("[data-sply]"); return !!b && !b.disabled; }));
       await p.evaluate(() => document.querySelector("[data-sply]").click()); await p.waitForTimeout(300);
       const D = await p.evaluate(() => SENT.filter(s => s[0] === "split" || s[0] === "save"));
+      { const t = await txt("#toast"); ok("отделить: подсказка «· город: Париж» без «из Париж» (п.55)", /город: Париж/.test(t) && !/ из Париж/.test(t), t); }
       ok("отделить: город уходит вместе с вещью, отдельного сохранения нет", D.length === 2 && D.every(d => d[0] === "split" && d[1].origin === "Париж"), JSON.stringify(D));
       ok("отделить: сервер знает, какая это вещь и сколько их", D.every(d => d[1].n === 3 && d[1].want && d[1].want[0].title === "Shoes" && d[1].want[0].size === "38"), JSON.stringify(D));
     });
