@@ -356,11 +356,14 @@ async function main() {
 
     // 4в2. Расход: двойное «×» — одно удаление, «Вернуть» есть и возвращает; сбой возврата — можно ещё раз (17.12, п.62)
     await step("расход вернуть", async () => {
-      await fresh(); await p.evaluate(() => { const y = new Date().getFullYear(), d = new Date().toISOString().slice(0, 10); window.DB = [{ id: "aaaaaa1", cat: "gift", a: 45, d, note: "Подарок", at: d }, { id: "aaaaaa2", cat: "pack", a: 12, d, note: "Пакеты", at: d }]; window.DEL = 0; window.BAD = 1;
+      await fresh(); await p.evaluate(() => { const y = new Date().getFullYear(), d = new Date().toISOString().slice(0, 10); window.DB = [{ id: "aaaaaa1", cat: "gift", a: 45, d, note: "Подарок клиентке на день рождения — коробка конфет, открытка и курьер в отель до 18:00", at: d }, { id: "aaaaaa2", cat: "pack", a: 12, d, note: "Пакеты", at: d }]; window.DEL = 0; window.BAD = 1;
         window.meCall = async x => { await new Promise(f => setTimeout(f, 120)); if (x.op === "fin") return { years: { [y]: { list: [...DB] } } };
           if (x.op === "finDel") { DEL++; const it = DB.find(e => e.id === x.d.id); DB = DB.filter(e => e.id !== x.d.id); return it ? { item: it } : { gone: true }; }
           if (x.op === "finAdd") { if (BAD-- > 0) return { error: "Немає звʼязку з сервером", code: "net" }; DB.push({ ...x.d }); return { item: x.d }; } return {}; }; soFin([]); });
       await p.waitForTimeout(700); await p.evaluate(() => [...document.querySelectorAll("[data-fntab]")].find(b => /Расход/.test(b.textContent)).click()); await p.waitForTimeout(250);
+      await shot("8з-расход-комментарий"); // 18.12, п.61: длинный комментарий к расходу — целиком, переносом, а не «…»
+      { const r = await p.evaluate(() => [...document.querySelectorAll(".fn-ex small")].map(e => [e.scrollHeight <= e.clientHeight + 1, e.getBoundingClientRect().right <= 391, e.innerText])); 
+        ok("расход: длинный комментарий виден целиком", r.length === 2 && r.every(x => x[0] && x[1]) && r.some(x => /курьер в отель до 18:00/.test(x[2])), JSON.stringify(r)); }
       await p.evaluate(() => { const b = document.querySelector("[data-fndel]"); b.click(); b.click(); }); await p.waitForTimeout(700); await shot("8ж-расход-вернуть");
       ok("расход: двойное «×» — одно удаление и кнопка «Вернуть»", await p.evaluate(() => DEL === 1 && DB.length === 1 && document.querySelectorAll("[data-fnundo]").length === 1), await p.evaluate(() => DEL + " / " + DB.length));
       const undo = async () => { await p.evaluate(() => { const b = document.querySelector("[data-fnundo]"); b && b.click(); }); await p.waitForTimeout(500); };
