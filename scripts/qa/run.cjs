@@ -408,6 +408,9 @@ async function main() {
       ok("пульт: вписанный ник уходит без «+ новый»", q && q.who && q.who.nick === "new.girl", JSON.stringify(q));
       await p.evaluate(() => document.querySelector("[data-pureq]").click()); await p.waitForTimeout(500);
       await p.evaluate(() => document.querySelector("[data-pusel]").click()); await p.waitForTimeout(500); await shot("12-заявка");
+      // 18.12, п.67: дата в карточке заявки — по-русски («18 декабря», не «18 грудня»)
+      { const kv = await txt(".pq-kv"), mon = new Date().toLocaleDateString("ru-RU", { month: "long", day: "numeric" }).replace(/^\d+\s*/, "");
+        ok("пульт: «Создана» — месяц по-русски", new RegExp("Создана \\d+ " + mon).test(kv) && !/\d+ (січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня)/.test(kv), kv); }
       ok("пульт: после подборки следующий шаг — «Клиент купил»", /Клиент купил/.test(await txt("[data-punext]")), await txt("[data-punext]"));
       await p.evaluate(() => document.querySelector("[data-punext]").click()); await p.waitForTimeout(500);
       const g = await p.evaluate(() => SENT.filter(s => s[0] === "reqSave").map(s => s[1].stage).join(">"));
@@ -446,6 +449,8 @@ async function main() {
       await p.evaluate(() => document.querySelector("[data-puwl]").click()); await p.waitForTimeout(700); await shot("12в-пульт-вишлисты");
       ok("пульт → вишлисты: всё в ширину 390 px", (await over()) === "", await over());
       ok("пульт → вишлисты: тексты по-русски", (await ua()) === "", await ua());
+      { const t = await p.evaluate(() => [...document.querySelectorAll(".pu")].pop().innerText); // п.67: дата подарка — по-русски
+        ok("пульт → вишлисты: дата по-русски", !/\d+ (січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня)/.test(t), (t.match(/\d+ [а-яіїєґ]+/g) || []).join(" ")); }
     });
     // 7в. Длинная подсказка целиком на экране — 390 и 360 px (16.12: была обрезана с двух сторон)
     await step("подсказка", async () => {
