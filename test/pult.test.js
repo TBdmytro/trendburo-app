@@ -46,8 +46,16 @@ test("напоминания: выходные → понедельник 10:00 
   const x = await runReminders(st, { toAdmins, now: Date.parse("2026-12-21T09:05:00Z"), appLink: "https://t.me/b?startapp=" });
   assert.equal(x.sent, 1); assert.match(msgs[0], /Loro Piana/); assert.match(msgs[0], /startapp=rq_/); assert.ok(x.digest, "понедельник 10:05 — утренняя сводка");
   const y = await runReminders(st, { toAdmins, now: Date.parse("2026-12-21T09:15:00Z") }); assert.equal(y.sent, 0); assert.ok(!y.digest, "второй раз за день не шлём");
-  const s2 = await opReqSave(st, { id: r._id, remindAt: "2026-12-28T09:00:00Z" }, "Д"); assert.equal(s2.body.req.remindSent, null, "новое время — снова отправится");
+  const NOW = { now: Date.parse("2026-12-18T12:00:00Z") };
+  const s2 = await opReqSave(st, { id: r._id, remindAt: "2026-12-28T09:00:00Z" }, "Д", NOW); assert.equal(s2.body.req.remindSent, null, "новое время — снова отправится");
   assert.equal((await opReqSave(st, { id: r._id, remindAt: "вчера" }, "Д")).code, 400);
+  // 18.12 (п.66): прошедшее время не принимается — иначе напоминание уйдёт сразу; то же время, что уже стоит, можно прислать снова (смена заметки)
+  const past = await opReqSave(st, { id: r._id, remindAt: "2026-12-01T09:00:00Z" }, "Д", NOW);
+  assert.equal(past.code, 400); assert.match(past.body.error || JSON.stringify(past.body), /прошла/);
+  assert.equal((await st.get(r._id)).remindAt, "2026-12-28T09:00:00.000Z", "старое напоминание на месте");
+  const again = await opReqSave(st, { id: r._id, remindAt: "2026-12-28T09:00:00.000Z", remindNote: "Спросить бутик" }, "Д", { now: Date.parse("2026-12-29T12:00:00Z") });
+  assert.equal(again.code, 200, "то же время после срока — не ошибка");
+  assert.equal((await opReqSave(st, { id: r._id, remindAt: "2026-12-18T11:55:00Z" }, "Д", NOW)).code, 200, "5 минут назад — ещё можно (часы телефона)");
 });
 
 test("уведомления: пуш тем, у кого значок, Telegram — остальным; ждём бутик 4 ч; застрявшие заказы пачкой (17.12)", async () => {

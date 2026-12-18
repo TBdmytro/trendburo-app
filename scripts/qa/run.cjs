@@ -23,7 +23,7 @@ async function main() {
   for (const F of FILES) {
     const out = path.join(ROOT, "qa-out", F.replace(".html", "")); fs.mkdirSync(out, { recursive: true });
     const R = { file: F, at: new Date().toISOString(), checks: [], errors: [], shots: [] };
-    const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, timezoneId: "Europe/Kyiv" }); // 18.12: команда в Киеве, время напоминаний — по Германии
     p.on("pageerror", e => R.errors.push(((R.cur ? "[" + R.cur + "] " : "") + (e.stack || e.message)).slice(0, 500)));
     await p.route("**/*", r => r.request().url().startsWith("file:") ? r.continue() : r.abort());
     const ok = (name, cond, info = "") => R.checks.push({ name, ok: !!cond, info: String(info).slice(0, 300) });
@@ -580,10 +580,24 @@ async function main() {
       const sv = await p.evaluate(() => SAVED[0]);
       ok("напоминание «Пн 10:00»: понедельник, 10:00 по Германии", !!sv && (() => { const d = new Date(sv.remindAt), f = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).format(d); return /^Mon,? 10:00$/.test(f); })(), JSON.stringify(sv));
       ok("заявка: время напоминания видно", /пн|сегодня|завтра/.test(await txt(".sheet .rm-h")), await txt(".sheet .rm-h"));
+      // 18.12 (п.65, 66): поле «дата» — время по Германии, не по часам телефона; прошедшую дату не принимаем
+      const dtv = await p.evaluate(() => { const q = new Date(Date.now() + 9 * 864e5), z = n => String(n).padStart(2, "0"); return `${q.getUTCFullYear()}-${z(q.getUTCMonth() + 1)}-${z(q.getUTCDate())}T10:00`; });
+      const setDt = async (sel, v) => p.evaluate(([sel, v]) => { const i = document.querySelector(sel); i.value = v; i.dispatchEvent(new Event("change", { bubbles: true })); }, [sel, v]);
+      const berl = iso => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(iso));
+      await p.evaluate(() => { SAVED.length = 0; }); await setDt(".sheet [data-purdt]", dtv); await p.waitForTimeout(300);
+      let sv2 = await p.evaluate(() => SAVED[0]);
+      ok("напоминание «дата» 10:00 → 10:00 по Германии (не по часам телефона)", !!sv2 && berl(sv2.remindAt) === "10:00", JSON.stringify(sv2) + " tz " + await p.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone));
+      await p.evaluate(() => { SAVED.length = 0; }); await setDt(".sheet [data-purdt]", "2026-12-01T10:00"); await p.waitForTimeout(250);
+      ok("напоминание: прошедшая дата не сохраняется, подсказка", (await p.evaluate(() => SAVED.length)) === 0 && /уже прошла/.test(await txt("#toast")), await txt("#toast"));
+      await shot("13б-прошедшая-дата");
       await p.evaluate(() => { window.meCall = async x => x.op === "reqSave" ? { req: { waitShop: x.d.waitShop ? { at: new Date(Date.now() - 5 * 36e5).toISOString() } : null } } : {}; document.querySelector('.sheet [data-puws="1"]').click(); }); await p.waitForTimeout(400);
       ok("ждём бутик: таймер и кнопка «Бутик ответил»", /Ждём ответ бутика/.test(await txt(".sheet .ws")) && await p.evaluate(() => !!document.querySelector('.sheet [data-puws="0"]') && document.querySelector(".sheet .ws").classList.contains("late")), await txt(".sheet .ws"));
       await p.evaluate(() => closeSheet(true)); await p.evaluate(() => puNew(() => {})); await p.waitForTimeout(300);
       ok("новая заявка: категории полоской и блок напоминания", await p.evaluate(() => !!document.querySelector(".sheet .cstrip") && !!document.querySelector(".sheet [data-pqr]")));
+      await setDt(".sheet [data-pqrdt]", "2026-12-01T10:00"); await p.waitForTimeout(250);
+      ok("новая заявка: прошедшая дата — подсказка, время не ставится", /уже прошла/.test(await txt("#toast")) && /не задано/.test(await txt(".sheet .rm-h")), await txt(".sheet .rm-h"));
+      await setDt(".sheet [data-pqrdt]", dtv); await p.waitForTimeout(250);
+      ok("новая заявка: «дата» 10:00 — показано 10:00 (Германия)", /10:00/.test(await txt(".sheet .rm-h")), await txt(".sheet .rm-h"));
       await p.evaluate(() => document.querySelector('.sheet [data-pqt="clothes"]').click()); await p.waitForTimeout(200);
       ok("новая заявка: одежда → сетка размеров XS–XL / IT / FR", await p.evaluate(() => [...document.querySelectorAll(".sheet .szg button")].map(b => b.textContent).slice(0, 3).join() === "XS–XL,IT,FR"));
       await shot("13а-новая-заявка"); await p.evaluate(() => closeSheet(true));

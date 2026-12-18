@@ -5298,7 +5298,7 @@ function puOpen(r,reload){const w=r.want||{},i=PU_ST.findIndex(x=>x[0]===r.stage
   const sh=document.querySelector(".sheet");if(!sh)return;
   const save=async d=>{try{await soCall("reqSave",{id:r._id,...d});closeSheet();toast("Сохранено");reload&&reload()}catch(e){toast(e.message)}};
   const rmSet=async(at,note)=>{try{const j=await soCall("reqSave",{id:r._id,remindAt:at||null,remindNote:note});r={...r,...j.req};const b=sh.querySelector(".rm");if(b)b.outerHTML=rmBlockHTML(r.remindAt,r.remindNote,"pur");hap("light");toast(r.remindAt?"Напомню "+rmFmt(r.remindAt):"Напоминание убрано");reload&&reload()}catch(err){toast(err.message)}};
-  sh.addEventListener("change",e=>{if(e.target.matches("[data-purdt]")&&e.target.value){const d=new Date(e.target.value);if(!isNaN(d))rmSet(d.toISOString(),r.remindNote||"")}});
+  sh.addEventListener("change",e=>{if(e.target.matches("[data-purdt]")&&e.target.value){const d=rmInput(e.target.value);if(d&&d.past){e.target.value="";toast("Эта дата уже прошла — выберите позже")}else if(d)rmSet(d.iso,r.remindNote||"")}});
   sh.addEventListener("click",async e=>{const t=e.target,x=t.closest("[data-pumi]");if(x){closeSheet();openProduct(x.dataset.pumi);return}
     {const y=t.closest("[data-puws]");if(y){y.disabled=true;try{const j=await soCall("reqSave",{id:r._id,waitShop:y.dataset.puws==="1"});r={...r,...j.req,waitShop:j.req.waitShop||null};const b=sh.querySelector(".ws");if(b)b.outerHTML=wsHTML(r);hap("light");toast(r.waitShop?"Ждём бутик — через 4 ч без ответа напомню":"Отмечено: бутик ответил");reload&&reload()}catch(err){y.disabled=false;toast(err.message)}return}}
     {let y;if(t.closest("[data-purx]"))return rmSet(null,"");if(y=t.closest("[data-purw]")){const w=r.remindNote===y.dataset.purw?"":y.dataset.purw;return rmSet(r.remindAt||rmWork(1),w)}if(y=t.closest("[data-pur]")){const f=RM_PICK.find(p=>p[0]===y.dataset.pur);if(f)return rmSet(f[2](),r.remindNote||"")}}
@@ -5364,7 +5364,9 @@ function puNew(reload){
         if(c){S.cust=c.id;S.who={label:cl(c)}}else S.who={nick:g.nick,name:""};S.guess.nick="со скрина"}
     }else toast(p.status==="fulfilled"&&p.value.why?"Не прочитал скрин: "+p.value.why+" — заполните кнопками":"Не прочитал скрин — заполните кнопками");
     draw()}catch(e){S.reading=false;draw();toast(e.message)}}
-  sh.addEventListener("change",e=>{if(e.target.matches("[data-pqf]"))take(e.target.files&&e.target.files[0])});
+  sh.addEventListener("change",e=>{const t=e.target;if(t.matches("[data-pqf]"))take(t.files&&t.files[0]);
+    /* дата напоминания — на «change» (выбор закончен), не на каждый поворот колёсика */
+    if(t.matches("[data-pqrdt]")&&t.value){const d=rmInput(t.value);if(d&&d.past){t.value="";toast("Эта дата уже прошла — выберите позже")}else if(d){S.rm=d.iso;const h=B.querySelector(".rm-h");if(h)h.outerHTML=`<div class="rm-h"><span>⏰ Напомнить команде</span><b>${esc(rmFmt(S.rm))}</b><button data-pqrx>убрать</button></div>`}}});
   sh.addEventListener("paste",e=>{const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.type.startsWith("image/"));if(it){e.preventDefault();take(it.getAsFile())}});
   sh.addEventListener("input",e=>{const t=e.target,w=S.want;
     if(t.matches("[data-pqq]")){S.q=t.value;const c=B.querySelector("[data-pqcands]");if(c)c.innerHTML=cands();return}
@@ -5373,7 +5375,7 @@ function puNew(reload){
     if(t.matches("[data-pqc]"))w.color=t.value.trim();
     if(t.matches("[data-pqn]"))S.note=t.value; // draw() перерисовывает поле — заметку держим здесь
     if(t.matches("[data-pqsz]")){w.size=t.value.trim();refreshM()}
-    if(t.matches("[data-pqrdt]")&&t.value){const d=new Date(t.value);if(!isNaN(d)){S.rm=d.toISOString();const h=B.querySelector(".rm-h");if(h)h.outerHTML=`<div class="rm-h"><span>⏰ Напомнить команде</span><b>${esc(rmFmt(S.rm))}</b><button data-pqrx>убрать</button></div>`}}});
+  });
   sh.addEventListener("click",async e=>{const t=e.target,w=S.want;let x;
     if(t.closest("[data-pqx]")){e.preventDefault();S.img="";S.data="";draw();return}
     if(t.closest("[data-pqpaste]")&&!S.data){try{const its=await navigator.clipboard.read();for(const it of its){const ty=it.types.find(z=>z.startsWith("image/"));if(ty){take(await it.getType(ty));return}}toast("В буфере нет картинки — нажмите «Галерея»")}catch(err){toast("Не получилось вставить — нажмите «Галерея»")}return}
@@ -5742,6 +5744,8 @@ const PU2IT={clothing:"clothes",accessory:"acc"},IT2PU={clothes:"clothing",acc:"
 const RM_TZ="Europe/Berlin";
 const rmParts=ms=>{const f=new Intl.DateTimeFormat("en-GB",{timeZone:RM_TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",weekday:"short",hour12:false}).formatToParts(new Date(ms)),g=t=>(f.find(x=>x.type===t)||{}).value;return{y:+g("year"),m:+g("month"),d:+g("day"),h:+g("hour")%24,mi:+g("minute"),wd:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].indexOf(g("weekday"))}};
 const rmAt=(y,m,d,h=10,mi=0)=>{const want=Date.UTC(y,m-1,d,h,mi);let t=want;for(let i=0;i<3;i++){const p=rmParts(t);t=want-(Date.UTC(p.y,p.m-1,p.d,p.h,p.mi)-t)}return t};
+/* поле «дата» (datetime-local) — время по Германии, не по часам телефона; прошедшее время не принимаем (17.12 п.65, 66) */
+const rmInput=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(v||""));if(!m)return null;const t=rmAt(+m[1],+m[2],+m[3],+m[4],+m[5]);if(!isFinite(t))return null;return t<Date.now()+6e4?{past:true}:{iso:new Date(t).toISOString()}};
 const rmDay=(add,h=10)=>{const p=rmParts(Date.now()),b=new Date(Date.UTC(p.y,p.m-1,p.d+add));return new Date(rmAt(b.getUTCFullYear(),b.getUTCMonth()+1,b.getUTCDate(),h,0)).toISOString()};
 const rmWork=add=>{let p=rmParts(Date.now()),n=add;while(true){const w=(p.wd+n)%7;if(w<5)return rmDay(n);n++}};
 const RM_PICK=[["2h","Через 2 часа",()=>new Date(Date.now()+2*36e5).toISOString()],["t10","Завтра 10:00",()=>rmWork(1)],["mon","Пн 10:00",()=>{const p=rmParts(Date.now());return rmDay(((7-p.wd)%7)||7)}],["3d","Через 3 дня",()=>rmWork(3)],["7d","Через неделю",()=>rmDay(7)]];
