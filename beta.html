@@ -6946,7 +6946,7 @@ async function ofBooks(){if(!ofFin())return toast("Бухучёт закрыт �
     const a=[["Тип","Дата","Клиент / статья","Вещи / комментарий","Выручка","Закупка","Заработок / расход"]];
     M.paid.forEach(l=>{const x=soMoney(l);a.push(["Заказ",d(soPaidAt(l)),soName(l),(l.items||[]).map(itNm).join(", "),x.t,x.c||0,x.c?x.p:""])});
     M.ex.forEach(e=>a.push(["Расход",d(e.d),(FN_CATS.find(c=>c[0]===e.cat)||FN_CATS[5])[1],e.note||"","","",-(+e.a||0)]));
-    a.push(["Итого","","","",M.rev,M.cost,M.net]);return a.map(r=>r.map(cl).join(sep)).join("\n")};
+    a.push(["Итого","","","",M.rev,M.cost,M.net]);return a.map(r=>r.map(v=>typeof v==="number"?xlNum(v):cl(v)).join(sep)).join("\n")};
   s.addEventListener("click",async e=>{const t=e.target;let x;
     if(x=t.closest("[data-obt]")){tab=x.dataset.obt;hap&&hap("light");draw();return}
     if(x=t.closest("[data-obm]")){const d=new Date(ym[0],ym[1]+(+x.dataset.obm),1);if(d>new Date())return;ym=[d.getFullYear(),d.getMonth()];draw();return}
@@ -6999,6 +6999,8 @@ async function ofGo(id){const re=()=>ofLoad(true);
   if(id==="chart")return ofCharts();
   if(id==="clients")return ofClients();
   if(id==="new")return soNew(re)}
+/* число для Excel / CSV: до копеек и с запятой — русский и немецкий Excel иначе не считают «120.5» числом (18.12, п.63) */
+const xlNum=v=>{const x=Math.round((+v||0)*100)/100;return String(x).replace(".",",")};
 /* --- Таблицы: все заказы строками, фильтр, копия в Excel / CSV --- */
 function ofRows(L){const fin=ofFin();return L.map(l=>{const d=soAt(l),m=soMoney(l),its=l.items||[],dv=l.delivery||{};
   return{l,id:l._id,date:`${String(d.getDate()).padStart(2,"0")}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getFullYear()).slice(2)}`,ts:+d,who:soName(l),items:its.map(i=>itNm(i)+(i.size&&!itNm(i).includes(i.size)?" · "+i.size:"")+(+i.qty>1?" ×"+i.qty:"")).join(", "),cat:[...new Set(its.map(i=>IT_CATL[itCat(i)]||""))].filter(Boolean).join(", "),
@@ -7019,11 +7021,11 @@ function ofTable(){let mon="",pf="",q="",all=ofAll().filter(l=>!l.test);const fi
     s.querySelector("thead").innerHTML=`<tr>${cols.map(([k,v,r])=>`<th${r?' class="r"':""}>${v}</th>`).join("")}</tr>`;
     s.querySelector("tbody").innerHTML=R.length?R.map(r=>`<tr data-ofo="${esc(r.id)}">${cols.map(([k,,n])=>{let v=r[k];if(k==="sum"||k==="cost")v=v?eur(v):"—";if(k==="prof")v=v?eurS(v):"—";if(k==="pay")v=`<span class="ot-pay ${v==="да"?"ok":v==="—"?"":"no"}">${esc(v)}</span>`;else v=esc(String(v??""));return `<td${n?' class="r num"':""}${k==="items"?' class="wide"':""}>${v}</td>`}).join("")}</tr>`).join(""):`<tr><td colspan="${cols.length}" class="ot-empty">Нет заказов по этому фильтру</td></tr>`;
     s.querySelector("tfoot").innerHTML=R.length?`<tr>${cols.map(([k],i)=>`<td${["n","sum","cost","prof"].includes(k)?' class="r num"':""}>${i===0?"Итого":k==="n"?T.n:k==="sum"?eur(T.sum):k==="cost"?eur(T.cost):k==="prof"?eurS(T.prof):""}</td>`).join("")}</tr>`:""};
-  const tsv=sep=>[cols.map(c=>c[1]),...R.map(r=>cols.map(([k])=>["sum","cost","prof","n"].includes(k)?String(r[k]||0):String(r[k]??"").replace(/[\t\n;"]/g," ")))].map(x=>x.join(sep)).join("\n");
+  const tsv=sep=>[cols.map(c=>c[1]),...R.map(r=>cols.map(([k])=>["sum","cost","prof","n"].includes(k)?xlNum(r[k]):String(r[k]??"").replace(/[\t\n;"]/g," ")))].map(x=>x.join(sep)).join("\n");
   s.addEventListener("click",async e=>{const t=e.target,b=t.closest("button");let x;
     if(b&&b.parentElement.matches("[data-otm]")){mon=b.dataset.v;draw();return}
     if(b&&b.parentElement.matches("[data-otp]")){pf=b.dataset.v;draw();return}
-    if(t.closest("[data-otcp]")){try{await navigator.clipboard.writeText(tsv("\t"));toast("Скопировано: "+R.length+" строк — вставьте в Excel или Google Таблицы")}catch(err){toast("Не скопировалось — нажмите «CSV»")}return}
+    if(t.closest("[data-otcp]")){try{await navigator.clipboard.writeText(tsv("\t"));toast("Скопировано: "+R.length+" "+plural(R.length,["строка","строки","строк"])+" — вставьте в Excel или Google Таблицы")}catch(err){toast("Не скопировалось — нажмите «CSV»")}return}
     if(t.closest("[data-otcsv]")){const bl=new Blob(["\ufeff"+tsv(";")],{type:"text/csv;charset=utf-8"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download="trendburo-zakazy-"+(mon||"vse")+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4e3);return}
     if(x=t.closest("[data-ofo]")){const l=all.find(y=>y._id===x.dataset.ofo);l&&soOrder(l,re,all)}});
   s.querySelector(".ot-q").addEventListener("input",e=>{q=e.target.value;clearTimeout(ofTable.t);ofTable.t=setTimeout(draw,150)});

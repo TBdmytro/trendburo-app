@@ -505,11 +505,20 @@ async function main() {
       ok("бухучёт: расходы по статьям — Водитель 120 €", /Водитель/.test(await txt(".ob-b")) && /120/.test(await txt(".ob-b")), await txt(".ob-b"));
       await p.evaluate(() => document.querySelector('[data-obt="rep"]').click()); await p.waitForTimeout(300);
       ok("бухучёт: отчёт за 6 месяцев и выгрузка", await p.evaluate(() => document.querySelectorAll(".ob .ot-t tbody tr").length === 6 && !!document.querySelector('[data-obx="tsv"]')));
+      // 18.12 (п.63): копия для Excel — числа с запятой и до копеек, без «120.5»
+      await p.evaluate(() => { window.CLIP = ""; try { Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async t => { CLIP = t; } } }); } catch (e) {} });
+      await p.evaluate(() => document.querySelector('[data-obx="tsv"]').click()); await p.waitForTimeout(250);
+      { const clip = await p.evaluate(() => CLIP), x = await p.evaluate(() => typeof xlNum === "function" ? [xlNum(120.5), xlNum(1234.567), xlNum(-80), xlNum(0), xlNum(""), xlNum(0.1 + 0.2)].join("|") : "");
+        ok("Excel: числа — «120,5», «1234,57», «-80», «0»", x === "120,5|1234,57|-80|0|0|0,3", x);
+        ok("бухучёт → Excel: копия есть, нет чисел с точкой", /Итого/.test(clip) && !/(^|\t)-?\d+\.\d+(\t|$)/m.test(clip), clip.slice(0, 200)); }
       await p.evaluate(() => document.querySelector('#fTabbar [data-f="home"]').click()); await p.waitForTimeout(400);
       ok("офис: «Сводка» закрывает экраны", await p.evaluate(() => !document.querySelector("#app > .screen.pushed")));
       await p.evaluate(() => ofTable()); await p.waitForTimeout(500); await shot("12а-таблицы");
       ok("таблицы: 2 заказа (отменённый не в «Все»)", await p.evaluate(() => document.querySelectorAll(".ot-t tbody tr[data-ofo]").length === 2), await txt(".ot-sum"));
       ok("таблицы: категория из названия — Обувь", /Обувь/.test(await txt(".ot-t tbody")), await txt(".ot-t tbody"));
+      await p.evaluate(() => { CLIP = ""; document.querySelector("[data-otcp]").click(); }); await p.waitForTimeout(250);
+      { const clip = await p.evaluate(() => CLIP);
+        ok("таблицы → Excel: «Скопировано: 2 строки», числа без точки", /Скопировано: 2 строки /.test(await txt("#toast")) && clip.split("\n").length === 3 && !/(^|\t)-?\d+\.\d+(\t|$)/m.test(clip), await txt("#toast") + " | " + clip.slice(0, 160)); }
       await p.evaluate(() => pop()); await p.evaluate(() => ofCharts()); await p.waitForTimeout(500); await shot("12б-диаграммы");
       ok("статистика: 12 месяцев и категории", await p.evaluate(() => document.querySelectorAll(".oc-bars:not(.two) button").length === 12 && document.querySelectorAll(".oc-row").length >= 2));
       ok("статистика: итоги — заработали 855 €, выполнено, средний чек", await p.evaluate(() => { const t = document.querySelector(".oc-kp"); return !!t && /855/.test(t.innerText) && /выполнено/.test(t.innerText) && /средний чек/.test(t.innerText) && /заработок с заказа/.test(t.innerText); }), await txt(".oc-kp"));
