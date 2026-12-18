@@ -433,6 +433,26 @@ async function main() {
       await p.waitForTimeout(400); await pick(); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector("[data-pqx]").click()); await p.waitForTimeout(1200); await save();
       ok("заявка: убранное фото не возвращается", (await sent()).length === 1 && !(await sent())[0], JSON.stringify(await sent()));
     });
+    // 7б-1а. «+ Заявка» → «Похоже в каталоге»: посмотрели вещь — вписанное не пропадает, «+ Заявка» возвращает его (18.12, п.39)
+    await step("заявка: черновик", async () => {
+      await fresh();
+      await p.evaluate(() => { ME = { staff: true }; P.push({ id: "product.qa1", bk: "chanel", brand: "Chanel", name: "Chanel 22", g: "w", cat: "bags", price: 1800, c: "#ccc", shape: "bag", imgs: [], sizes: [] }); puNew(() => {}); });
+      await p.waitForTimeout(400);
+      await p.fill("[data-pqq]", "@draft.girl"); await p.fill("[data-pqb]", "Chanel"); await p.fill("[data-pqn]", "до пятницы");
+      await p.evaluate(() => document.querySelector('[data-pqt="bag"]').click()); await p.waitForTimeout(150);
+      await p.evaluate(() => document.querySelector("[data-pumi]").click()); await p.waitForTimeout(900);
+      ok("заявка: вещь из «Похоже» открывается", !(await p.$("#pq")), await txt("#toast"));
+      ok("заявка: подсказка, что вписанное не потеряно", /«\+\sЗаявка» вернёт/.test(await txt("#toast")), await txt("#toast"));
+      await p.evaluate(() => puNew(() => {})); await p.waitForTimeout(400); await shot("12д-заявка-черновик");
+      const v = await p.evaluate(() => ["[data-pqq]", "[data-pqb]", "[data-pqn]"].map(s => (document.querySelector(s) || {}).value));
+      ok("заявка: «+ Заявка» вернула ник, бренд и заметку", v.join("|") === "@draft.girl|Chanel|до пятницы", v.join("|"));
+      await p.evaluate(() => document.querySelector("[data-pqsave]").click()); await p.waitForTimeout(600);
+      const q = await p.evaluate(() => (SENT.filter(s => s[0] === "reqNew").pop() || [])[1]);
+      ok("заявка: из черновика уходит всё вписанное", q && q.note === "до пятницы" && q.want.brand === "Chanel" && q.want.type === "bag" && q.who && q.who.nick === "draft.girl", JSON.stringify(q));
+      await p.evaluate(() => puNew(() => {})); await p.waitForTimeout(400);
+      const e = await p.evaluate(() => ["[data-pqb]", "[data-pqn]"].map(s => (document.querySelector(s) || {}).value).join(""));
+      ok("заявка: после сохранения следующая — пустая", e === "", e); await p.evaluate(() => closeSheet()); await p.waitForTimeout(300);
+    });
     // 7б-2. Пульт и «Вишлисты» в ширину экрана: длинное название заявки не растягивает экран (16.12, п.37, 33)
     await step("пульт: ширина", async () => {
       await fresh();

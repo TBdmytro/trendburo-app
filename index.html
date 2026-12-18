@@ -5115,9 +5115,9 @@ async function puShrink(file){const bm=await createImageBitmap(file),k=Math.min(
 /* поиск по телефону: «+380 67 111 22 33», «0671112233» и «67 111» — один номер, сравниваем цифры без кода страны */
 const telHit=(v,q)=>{if(!/^[\d\s+().-]+$/.test(q))return false;const dg=x=>String(x||"").replace(/\D/g,""),a=dg(v),b=dg(q);if(!a||b.length<3)return false;if(a.includes(b))return true;
   const cut=x=>x.replace(/^(00)?380+(?=\d)|^80(?=\d{9}$)|^0/,""),c=cut(b);return c!==b&&c.length>1&&cut(a).startsWith(c)};
-let PU_CL=null;
+let PU_CL=null,PU_DRAFT=null; // PU_DRAFT — черновик «+ Заявка», пока смотрят вещь из «Похоже в каталоге» (п.39)
 function puNew(reload){
-  const S={want:{brand:"",type:"",model:"",color:"",size:"",budget:null},who:{nick:"",name:""},cust:null,noClient:false,q:"",note:"",img:"",data:"",guess:{},reading:false};
+  const S=PU_DRAFT||{want:{brand:"",type:"",model:"",color:"",size:"",budget:null},who:{nick:"",name:""},cust:null,noClient:false,q:"",note:"",img:"",data:"",guess:{},reading:false};PU_DRAFT=null;
   openSheet("Новая заявка",`<div class="pq" id="pq"></div>`,`<button class="btn block" data-pqsave>Сохранить</button>`);
   const sh=document.querySelector(".sheet"),B=sh.querySelector("#pq");
   if(!PU_CL)soCall("clients").then(r=>{PU_CL=r.clients||[];const c=B.querySelector("[data-pqcands]");if(c)c.innerHTML=cands()}).catch(()=>{PU_CL=[]});
@@ -5181,7 +5181,7 @@ function puNew(reload){
     if(x=t.closest("[data-pqt]")){w.type=w.type===x.dataset.pqt?"":x.dataset.pqt;delete S.guess.type;draw();return}
     if(x=t.closest("[data-pqs]")){w.size=w.size===x.dataset.pqs?"":x.dataset.pqs;delete S.guess.size;draw();return}
     if(x=t.closest("[data-pqbu]")){const v=+x.dataset.pqbu;w.budget=w.budget===v?null:v;draw();return}
-    if(x=t.closest("[data-pumi]")){closeSheet();openProduct(x.dataset.pumi);return}
+    if(x=t.closest("[data-pumi]")){if(S.reading)return toast("Секунду — дочитываю скрин");PU_DRAFT=S;closeSheet();openProduct(x.dataset.pumi);toast("Заявка не сохранена — «+ Заявка» вернёт вписанное");return} // вписанное не теряем
     if(x=t.closest("[data-pqsave]")){if(S.reading)return toast("Секунду — дочитываю скрин");x.disabled=true;
       if(S.data&&!S.img){try{S.img=(await soCall("img",{data:S.data.split(",")[1]})).url||""}catch(err){} // фото не загрузилось при чтении — ещё раз, без него молча не сохраняем
         if(!S.img){x.disabled=false;return toast("Фото не загрузилось — нажмите ещё раз или уберите его ✕")}}
