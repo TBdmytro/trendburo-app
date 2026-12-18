@@ -608,6 +608,21 @@ async function main() {
         const h = snDetail({ pid: x.id, psz: "", cq: "" }, "ua"); x.sizes = keep; return (h.replace(/<[^>]+>/g, " ").match(/[а-яё'’ʼіїєґ]*[іїєґ][а-яё'’ʼіїєґ]*/gi) || []).join(" "); });
       ok("из каталога: карточка вещи по-русски", w2 === "", w2);
     });
+    // Профиль → «Активные подборки»: нет связи — не «Немає активних добірок», а «не загрузились» и повтор
+    await step("активные подборки", async () => {
+      await fresh();
+      await p.evaluate(() => { window.QN = 0; window.meCall = async x => { if (x.a !== "sels") return {}; QN++; return QN === 1 ? { error: "Немає звʼязку з сервером", code: "net" } : { sels: [{ title: "Сумки · Dior", n: 3, exp: Date.now() + 5 * 36e5, web: "https://trendburo.com.ua/?sel=qa", img: "" }] }; };
+        ME = { staff: true }; openAccount(); }); await p.waitForTimeout(500);
+      ok("подборки: блок «Активні добірки» есть", await p.evaluate(() => !!document.querySelector("#selAct")));
+      await p.evaluate(() => { const e = [...document.querySelectorAll("#selAct")].pop(); e && e.scrollIntoView({ block: "center" }); }); await shot("подборки-нет-связи");
+      const t1 = await txt("#selAct");
+      ok("подборки: нет связи — «не загрузились», а не «нет подборок»", /не загрузились/.test(t1) && !/Немає активних/.test(t1), t1);
+      await p.evaluate(() => document.querySelector("#selAct [data-selre]").click()); await p.waitForTimeout(300);
+      const t2 = await txt("#selAct"); ok("подборки: «ещё раз» загружает список", /Сумки · Dior/.test(t2) && /3 позиції/.test(t2), t2);
+      await p.evaluate(() => { meCall = async () => ({ sels: [] }); document.querySelector("#selAct").innerHTML = '<button data-qa-re>x</button>'; }); 
+      await p.evaluate(() => { popAll && popAll(); openAccount(); }); await p.waitForTimeout(400);
+      ok("подборки: пусто — «Немає активних добірок»", /Немає активних/.test(await txt("#selAct")), await txt("#selAct"));
+    });
     await step("быстрый ввод", async () => {
       await fresh(); if (!(await p.evaluate(() => typeof snManAdd === "function"))) return;
       const r = await p.evaluate(() => { const box = document.createElement("div"); document.body.append(box); const C = { mode: "man", mc: "clothes", mb: "Dior", msz: "M", mp: "1450", mk: "1300" };
