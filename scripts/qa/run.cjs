@@ -545,6 +545,16 @@ async function main() {
       ok("поиск: «бв» — Bottega Veneta", r.bv === "Andiamo", r.bv);
       ok("поиск: «без «…»» — слово как у клиента", r.dr === "зірочка", r.dr);
     });
+    // п.24 (19.12): окно «Розмір» — размер «розпродано онлайн» по центру кнопки, как остальные
+    await step("размер: по центру", async () => {
+      await fresh();
+      await p.evaluate(() => { const T = new Date().toISOString(); applyLive([{ id: "product.qasz", bk: "qa-brand", brand: "QA Brand", title: "Leather Loafer", g: "w", cat: "shoes", price: { ua: 790, eu: 790 }, im: ["https://x/s.jpg"], checkedAt: T, sizes: [{ size: "37", status: "online" }, { size: "38", status: "ask" }] }], false); openProduct("product.qasz"); });
+      await p.waitForTimeout(900);
+      await p.evaluate(() => { const s = document.querySelector("[data-szopen]"); s ? s.click() : [...document.querySelectorAll("[data-order]")].pop().click(); });
+      await p.waitForTimeout(900);
+      const r = await p.evaluate(() => [...document.querySelectorAll(".szg button")].slice(0, 2).map(b => { const g = document.createRange(); g.selectNodeContents(b); const t = g.getBoundingClientRect(), o = b.getBoundingClientRect(); return b.className + ":" + Math.round((t.top + t.bottom) / 2 - (o.top + o.bottom) / 2); }));
+      ok("размер: «розпродано онлайн» по центру кнопки", r.length === 2 && r[1].startsWith("so:") && r.every(x => Math.abs(+x.split(":")[1]) <= 2), r.join());
+    });
     // п.19, 25 (19.12): карточка товара → корзина → убрали «×» → назад: кнопка снова «У кошик», вещь добавляется
     await step("кошик: убрали вещь", async () => {
       await fresh();
