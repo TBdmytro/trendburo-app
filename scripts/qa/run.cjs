@@ -519,6 +519,33 @@ async function main() {
         ok("каталог: «Скинути» в фильтрах сбрасывает и подвид", sub.afterReset === sub.all && sub.subsLeft === 0, JSON.stringify(sub));
       }
     });
+    // п.19, 25 (19.12): карточка товара → корзина → убрали «×» → назад: кнопка снова «У кошик», вещь добавляется
+    await step("кошик: убрали вещь", async () => {
+      await fresh();
+      await p.evaluate(() => { cart.length = 0; store.set("tb_cart", cart); updateCounts();
+        applyLive([{ id: "product.qacart", bk: "qa-brand", brand: "QA Brand", title: "Cart Tote", g: "w", cat: "bags", price: { ua: 690, eu: 690 }, im: ["https://x/c.jpg"], checkedAt: new Date().toISOString() }], false);
+        openProduct("product.qacart"); });
+      await p.waitForTimeout(800);
+      const lbl = () => p.evaluate(() => { const b = [...document.querySelectorAll("[data-order]")].pop(); return b ? b.textContent.replace(/\s+/g, " ").trim() : "нет кнопки"; });
+      const clk = () => p.evaluate(() => [...document.querySelectorAll("[data-order]")].pop().click());
+      await clk(); await p.waitForTimeout(1700);
+      const a1 = await lbl(), n1 = await p.evaluate(() => cart.length);
+      ok("кошик: вещь добавлена, кнопка «Оформити»", n1 === 1 && /Оформити/.test(a1), n1 + " | " + a1);
+      // убрали вещь из корзины (как «×» в корзине)
+      await p.evaluate(() => { cart.length = 0; store.set("tb_cart", cart); updateCounts(); }); await p.waitForTimeout(500);
+      const a2 = await lbl();
+      ok("кошик: после «×» кнопка снова «У кошик»", /У кошик/.test(a2) && !/Оформити/.test(a2), a2);
+      await shot("13б-кошик-после-удаления");
+      await clk(); await p.waitForTimeout(400);
+      const n2 = await p.evaluate(() => cart.length), cartOpen = await p.evaluate(() => /Кошик/.test([...document.querySelectorAll(".sheet,.sh")].map(e => e.innerText).join(" ")));
+      ok("кошик: вещь снова добавляется, пустая корзина не открывается", n2 === 1, n2 + " | корзина открыта: " + cartOpen);
+      // п.25: вещь уже в корзине, нажали ещё раз в новой карточке — без «✓ Додано», сразу «Оформити»
+      await p.evaluate(() => { popAll && popAll(); openProduct("product.qacart"); }); await p.waitForTimeout(800);
+      await clk(); await p.waitForTimeout(300);
+      const a3 = await lbl(), n3 = await p.evaluate(() => cart.length);
+      ok("кошик: вещь уже в корзине — «Оформити», без «✓ Додано», без второй", n3 === 1 && /Оформити/.test(a3) && !/Додано/.test(a3), n3 + " | " + a3);
+      await p.evaluate(() => { cart.length = 0; store.set("tb_cart", cart); updateCounts(); popAll && popAll(); });
+    });
     // 7б. Фильтр по размеру в наличии на странице бренда (16.12; пока только где он есть — beta)
     await step("размер в наличии", async () => {
       await fresh(); if (!(await p.evaluate(() => typeof szCounts === "function"))) return;

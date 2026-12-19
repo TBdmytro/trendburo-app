@@ -3642,6 +3642,9 @@ if(size&&size!=="?"&&p.sizes&&p.sizes.length){const z=p.sizes.filter(x=>x.size==
     requestAnimationFrame(size);setTimeout(size,400);(document.fonts&&document.fonts.ready||Promise.resolve()).then(size);
     const onR=()=>{if(!s.isConnected)return removeEventListener("resize",onR);size()};addEventListener("resize",onR)}}
   // высота фото задаётся пропорциями снимка (см. --phh в стилях .pv-hero.ph) — фото на всю ширину, без полос и без обрезки
+  // корзина изменилась (вещь убрали) — кнопка снова «У кошик», а не «Оформити» в пустую корзину (п.19)
+  const inC=()=>{const cw=cws[ci];return cart.some(c=>c.id===it.id&&c.size===size&&(c.color||"")===(cws.length>1?cw.name:""))};
+  ob.dataset.cartsync="1";ob._cs=()=>{if(ob.dataset.added&&!inC()){delete ob.dataset.added;ob.classList.remove("added");setLbl(btnLabel())}};
   ob.onclick=()=>{
     if(K){kOrder();return}
     if(DIA){dOrder();return}
@@ -3650,7 +3653,7 @@ if(size&&size!=="?"&&p.sizes&&p.sizes.length){const z=p.sizes.filter(x=>x.size==
     if(!r&&isPor(it)){orderSheet("Уточнити ціну: "+it.brand,`Вітаю! Хочу уточнити ціну та наявність:\n${it.brand} — ${it.name}${cws.length>1?"\nКолір: "+cw.name:""}${sizes?"\nРозмір: "+(size==="?"?"допомогти підібрати":size):""}\nДоставка: ${{ua:"Україна",eu:"Європа",dxb:"Дубай"}[d]||d}\nКод: ${it.id.toUpperCase()}`);return}
     if(isPre()){orderSheet("Уточнити наявність: "+it.brand,`Вітаю! Хочу уточнити наявність${p.availability==="preorder"?" (у бутика передзамовлення)":""}:\n${it.brand} — ${it.name}${cws.length>1?"\nКолір: "+cw.name:""}${sizes?"\nРозмір: "+(size==="?"?"допомогти підібрати":size):""}\nЦіна: ${eur(priceFor(it,d))}\nДоставка: ${{ua:"Україна",eu:"Європа",dxb:"Дубай"}[d]||d}\nКод: ${it.id.toUpperCase()}`);return}
     // наличие менеджер уточняет после заказа — в карточке всегда «В корзину»
-    if(!r){if(ob.dataset.added){openCart();return}addToCart(it.id,size,cws.length>1?cw.name:"",cw.ok,cw.c,true);if(st)toast("Один екземпляр — менеджер закріпить його за вами");ob.dataset.added="1";ob.classList.remove("added");void ob.offsetWidth;ob.classList.add("added");setLbl("✓ Додано в кошик");
+    if(!r){if(ob.dataset.added){if(inC()){openCart();return}delete ob.dataset.added}if(!addToCart(it.id,size,cws.length>1?cw.name:"",cw.ok,cw.c,true)){ob.dataset.added="1";setLbl("Оформити замовлення ›");return}if(st)toast("Один екземпляр — менеджер закріпить його за вами");ob.dataset.added="1";ob.classList.remove("added");void ob.offsetWidth;ob.classList.add("added");setLbl("✓ Додано в кошик");
       try{TGW&&TGW.HapticFeedback&&TGW.HapticFeedback.notificationOccurred("success")}catch(e){}
       s.querySelectorAll('[data-cnt="cart"]').forEach(n=>{n.classList.remove("bump");void n.offsetWidth;n.classList.add("bump")});
       setTimeout(()=>{if(ob.dataset.added)setLbl("Оформити замовлення ›")},1300);return}
@@ -4625,7 +4628,7 @@ function openResale(sell){let mode=sell?"sell":"buy",rf="all";
 let cart=store.get("tb_cart",[]), orders=store.get("tb_orders",[]), prefs=store.get("tb_prefs",{shoe:"",cloth:"",dest:"ua"});
 const I_HEART='<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',I_BAG='<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',I_USER='<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.4-3.6 4-5.2 7-5.2s5.6 1.6 7 5.2"/>';
 function renderTopIcons(){$$(".topicons").forEach(el=>el.innerHTML=`<button class="round" data-act="hsearch" aria-label="Пошук"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></button><button class="round" data-act="favs" aria-label="Обране"><svg viewBox="0 0 24 24">${I_HEART}</svg><span class="dotn num" data-cnt="fav"></span></button><button class="round" data-act="cart" aria-label="Кошик"><svg viewBox="0 0 24 24">${I_BAG}</svg><span class="dotn num" data-cnt="cart"></span></button>${ME&&ME.user?`<button class="round me" data-act="account" aria-label="Профіль">${avatarHTML(ME.user)}</button>`:`<button class="round" data-act="account" aria-label="Профіль"><svg viewBox="0 0 24 24">${I_USER}</svg></button>`}`);updateCounts()}
-function updateCounts(){$$("[data-cnt=fav]").forEach(d=>{d.textContent=favs.size;d.dataset.n=favs.size});$$("[data-cnt=cart]").forEach(d=>{d.textContent=cart.length;d.dataset.n=cart.length})}
+function updateCounts(){$$("[data-cnt=fav]").forEach(d=>{d.textContent=favs.size;d.dataset.n=favs.size});$$("[data-cnt=cart]").forEach(d=>{d.textContent=cart.length;d.dataset.n=cart.length});$$("[data-cartsync]").forEach(b=>{try{b._cs&&b._cs()}catch(e){}})}
 function bumpCart(){$$("[data-act=cart]").forEach(b=>{b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")})}
 const cartBtnHTML=()=>`<button class="round" data-act="cart" aria-label="Кошик"><svg viewBox="0 0 24 24">${I_BAG}</svg><span class="dotn num" data-cnt="cart" data-n="${cart.length}">${cart.length}</span></button>`;
 function addToCart(id,size,color="",ok=true,hex="",quiet=false){popTrack("c",id);if(cart.some(c=>c.id===id&&c.size===size&&(c.color||"")===color)){toast("Вже в кошику");return false}
