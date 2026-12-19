@@ -628,6 +628,26 @@ async function main() {
       ok("подборка: настоящий 404 — по-прежнему «Добірку не знайдено»", await p.evaluate(() => TOASTS.includes("Добірку не знайдено") && !stack.length), await p.evaluate(() => TOASTS.join(";")));
       await p.evaluate(() => history.replaceState(null, "", location.pathname));
     });
+    // Ссылка клиента на заказ (?order=) и на все заказы (?client=) без связи: экран с повтором, не «не знайдено» и не тишина (19.12)
+    await step("ссылка на заказ: нет связи", async () => {
+      await fresh();
+      const run = (q, plan) => p.evaluate(([q, plan]) => { popAll(); history.replaceState(null, "", location.pathname + q); window.LN = 0; window.TOASTS = []; const _t = window.toast; if (!_t.qa) { window.toast = m => { TOASTS.push(m); return _t(m); }; toast.qa = 1; }
+        window.fetch = async u => { if (!/api\/me\?(order|client)=/.test(String(u))) throw new Error("off"); const k = plan[LN++] || plan[plan.length - 1]; if (k === "net") throw new TypeError("Failed to fetch"); return new Response(k === 404 ? '{"error":"x"}' : "{}", { status: k }); };
+        (/order/.test(q) ? orderOpenFromLink : clientOpenFromLink)(); }, [q, plan]);
+      const scr = () => p.evaluate(() => ({ n: stack.length, t: (document.querySelector(".screen.pushed:last-of-type .selx") || {}).innerText || "", ts: TOASTS.join(";") }));
+      await run("?order=qaqaqaqaqaqa", ["net", 502, 404]); await p.waitForTimeout(500); await shot("заказ-нет-связи");
+      let r = await scr(); ok("заказ по ссылке: нет связи — «не відкрилось» и повтор", r.n === 1 && /Замовлення не відкрилось/.test(r.t) && /Спробувати ще раз/.test(r.t) && !/не знайдено|Немає звʼязку/.test(r.ts), JSON.stringify(r));
+      ok("заказ по ссылке: кнопка повтора видна", (await vis(".screen.pushed:last-of-type [data-lkre]")) === "ok", await vis(".screen.pushed:last-of-type [data-lkre]"));
+      await p.evaluate(() => document.querySelector(".screen.pushed:last-of-type [data-lkre]").click()); await p.waitForTimeout(900);
+      r = await scr(); ok("заказ по ссылке: 502 — снова повтор, экран один", r.n === 1 && /не відкрилось/.test(r.t), JSON.stringify(r));
+      await p.evaluate(() => document.querySelector(".screen.pushed:last-of-type [data-lkre]").click()); await p.waitForTimeout(900);
+      r = await scr(); ok("заказ по ссылке: настоящий 404 — «Замовлення не знайдено»", r.n === 0 && /Замовлення не знайдено/.test(r.ts), JSON.stringify(r));
+      await run("?client=qaqaqaqaqaqa", ["net", 410]); await p.waitForTimeout(500);
+      r = await scr(); ok("все заказы по ссылке: нет связи — экран с повтором, а не тишина", r.n === 1 && /Замовлення не відкрились/.test(r.t), JSON.stringify(r));
+      await p.evaluate(() => document.querySelector(".screen.pushed:last-of-type [data-lkre]").click()); await p.waitForTimeout(900);
+      r = await scr(); ok("все заказы по ссылке: повтор доходит до сервера (410 — «Замовлення вже у вас»)", r.n === 1 && /вже у вас/.test(r.t), JSON.stringify(r));
+      await p.evaluate(() => { popAll(); history.replaceState(null, "", location.pathname); });
+    });
     // Профиль → «Активные подборки»: нет связи — не «Немає активних добірок», а «не загрузились» и повтор
     await step("активные подборки", async () => {
       await fresh();
