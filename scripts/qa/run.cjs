@@ -608,6 +608,26 @@ async function main() {
         const h = snDetail({ pid: x.id, psz: "", cq: "" }, "ua"); x.sizes = keep; return (h.replace(/<[^>]+>/g, " ").match(/[а-яё'’ʼіїєґ]*[іїєґ][а-яё'’ʼіїєґ]*/gi) || []).join(" "); });
       ok("из каталога: карточка вещи по-русски", w2 === "", w2);
     });
+    // Клиент открыл ссылку подборки без связи: не «Добірку не знайдено», а экран «не відкрилась» с повтором (19.12)
+    await step("подборка по ссылке: нет связи", async () => {
+      await fresh();
+      await p.evaluate(() => { history.replaceState(null, "", location.pathname + "?sel=qaqaqaqaqa"); window.SN = 0; const it = P.find(x => x.live !== false) || P[0] || { id: "product.qa-sel1", brand: "Dior", name: "Book Tote" }; window.QAIT = it.id;
+        window.fetch = async u => { if (!/api\/me\?sel=/.test(String(u))) throw new Error("off"); SN++; if (SN === 1) throw new TypeError("Failed to fetch"); if (SN === 2) return new Response("{}", { status: 502 });
+          return new Response(JSON.stringify({ ids: [it.id], items: [{ id: it.id, b: it.brand, n: it.name, p: "100 €" }], title: "Для Олі", note: "", by: "Аня", byU: "", exp: Date.now() + 36e5 }), { status: 200 }); };
+        window.TOASTS = []; const _t = window.toast; window.toast = m => { TOASTS.push(m); return _t && _t(m); }; selOpenFromLink(); });
+      await p.waitForTimeout(700); await shot("подборка-нет-связи");
+      const t1 = await txt(".screen.pushed:last-of-type .selx");
+      ok("подборка: нет связи — «не відкрилась» и «Спробувати ще раз», не «не знайдено»", /не відкрилась/.test(t1) && /Спробувати ще раз/.test(t1) && !(await p.evaluate(() => TOASTS.some(m => /не знайдено/.test(m)))), t1 + " | " + (await p.evaluate(() => TOASTS.join(";"))));
+      ok("подборка: кнопка повтора видна", (await vis(".screen.pushed:last-of-type [data-selre]")) === "ok", await vis(".screen.pushed:last-of-type [data-selre]"));
+      await p.evaluate(() => document.querySelector(".screen.pushed:last-of-type [data-selre]").click()); await p.waitForTimeout(1200);
+      ok("подборка: сбой сервера 502 — снова экран с повтором", /не відкрилась/.test(await txt(".screen.pushed:last-of-type .selx")) && await p.evaluate(() => stack.length === 1), await p.evaluate(() => stack.length));
+      await p.evaluate(() => document.querySelector(".screen.pushed:last-of-type [data-selre]").click()); await p.waitForTimeout(1200);
+      const t3 = await txt(".screen.pushed:last-of-type .selv");
+      ok("подборка: «ещё раз» открывает добірку", /Для Олі/.test(t3) && await p.evaluate(() => stack.length === 1 && !!document.querySelector(`.selv [data-sid="${CSS.escape(QAIT)}"]`)), t3.slice(0, 120)); await shot("подборка-повтор");
+      await p.evaluate(() => { window.fetch = async () => new Response(JSON.stringify({ error: "Добірку не знайдено" }), { status: 404 }); popAll(); TOASTS.length = 0; selOpenFromLink(); }); await p.waitForTimeout(500);
+      ok("подборка: настоящий 404 — по-прежнему «Добірку не знайдено»", await p.evaluate(() => TOASTS.includes("Добірку не знайдено") && !stack.length), await p.evaluate(() => TOASTS.join(";")));
+      await p.evaluate(() => history.replaceState(null, "", location.pathname));
+    });
     // Профиль → «Активные подборки»: нет связи — не «Немає активних добірок», а «не загрузились» и повтор
     await step("активные подборки", async () => {
       await fresh();

@@ -7122,6 +7122,8 @@ async function selOpenFromLink(){let id="";try{const sp=(TGW&&TGW.initDataUnsafe
   if(d&&d.byU){try{const mc=CONTACTS.find(c=>/менеджер/i.test(c.label));if(mc){mc.url=mu;mc.handle="@"+d.byU}const m=document.getElementById("mchat");if(m)m.href=mu}catch(e){}}
   const mgr=`<a class="btn" style="text-decoration:none" href="${mu}" target="_blank" rel="noopener">Написати менеджеру</a>`;
   if(st===410||(d&&d.expired))return push("Добірка",`<div class="selx"><div class="k">Добірка Trend Büro</div><h1>Термін дії добірки минув</h1><p>Посилання діє 24 години. Напишіть менеджеру — він надішле свіжу добірку.</p>${mgr}</div>`);
+  /* нет связи или сбой сервера — не «не знайдено»: экран с повтором, иначе клиент думает, что добірки нет */
+  if(st===0||st>=500){const s=push("Добірка",`<div class="selx"><div class="k">Добірка Trend Büro</div><h1>Добірка не відкрилась</h1><p>Немає звʼязку з сервером. Перевірте інтернет і спробуйте ще раз.</p><button class="btn" data-selre>Спробувати ще раз</button>${mgr.replace('class="btn"','class="btn soft"')}</div>`);const b=s&&s.querySelector("[data-selre]");if(b)b.onclick=()=>{b.disabled=true;b.textContent="Відкриваємо…";pop();setTimeout(()=>selOpenFromLink(),350)};return}
   if(!d||st!==200)return toast("Добірку не знайдено");
   const snap=new Map((d.items||[]).map(i=>[i.id,i]));
   const list=(d.seq&&d.seq.length?d.seq:d.ids).map(x=>{const p=typeof findItem==="function"?findItem(x):null,sn=snap.get(x)||{};const im=p&&p.imgs&&p.imgs[0];return{id:x,live:!!p,g:p?p.g:sn.g,b:p?p.brand:sn.b,n:p?p.name:sn.n,p:p?(isPor(p)?"Ціна за запитом":eur(priceFor(p,prefs.dest||"ua"))):sn.p,img:im?szU(im.src||im.thumb,700):(sn.img?szU(sn.img,700):"")}}).filter(x=>x.b||x.n);
