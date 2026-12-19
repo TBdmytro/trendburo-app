@@ -496,6 +496,29 @@ async function main() {
           ok(`подсказка целиком на экране ${w} px: «${t.slice(0, 16)}…»`, r[0] >= 8 && r[1] <= w - 8 && r[2], r.join()); } }
       await shot("13-подсказка"); await p.setViewportSize({ width: 390, height: 844 });
     });
+    // п.14 (19.12): подвид не остаётся невидимым фильтром
+    await step("каталог: подвид", async () => {
+      await fresh();
+      await p.evaluate(() => applyLive(["Wool Coat", "Cashmere Coat", "Silk Shirt", "Cotton Shirt"].map((n, i) => ({ id: "product.qasub" + i, bk: "qa-brand", brand: "QA Brand", title: n, g: "w", cat: "clothing", price: { ua: 900 + i, eu: 900 + i }, im: ["https://x/s" + i + ".jpg"], checkedAt: new Date().toISOString() })).concat([{ id: "product.qasubb", bk: "qa-brand", brand: "QA Brand", title: "Tote", g: "w", cat: "bags", price: { ua: 700, eu: 700 }, im: ["https://x/sb.jpg"], checkedAt: new Date().toISOString() }]), false));
+      // п.14 (19.12): подвид не остаётся невидимым фильтром после «Одяг ×» и «Скинути»
+      const sub = await p.evaluate(() => {
+        clearFilters(); const all = baseSet().length; const by = {};
+        P.forEach(x => { const k = subTypeOf(x); if (!k) return; (by[x.cat] = by[x.cat] || {})[k] = 1; });
+        const c = Object.keys(by).find(c => Object.keys(by[c]).length > 1); if (!c) return null;
+        const k = Object.keys(by[c])[0]; F.cats.add(c); F.subs[c] = new Set([k]); const only = baseSet().length;
+        const chip = activeList().find(a => a[0] === CATS[c]); chip[1](); const afterChip = baseSet().length;
+        F.cats.add(c); F.subs[c] = new Set([k]); F.cats.clear(); const afterClear = baseSet().length;
+        F.cats.add(c); F.subs[c] = new Set([k]); filtersSheet(); document.querySelector('.sh-f [data-fs="reset"]').click(); const afterReset = baseSet().length, subsLeft = Object.keys(F.subs).length; closeSheet();
+        clearFilters(); renderCatalog(); return { all, only, afterChip, afterClear, afterReset, subsLeft };
+      });
+      ok("каталог: есть категория с подвидами", !!sub);
+      if (sub) {
+        ok("каталог: подвид сужает выбор", sub.only < sub.all, JSON.stringify(sub));
+        ok("каталог: убрали категорию «×» — подвид не фильтрует", sub.afterChip === sub.all, JSON.stringify(sub));
+        ok("каталог: без категории подвид не фильтрует", sub.afterClear === sub.all, JSON.stringify(sub));
+        ok("каталог: «Скинути» в фильтрах сбрасывает и подвид", sub.afterReset === sub.all && sub.subsLeft === 0, JSON.stringify(sub));
+      }
+    });
     // 7б. Фильтр по размеру в наличии на странице бренда (16.12; пока только где он есть — beta)
     await step("размер в наличии", async () => {
       await fresh(); if (!(await p.evaluate(() => typeof szCounts === "function"))) return;

@@ -3130,9 +3130,9 @@ const szPass=(p,set)=>!set||!set.size||[...set].some(z=>szOkSet(p).has(z));
 const szCounts=list=>{const c={};list.forEach(p=>szOkSet(p).forEach(z=>c[z]=(c[z]||0)+1));return Object.keys(c).sort(szSort).map(z=>[z,c[z]])};
 const resetBudgets=()=>Object.keys(CATS).forEach(c=>F.budgets[c]=catMax(c)); resetBudgets();
 function baseSet(skip){const q=F.q.trim().toLowerCase();
-  return P.filter(p=>(F.g==="all"||p.g===F.g||(p.g==="u"&&F.g!=="k"))&&(skip==="cats"||!F.cats.size||F.cats.has(p.cat))&&(skip==="cats"||!(F.subs[p.cat]&&F.subs[p.cat].size)||F.subs[p.cat].has(subTypeOf(p)))&&(skip==="brands"||!F.brands.size||F.brands.has(p.bk))&&(!F.cities.size||F.cities.has(p.city))&&p.price<=F.budgets[p.cat]&&(!F.onlyNew||p.isNew)&&(!F.stock||(p.st&&(F.stock==="any"||p.st.loc===F.stock)))&&(!F.onlyFav||favs.has(p.id))&&(!F.ids||F.ids.has(p.id))&&(skip==="sz"||szPass(p,F.sz))&&(!q||qMatcher(F.q).test(p)))}
+  return P.filter(p=>(F.g==="all"||p.g===F.g||(p.g==="u"&&F.g!=="k"))&&(skip==="cats"||!F.cats.size||F.cats.has(p.cat))&&(skip==="cats"||!(F.cats.has(p.cat)&&F.subs[p.cat]&&F.subs[p.cat].size)||F.subs[p.cat].has(subTypeOf(p)))&&(skip==="brands"||!F.brands.size||F.brands.has(p.bk))&&(!F.cities.size||F.cities.has(p.city))&&p.price<=F.budgets[p.cat]&&(!F.onlyNew||p.isNew)&&(!F.stock||(p.st&&(F.stock==="any"||p.st.loc===F.stock)))&&(!F.onlyFav||favs.has(p.id))&&(!F.ids||F.ids.has(p.id))&&(skip==="sz"||szPass(p,F.sz))&&(!q||qMatcher(F.q).test(p)))}
 function activeList(){const a=[];
-  F.cats.forEach(c=>a.push([CATS[c],()=>F.cats.delete(c)]));
+  F.cats.forEach(c=>a.push([CATS[c],()=>{F.cats.delete(c);delete F.subs[c]}]));
   F.brands.forEach(b=>{if(b===F.lockBrand)return;a.push([(BRANDS.find(x=>x[0]===b)||[b,b])[1],()=>F.brands.delete(b)])});
   Object.keys(CATS).forEach(c=>{if(F.budgets[c]<catMax(c))a.push([CATS[c]+" до "+eur(F.budgets[c]),()=>F.budgets[c]=catMax(c)])});
   F.cities.forEach(c=>a.push([CITIES[c],()=>F.cities.delete(c)]));
@@ -3249,7 +3249,7 @@ function filtersSheet(){
     if(k==="sz")F.sz.has(v)?F.sz.delete(v):F.sz.add(v); if(k==="clearSz")F.sz.clear();
     if(k==="sz"||k==="clearSz")window.LAST_SZ=[...F.sz].sort(szSort);
     if(k==="new")F.onlyNew=!F.onlyNew; if(k==="fav")F.onlyFav=!F.onlyFav; if(k==="clearBrands")F.brands.clear();
-    if(k==="reset"){F.cats.clear();F.brands.clear();F.cities.clear();F.sz.clear();F.onlyNew=F.onlyFav=false;F.stock="";F.sort="pop";resetBudgets()}
+    if(k==="reset"){F.cats.clear();F.subs={};F.brands.clear();F.cities.clear();F.sz.clear();F.onlyNew=F.onlyFav=false;F.stock="";F.sort="pop";resetBudgets()}
     if(k==="done"){closeSheet();return} redraw()});
   sh.addEventListener("change",e=>{const b=e.target.dataset.brand;if(b){e.target.checked?F.brands.add(b):F.brands.delete(b);redraw()}});
   sh.addEventListener("input",e=>{const c=e.target.dataset.bud;if(!c)return;F.budgets[c]=+e.target.value;const mx=+e.target.max;sh.querySelector("#bv-"+c).textContent=F.budgets[c]>=mx?"будь-який":"до "+eur(F.budgets[c]);sh.querySelector(".sh-f").innerHTML=foot();renderCatalog()});
