@@ -528,6 +528,23 @@ async function main() {
       ok("поиск: «від» не считается словом поиска", await p.evaluate(() => QSTOP.test(ruQ("від"))));
       ok("поиск: «кросівки 38» — размер 38", await p.evaluate(() => smartParse("кросівки 38").size === "38"));
     });
+    // п.13 (19.12): поиск понимает «шкіряна / шкіра», «шовкова / шовк», «лв», «бв»; в «без «…»» — слово так, как написал клиент
+    await step("поиск: шкіра, шовк, лв", async () => {
+      await fresh();
+      const r = await p.evaluate(() => {
+        const T = new Date().toISOString(), mk = (id, bk, brand, title, cat) => ({ id: "product.qa" + id, bk, brand, title, g: "w", cat, price: { ua: 900, eu: 900 }, im: ["https://x/" + id + ".jpg"], checkedAt: T });
+        applyLive([mk("lt", "qa-brand", "QA Brand", "Leather Tote", "bags"), mk("ct", "qa-brand", "QA Brand", "Canvas Tote", "bags"), mk("ss", "qa-brand", "QA Brand", "Silk Scarf", "accessories"), mk("ws", "qa-brand", "QA Brand", "Wool Scarf", "accessories"), mk("lv", "lv", "Louis Vuitton", "Neverfull MM", "bags"), mk("bv", "bottegaveneta", "Bottega Veneta", "Andiamo", "bags")], false);
+        const hit = q => P.filter(qMatcher(q).test).map(x => x.name).sort().join(",");
+        return { sk: hit("шкіряна сумка"), sk2: hit("сумка з шкіри"), sh: hit("шовкова хустка"), sh2: hit("шовк"), lv: hit("лв"), lvb: hit("сумка лв"), bv: hit("бв"), dr: qMatcher("зірочка сумка").dropped.join() };
+      });
+      ok("поиск: «шкіряна сумка» — только кожаная", r.sk === "Leather Tote", r.sk);
+      ok("поиск: «сумка з шкіри» — только кожаная", r.sk2 === "Leather Tote", r.sk2);
+      ok("поиск: «шовкова хустка» — шёлковый платок", r.sh === "Silk Scarf", r.sh);
+      ok("поиск: «шовк» — шёлковое", r.sh2 === "Silk Scarf", r.sh2);
+      ok("поиск: «лв» — Louis Vuitton", r.lv === "Neverfull MM" && r.lvb === "Neverfull MM", r.lv + "/" + r.lvb);
+      ok("поиск: «бв» — Bottega Veneta", r.bv === "Andiamo", r.bv);
+      ok("поиск: «без «…»» — слово как у клиента", r.dr === "зірочка", r.dr);
+    });
     // п.19, 25 (19.12): карточка товара → корзина → убрали «×» → назад: кнопка снова «У кошик», вещь добавляется
     await step("кошик: убрали вещь", async () => {
       await fresh();
