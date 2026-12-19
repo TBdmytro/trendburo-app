@@ -519,6 +519,15 @@ async function main() {
         ok("каталог: «Скинути» в фильтрах сбрасывает и подвид", sub.afterReset === sub.all && sub.subsLeft === 0, JSON.stringify(sub));
       }
     });
+    // п.12 (19.12): поиск понимает украинское «від» и диапазон без «€»
+    await step("поиск: від", async () => {
+      await fresh();
+      const r = await p.evaluate(() => [["сумка від 2000", 2000, 0], ["від 2000 до 5000", 2000, 5000], ["1000-2000", 1000, 2000], ["сумка от 3000", 3000, 0], ["кросівки 38", 0, 0]]
+        .map(([q, mn, mx]) => { const f = smartParse(q); return [q, f.min, f.max, f.min === mn && f.max === mx]; }));
+      r.forEach(([q, mn, mx, good]) => ok(`поиск: «${q}» → от ${mn} до ${mx}`, good, mn + "/" + mx));
+      ok("поиск: «від» не считается словом поиска", await p.evaluate(() => QSTOP.test(ruQ("від"))));
+      ok("поиск: «кросівки 38» — размер 38", await p.evaluate(() => smartParse("кросівки 38").size === "38"));
+    });
     // п.19, 25 (19.12): карточка товара → корзина → убрали «×» → назад: кнопка снова «У кошик», вещь добавляется
     await step("кошик: убрали вещь", async () => {
       await fresh();
